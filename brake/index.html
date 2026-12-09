@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#141618">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>KRJ Brake Calc</title>
+<meta name="claude:search" content="A press brake calculator for sheet metal. Pick material, thickness and V die, enter flange sizes and bend angles or sketch the shape, and it gives the blank size, bend deductions, backgauge numbers and a step-by-step bend sequence drawn against the punch and die. Dark, touch-friendly tool for a shop tablet; also called a bend allowance or flat pattern calculator.">
+<style>
+:root{--bg:#141618;--panel:#1d2023;--panel2:#262a2e;--ink:#f1eee8;--mute:#9da2a8;--line:#353a3f;--acc:#e8590c;--acc2:#ff8a4a;--ok:#4caf6a;--warn:#f0b429;--big:clamp(40px,11vw,64px)}
+@media (prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#e8e5df;--panel:#f7f5f1;--panel2:#ece8e1;--ink:#15171a;--mute:#5d6166;--line:#cfcac2;--acc2:#b8430a}}
+:root[data-theme=light]{--bg:#e8e5df;--panel:#f7f5f1;--panel2:#ece8e1;--ink:#15171a;--mute:#5d6166;--line:#cfcac2;--acc2:#b8430a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body{padding-bottom:calc(320px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--panel);border-bottom:3px solid var(--acc);position:sticky;top:0;z-index:5}
+header h1{font-size:20px;margin:0;font-weight:800;letter-spacing:.02em;flex:1}
+header h1 span{color:var(--acc)}
+.badge{font-size:13px;padding:6px 10px;border-radius:20px;background:var(--panel2);border:1px solid var(--line);color:var(--mute);white-space:nowrap}
+.badge.live{color:var(--ok);border-color:var(--ok)}.badge.old{color:var(--warn);border-color:var(--warn)}
+.iconbtn{min-width:48px;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);font-size:22px}
+main{max-width:760px;margin:0 auto;padding:12px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:12px}
+h2{font-size:14px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:0 0 8px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:56px;min-width:64px;padding:6px 14px;border-radius:12px;border:2px solid var(--line);background:var(--panel2);font-weight:700;font-size:19px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.chip small{font-size:13px;font-weight:500;color:var(--mute)}
+.chip.on{border-color:var(--acc);background:var(--acc);color:#fff}.chip.on small{color:#ffe3d3}
+.chip.dim{opacity:.45}
+.toolinfo{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px;font-size:14px;color:var(--mute);text-align:center}
+.toolinfo b{display:block;font-size:20px;color:var(--ink)}
+.warnbox{margin-top:10px;padding:10px;border-radius:10px;background:rgba(240,180,41,.15);border:1px solid var(--warn);font-size:15px}
+.seg{display:flex;border:2px solid var(--line);border-radius:12px;overflow:hidden;margin-bottom:10px}
+.seg button{flex:1;min-height:52px;border:0;background:var(--panel2);font-weight:700}
+.seg button.on{background:var(--acc);color:#fff}
+.flange{display:flex;align-items:center;gap:8px}
+.flabel{width:28px;font-weight:800;color:var(--mute);font-size:20px;text-align:center}
+.field{flex:1;min-height:64px;border-radius:12px;border:2px solid var(--line);background:var(--bg);font-size:30px;font-weight:700;padding:6px 14px;display:flex;align-items:center;justify-content:space-between;text-align:left}
+.field.active{border-color:var(--acc);box-shadow:0 0 0 3px rgba(232,89,12,.3)}
+.field.short{border-color:var(--warn)}
+.field .ph{color:var(--mute);font-weight:500;font-size:18px}
+.field .eq{font-size:15px;color:var(--mute);font-weight:500}
+.rm{width:52px;height:52px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);font-size:24px;color:var(--mute)}
+.bendrow{display:flex;align-items:center;gap:8px;margin:6px 0 6px 36px}
+.angle{white-space:nowrap;min-height:48px;padding:4px 14px;border-radius:24px;border:2px dashed var(--acc);background:transparent;font-weight:700;font-size:18px;color:var(--acc2)}
+.angle.active{background:var(--acc);color:#fff;border-style:solid}
+.dir{white-space:nowrap;min-height:48px;min-width:84px;padding:4px 12px;border-radius:24px;border:1px solid var(--line);background:var(--panel2);font-weight:700;font-size:16px}
+svg.prof{width:100%;max-height:380px;display:block;margin:0 0 10px;background:var(--bg);border-radius:12px;border:1px solid var(--line)}
+#sketch{position:fixed;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column}
+#sketch[hidden]{display:none}
+.skhead{padding:10px 14px;background:var(--panel);border-bottom:3px solid var(--acc);display:flex;flex-direction:column;gap:2px}
+.skhead span{font-size:14px;color:var(--mute)}
+#skSvg{flex:1;width:100%;touch-action:none;display:block;background-image:radial-gradient(var(--line) 1.5px,transparent 1.5px);background-size:32px 32px}
+.skinfo{padding:8px 14px;font-size:16px;min-height:40px;background:var(--panel)}
+.skbar{display:flex;gap:8px;padding:8px 8px calc(8px + env(safe-area-inset-bottom));background:var(--panel)}
+.skbar button{flex:1;min-height:60px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);font-weight:700;font-size:18px}
+.skbar button.go{flex:1.5;background:var(--acc);border-color:var(--acc);color:#fff}
+.skbar button:disabled{opacity:.4}
+.addrow button.sk{border-style:solid;border-color:var(--acc);color:var(--acc2)}
+.step .face{border:2px solid var(--ok);color:var(--ok);border-radius:8px;padding:1px 8px;font-weight:800;font-size:15px}.step .face.dn{border-color:var(--warn);color:var(--warn)}
+.step .gn{font-size:26px;font-weight:800;color:var(--acc2)}
+.step{border-top:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:1fr;gap:6px}
+.step .hd{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.step .no{background:var(--acc);color:#fff;border-radius:10px;padding:2px 10px;font-weight:800;font-size:18px}
+.step .bn{font-size:22px;font-weight:800}
+.step .g{font-size:17px}.step .g b{font-size:24px;color:var(--acc2)}
+.step .tip{font-size:15px;color:var(--warn);font-weight:700}
+.step svg{width:100%;max-width:420px;height:auto;background:var(--bg);border-radius:10px;border:1px solid var(--line)}
+.tgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;align-items:end}
+.tgrid label{font-size:13px;color:var(--mute);display:flex;flex-direction:column;gap:3px}
+.tgrid input{font:inherit;font-size:18px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.bendrow .bd{font-size:14px;color:var(--mute)}
+.addrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.addrow .sk{flex:1 1 40%}
+.addrow button{flex:1;min-height:56px;border-radius:12px;border:2px dashed var(--line);background:transparent;font-weight:700;color:var(--mute)}
+.result .blank{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.result .blank .v{font-size:var(--big);font-weight:800;color:var(--acc2);line-height:1}
+.result .blank .f{font-size:24px;color:var(--mute);font-weight:600}
+.gtable{width:100%;border-collapse:collapse;margin-top:12px;font-size:17px}
+.gtable th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);text-align:right;padding:4px 6px;font-weight:600}
+.gtable th:first-child,.gtable td:first-child{text-align:left}
+.gtable td{padding:10px 6px;border-top:1px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+.gtable td b{font-size:24px}
+.gtable td small{display:block;color:var(--mute);font-size:13px}
+.gtable td.best b{color:var(--acc2)}
+.gtable.off td:nth-child(2),.gtable.off th:nth-child(2){text-align:left}
+.note{font-size:14px;color:var(--mute);margin-top:8px}
+svg.flat{width:100%;height:auto;margin-top:12px;display:block}
+/* keypad */
+#pad{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:3px solid var(--acc);padding:8px 8px calc(8px + env(safe-area-inset-bottom));z-index:10;transform:translateY(105%);transition:transform .15s}
+#pad.open{transform:none}
+#pad .disp{max-width:760px;margin:0 auto 6px;display:flex;justify-content:space-between;align-items:center;font-size:15px;color:var(--mute);padding:0 4px}
+#pad .disp b{font-size:26px;color:var(--ink)}
+#pad .keys{max-width:760px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#pad .keys button{min-height:58px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);font-size:26px;font-weight:700}
+#pad .keys button.fn{font-size:18px;color:var(--mute)}
+#pad .keys button.go{background:var(--acc);color:#fff;border-color:var(--acc);font-size:20px}
+#pad .presets{max-width:760px;margin:0 auto 6px;display:none;gap:6px}
+#pad .presets button{flex:1;min-height:50px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);font-weight:700;font-size:18px}
+#pad.angmode .presets{display:flex}
+/* settings */
+dialog{border:1px solid var(--line);border-radius:16px;background:var(--panel);color:var(--ink);width:min(720px,96vw);max-height:90vh;padding:16px}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog input[type=text],dialog input[type=url]{width:100%;font:inherit;font-size:15px;padding:12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+dialog .btn{min-height:50px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);font-weight:700;margin:8px 8px 0 0}
+dialog .btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.prow{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding:6px 0}
+.prow .load{flex:1;text-align:left;min-height:56px;border-radius:12px;border:1px solid var(--line);background:var(--panel2);padding:6px 12px}
+.prow .load b{display:block}.prow .load small{color:var(--mute)}
+.prow .del{min-width:64px;min-height:56px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--mute);font-weight:700}
+.prow .del.sure{background:#c0392b;color:#fff;border-color:#c0392b}
+dialog table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+dialog td,dialog th{padding:5px;border-bottom:1px solid var(--line);text-align:right}
+dialog td:first-child,dialog th:first-child{text-align:left}
+#msg{font-size:14px;margin-top:8px;color:var(--mute)}
+.manual{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.manual .field{font-size:22px;min-height:56px;flex-direction:column;align-items:flex-start;justify-content:center;padding:4px 10px}
+.manual .field span.l{font-size:12px;color:var(--mute);font-weight:600;text-transform:uppercase}
+#seq .setups{background:var(--card,rgba(127,127,127,.08));border-radius:10px;padding:10px 12px;margin:8px 0 12px;line-height:1.7}
+</style>
+</head>
+<body>
+<header>
+  <h1><span>KRJ</span> Brake Calc</h1>
+  <span id="badge" class="badge">built-in data</span>
+  <button class="iconbtn" id="setBtn" aria-label="Settings">⚙</button>
+</header>
+<main>
+  <section>
+    <h2>Material</h2>
+    <div class="chips" id="mats"></div>
+  </section>
+  <section>
+    <h2>Thickness</h2>
+    <div class="chips" id="thks"></div>
+    <h2 style="margin-top:12px">Die</h2>
+    <div class="chips" id="dies"></div>
+    <div id="manual" class="manual" hidden></div>
+    <div class="toolinfo" id="toolinfo"></div>
+    <div id="toolwarn"></div>
+  </section>
+  <section>
+    <h2>Flanges</h2>
+    <div class="seg" id="dimmode">
+      <button data-v="out" class="on">Outside dims</button>
+      <button data-v="in">Inside dims</button>
+    </div>
+    <div id="profile"></div>
+    <div id="flanges"></div>
+    <div class="addrow">
+      <button id="sketchBtn" class="sk">✎ Sketch shape</button>
+      <button id="partsBtn" class="sk">☰ Parts &amp; shapes</button>
+      <button id="addF">+ Add flange</button>
+      <button id="clearF">Clear</button>
+    </div>
+  </section>
+  <section class="result" id="result"></section>
+  <section id="seq" hidden></section>
+</main>
+
+<div id="pad" aria-hidden="true">
+  <div class="disp"><span id="padLbl">Flange A</span><b id="padVal"></b></div>
+  <div class="presets" id="presets"></div>
+  <div class="keys" id="keys"></div>
+</div>
+
+<div id="sketch" hidden>
+  <div class="skhead"><b>Sketch the shape</b><span>Tap each corner, or drag to draw it. Angles snap to 90° and 45° when close, otherwise to 15°. Lengths don't matter, you type them next.</span></div>
+  <svg id="skSvg"></svg>
+  <div class="skinfo" id="skInfo"></div>
+  <div class="skbar">
+    <button id="skUndo">↶ Undo</button>
+    <button id="skClear">Clear</button>
+    <button id="skCancel">Cancel</button>
+    <button id="skUse" class="go">Use shape ›</button>
+  </div>
+</div>
+
+<dialog id="parts">
+  <h2>Save this part</h2>
+  <div style="display:flex;gap:8px"><input type="text" id="partName" placeholder="Name, e.g. Job 2231 tank bracket" maxlength="60"><button class="btn pri" id="savePart" style="margin:0">Save</button></div>
+  <div id="partMsg" class="note"></div>
+  <h2 style="margin-top:14px">Shop shapes</h2>
+  <p class="note" style="margin-top:0">Loads the shape (bends and up/down). Type your sizes after.</p>
+  <div class="chips" id="tplList"></div>
+  <h2 style="margin-top:14px">Saved parts</h2>
+  <div id="partList"></div>
+  <p class="note">Saved parts stay on this device.</p>
+  <button class="btn" id="closeParts">Close</button>
+</dialog>
+
+<dialog id="settings">
+  <h2>Brake &amp; tooling (for the bend sequence)</h2>
+  <p class="note" style="margin-top:0" id="toolNote"></p>
+  <div class="tgrid" id="tgrid"></div>
+  <div><button class="btn pri" id="saveTooling">Save tooling</button><button class="btn" id="resetTooling">Reset to shop defaults</button></div>
+  <h2 style="margin-top:16px">Live data from Google Sheets</h2>
+  <p class="note" style="margin-top:0">In the K-factor sheet: File &gt; Share &gt; Publish to web, choose the <b>Bend Tests</b> tab and <b>Comma-separated values (.csv)</b>, then paste the link here. The calculator checks it each time it opens and keeps a copy for when there's no internet.</p>
+  <input type="url" id="csvUrl" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?gid=...&amp;output=csv">
+  <div>
+    <button class="btn pri" id="saveUrl">Save and refresh</button>
+    <button class="btn" id="refresh">Refresh now</button>
+    <button class="btn" id="useBuiltin">Use built-in copy</button>
+    <button class="btn" id="theme">Light / dark</button>
+    <button class="btn" id="closeSet" autofocus>Close</button>
+  </div>
+  <div id="msg"></div>
+  <h2 style="margin-top:16px">Data in use</h2>
+  <div id="dataTable"></div>
+  <p class="note">K-factor is worked out from each test strip (legs A + B minus strip length = BD at 90°), then averaged for each material, thickness and die, the same way as the Shop Chart tab.</p>
+</dialog>
+
+<script id="engine">
+/* KRJ Brake Calc engine: data parsing + bend math. No DOM. */
+var BC = (function () {
+  'use strict';
+  var DIE_SIZES = [0.5, 1, 1.5, 2]; // V-die # 1..4, same as the Bend Tests sheet
+
+  // ---- CSV ----
+  function parseCSV(text) {
+    var rows = [], row = [], f = '', q = false, i, c;
+    text = String(text).replace(/^﻿/, '');
+    for (i = 0; i < text.length; i++) {
+      c = text[i];
+      if (q) {
+        if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; }
+        else f += c;
+      } else if (c === '"') q = true;
+      else if (c === ',') { row.push(f); f = ''; }
+      else if (c === '\n' || c === '\r') {
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        row.push(f); rows.push(row); row = []; f = '';
+      } else f += c;
+    }
+    if (f !== '' || row.length) { row.push(f); rows.push(row); }
+    return rows;
+  }
+
+  function num(v) {
+    if (v == null) return NaN;
+    var s = String(v).replace(/["\s]/g, '').replace(/in$/i, '');
+    if (s === '') return NaN;
+    return Number(s);
+  }
+
+  // Turn the Bend Tests tab (CSV text) into averaged lookup rows.
+  // Each row: {mat, t, v, dieNo, r, k, bd90, n}
+  function parseBendTests(text) {
+    var rows = parseCSV(text), h = -1, i, j;
+    for (i = 0; i < rows.length && i < 20; i++) {
+      var joined = rows[i].join('|').toLowerCase();
+      if (joined.indexOf('material') >= 0 && joined.indexOf('thick') >= 0) { h = i; break; }
+    }
+    if (h < 0) throw new Error('Could not find the header row (needs "Material" and "Thickness" columns).');
+    var hdr = rows[h].map(function (s) { return String(s).toLowerCase().trim(); });
+    function col(test) { for (var k = 0; k < hdr.length; k++) if (test(hdr[k])) return k; return -1; }
+    var C = {
+      mat: col(function (s) { return s.indexOf('material') === 0; }),
+      t: col(function (s) { return s.indexOf('thick') >= 0; }),
+      v: col(function (s) { return s.indexOf('v-die') >= 0 && s.indexOf('#') < 0; }),
+      dno: col(function (s) { return s.indexOf('v-die') >= 0 && s.indexOf('#') >= 0; }),
+      r: col(function (s) { return s.indexOf('inside r') >= 0; }),
+      L: col(function (s) { return s.indexOf('strip') >= 0; }),
+      a: col(function (s) { return s.indexOf('leg a') >= 0; }),
+      b: col(function (s) { return s.indexOf('leg b') >= 0; }),
+      bd: col(function (s) { return /^bd\b/.test(s); }),
+      k: col(function (s) { return s.indexOf('k-factor') >= 0 || s === 'k'; })
+    };
+    if (C.mat < 0 || C.t < 0 || C.v < 0 || C.r < 0) throw new Error('Missing a needed column (Material, Thickness, V-Die, Inside R).');
+    var groups = {}, order = [];
+    for (i = h + 1; i < rows.length; i++) {
+      var r = rows[i], mat = String(r[C.mat] || '').trim();
+      var t = num(r[C.t]), v = num(r[C.v]), R = num(r[C.r]);
+      if (!mat || !(t > 0) || !(v > 0) || !(R >= 0)) continue;
+      var bd = NaN;
+      if (C.L >= 0 && C.a >= 0 && C.b >= 0) bd = num(r[C.a]) + num(r[C.b]) - num(r[C.L]);
+      if (!isFinite(bd) && C.bd >= 0) bd = num(r[C.bd]);
+      var k = NaN;
+      if (isFinite(bd)) { var ba = 2 * (R + t) - bd; k = (ba / (Math.PI / 2) - R) / t; }
+      else if (C.k >= 0) k = num(r[C.k]);
+      if (!isFinite(k)) continue;
+      if (!isFinite(bd)) bd = bendDeduction(90, R, t, k, false);
+      var key = mat.toLowerCase() + '|' + t + '|' + v;
+      if (!groups[key]) {
+        var dno = C.dno >= 0 ? num(r[C.dno]) : NaN;
+        if (!(dno > 0)) { j = DIE_SIZES.indexOf(v); dno = j >= 0 ? j + 1 : NaN; }
+        groups[key] = { mat: mat, t: t, v: v, dieNo: dno, r: 0, k: 0, bd90: 0, n: 0 };
+        order.push(key);
+      }
+      var g = groups[key]; g.r += R; g.k += k; g.bd90 += bd; g.n++;
+    }
+    var out = order.map(function (key) {
+      var g = groups[key]; return { mat: g.mat, t: g.t, v: g.v, dieNo: g.dieNo, r: g.r / g.n, k: g.k / g.n, bd90: g.bd90 / g.n, n: g.n };
+    });
+    if (!out.length) throw new Error('No usable bend test rows found.');
+    return out;
+  }
+
+  // ---- bend math ----
+  // angle = how far the part is bent (90 = square). Dims are to the mold lines
+  // (virtual sharp), outside or inside.
+  function rad(d) { return d * Math.PI / 180; }
+  function bendAllowance(a, R, t, k) { return rad(a) * (R + k * t); }
+  function setback(a, R, t, outside) { return (outside ? R + t : R) * Math.tan(rad(a) / 2); }
+  function bendDeduction(a, R, t, k, inside) {
+    return 2 * setback(a, R, t, !inside) - bendAllowance(a, R, t, k);
+  }
+
+  // flanges: [numbers], angles: [n-1 numbers], tool: {t, r, k}, inside: bool
+  function calc(flanges, angles, tool, inside) {
+    var n = flanges.length, bends = [], i, sum = 0;
+    for (i = 0; i < n; i++) sum += flanges[i];
+    var totalBD = 0;
+    for (i = 0; i < n - 1; i++) {
+      var a = angles[i];
+      var bd = bendDeduction(a, tool.r, tool.t, tool.k, inside);
+      bends.push({ angle: a, bd: bd, ba: bendAllowance(a, tool.r, tool.t, tool.k) });
+      totalBD += bd;
+    }
+    var blank = sum - totalBD;
+    // flat segment lengths (edge/bend line to bend line), bend lines at segment joins
+    var flats = [], pos = 0;
+    for (i = 0; i < n; i++) {
+      var left = i > 0 ? bends[i - 1].bd / 2 : 0, right = i < n - 1 ? bends[i].bd / 2 : 0;
+      flats.push(flanges[i] - left - right);
+    }
+    for (i = 0; i < n - 1; i++) {
+      pos += flats[i];
+      bends[i].fromLeft = pos;
+      bends[i].fromRight = blank - pos;
+    }
+    // Gauging off a flange already bent to 90: the gauge touches that flange's outside face
+    // (the outside mold line), so the number is the outside size of the segment between the
+    // two bends minus half the outside deduction of the bend being made.
+    function sq(x) { return Math.abs(x - 90) < 0.5; }
+    function segOutside(j) { // flange j as an outside dimension
+      if (!inside) return flanges[j];
+      var add = 0;
+      if (j > 0) add += tool.t * Math.tan(rad(angles[j - 1]) / 2);
+      if (j < n - 1) add += tool.t * Math.tan(rad(angles[j]) / 2);
+      return flanges[j] + add;
+    }
+    for (i = 0; i < n - 1; i++) {
+      var half = bendDeduction(angles[i], tool.r, tool.t, tool.k, false) / 2;
+      if (i > 0 && sq(angles[i - 1])) bends[i].offPrev = { bend: i - 1, flange: i, gauge: segOutside(i) - half };
+      if (i < n - 2 && sq(angles[i + 1])) bends[i].offNext = { bend: i + 1, flange: i + 1, gauge: segOutside(i + 1) - half };
+    }
+    return { blank: blank, totalBD: totalBD, flats: flats, bends: bends, sum: sum };
+  }
+
+  // ---- input / output helpers ----
+  // Accepts 3.5, 3 1/2, 3-1/2, 1/2, .5
+  function parseLen(s) {
+    s = String(s == null ? '' : s).trim().replace(/"/g, '');
+    if (!s) return NaN;
+    var m = s.match(/^(\d+(?:\.\d*)?|\.\d+)?(?:[\s-]+)?(?:(\d+)\/(\d+))?$/);
+    if (!m || (!m[1] && !m[2])) return NaN;
+    var v = m[1] ? Number(m[1]) : 0;
+    if (m[2]) { var d = Number(m[3]); if (!d) return NaN; v += Number(m[2]) / d; }
+    return v;
+  }
+  function frac(x, den) {
+    den = den || 32;
+    var neg = x < 0; x = Math.abs(x);
+    var whole = Math.floor(x), n = Math.round((x - whole) * den), d = den;
+    if (n === d) { whole++; n = 0; }
+    while (n && n % 2 === 0) { n /= 2; d /= 2; }
+    var s = (whole ? whole : (n ? '' : '0')) + (n ? (whole ? ' ' : '') + n + '/' + d : '');
+    return (neg ? '-' : '') + s;
+  }
+  function fracOff(x, den) { // how far the fraction is from the decimal (+ means fraction is long)
+    den = den || 32; return Math.round(Math.abs(x) * den) / den - Math.abs(x);
+  }
+
+  var STEEL_GA = [[0.048, '18 ga'], [0.06, '16 ga'], [0.075, '14 ga'], [0.105, '12 ga'], [0.135, '10 ga'], [0.164, '8 ga'], [0.179, '7 ga']];
+  var FRACS = [[0.125, '1/8'], [0.1875, '3/16'], [0.188, '3/16'], [0.25, '1/4'], [0.3125, '5/16'], [0.375, '3/8'], [0.5, '1/2']];
+  function thkLabel(mat, t) {
+    var i, m = String(mat).toLowerCase();
+    if (m === 'steel') for (i = 0; i < STEEL_GA.length; i++) if (Math.abs(STEEL_GA[i][0] - t) < 0.002) return STEEL_GA[i][1];
+    for (i = 0; i < FRACS.length; i++) if (Math.abs(FRACS[i][0] - t) < 0.0015) return FRACS[i][1];
+    return '';
+  }
+
+
+
+  // ---- short flange check ----
+  // A flange needs about 0.7 x V (outside, to the corner) to stay on the die shoulders through the bend.
+  var MIN_FLANGE_RATIO = 0.7;
+  function minFlange(v) { return MIN_FLANGE_RATIO * v; }
+  // returns [{i, have, need}] for flanges that are too short; inside dims get T added per bend.
+  function shortFlanges(flanges, v, t, inside) {
+    var out = [], n = flanges.length, need = minFlange(v);
+    for (var i = 0; i < n; i++) {
+      var f = flanges[i]; if (!(f > 0)) continue;
+      var bends = (i > 0 ? 1 : 0) + (i < n - 1 ? 1 : 0);
+      var asOutside = inside ? f + t * bends : f;
+      if (n > 1 && asOutside < need - 1e-9) out.push({ i: i, have: f, need: inside ? need - t * bends : need });
+    }
+    return out;
+  }
+  // biggest tested die (from a list of V openings) whose min flange fits the shortest flange
+  function dieFor(shortest, vs) {
+    var ok = vs.filter(function (v) { return minFlange(v) <= shortest + 1e-9; }).sort(function (a, b) { return b - a; });
+    return ok.length ? ok[0] : null;
+  }
+
+  // ---- sketch -> bends ----
+  // Ramer-Douglas-Peucker: keep the corners of a freehand stroke.
+  function simplify(pts, eps) {
+    if (pts.length < 3) return pts.slice();
+    var a = pts[0], b = pts[pts.length - 1], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy), best = -1, bi = 0;
+    for (var i = 1; i < pts.length - 1; i++) {
+      var p = pts[i], d = L ? Math.abs(dy * p[0] - dx * p[1] + b[0] * a[1] - b[1] * a[0]) / L : Math.hypot(p[0] - a[0], p[1] - a[1]);
+      if (d > best) { best = d; bi = i; }
+    }
+    if (best <= eps) return [a, b];
+    var l = simplify(pts.slice(0, bi + 1), eps), r = simplify(pts.slice(bi), eps);
+    return l.slice(0, -1).concat(r);
+  }
+  // Snap a direction: within 12 deg of square or 8 deg of a 45 wins, else nearest `snap`.
+  function snapDeg(h, snap) {
+    var m90 = Math.round(h / 90) * 90, m45 = Math.round(h / 45) * 45;
+    if (Math.abs(h - m90) <= 12) return m90;
+    if (Math.abs(h - m45) <= 8) return m45;
+    return Math.round(h / (snap || 15)) * (snap || 15);
+  }
+  // Screen points (y down) -> snapped vertices. Each segment's direction snaps to `snap` degrees,
+  // zero-length and straight-through joins are merged.
+  function snapPath(pts, snap) {
+    snap = snap || 15;
+    var segs = [], i;
+    for (i = 1; i < pts.length; i++) {
+      var dx = pts[i][0] - pts[i - 1][0], dy = pts[i][1] - pts[i - 1][1], L = Math.hypot(dx, dy);
+      if (L < 1e-9) continue;
+      var h = snapDeg(Math.atan2(-dy, dx) * 180 / Math.PI, snap);
+      if (segs.length && ((h - segs[segs.length - 1].h) % 360 + 360) % 360 === 0) segs[segs.length - 1].L += L;
+      else segs.push({ h: h, L: L });
+    }
+    var out = [pts[0].slice()];
+    segs.forEach(function (s) {
+      var p = out[out.length - 1], r = s.h * Math.PI / 180;
+      out.push([p[0] + s.L * Math.cos(r), p[1] - s.L * Math.sin(r)]);
+    });
+    return { pts: out, segs: segs };
+  }
+  // Snapped segments -> {n, angles, dirs, bad}. up = turn to the left (counter-clockwise).
+  function sketchBends(segs) {
+    var angles = [], dirs = [], bad = [];
+    for (var i = 1; i < segs.length; i++) {
+      var t = ((segs[i].h - segs[i - 1].h) % 360 + 540) % 360 - 180; // -180..180
+      if (Math.abs(t) >= 180) bad.push(i - 1);
+      angles.push(Math.min(Math.abs(t), 179)); dirs.push(t >= 0 ? 'up' : 'down');
+    }
+    return { n: segs.length, angles: angles, dirs: dirs, bad: bad };
+  }
+
+  return {
+    DIE_SIZES: DIE_SIZES, parseCSV: parseCSV, parseBendTests: parseBendTests,
+    bendAllowance: bendAllowance, setback: setback, bendDeduction: bendDeduction,
+    minFlange: minFlange, shortFlanges: shortFlanges, dieFor: dieFor,
+    simplify: simplify, snapDeg: snapDeg, snapPath: snapPath, sketchBends: sketchBends,
+    calc: calc, parseLen: parseLen, frac: frac, fracOff: fracOff, thkLabel: thkLabel
+  };
+})();
+if (typeof module !== 'undefined') module.exports = BC;
+
+/* KRJ Brake Calc: bend sequence, the way KRJ bends: outside in, working from each end
+   (bend 1, last, 2, second last...). For each step it says which way up the part goes, which
+   end or flange sits on the backgauge and the gauge number, and checks the part against the real
+   punch and die shapes, warning (not reordering) when something looks like it will hit.
+   Needs BC (brake-engine.js). Sizes in inches. x = toward the backgauge, y = up, punch tip at (0,0). */
+var SEQ = (function () {
+  'use strict';
+
+  // KRJ's most used tooling (Kody, 2026-12-08).
+  // Punch: Rolleri ASP.9.31, R5 American style, 96 mm tall (77 mm / 3.03" below the clamp), 85 deg,
+  // R0.8 mm, 22 US ton/ft. Outline measured off Rolleri's profile drawing (sent by Kody 2026-12-09)
+  // at the drawing's own scale (77 mm working height), overlay-checked: 38 mm (1.5") body at the
+  // shoulder, .53" ledge, 45 deg relief down to a neck whose back face is right on the tip line,
+  // a small throat above the nose, and a .37" (9.5 mm) nose face on the back. Nose faces at 42.5 deg
+  // each side of vertical (85 deg tip). The relief faces the
+  // backgauge (Kody). Points go round the outline, inches, tip at 0,0, + toward the backgauge.
+  var ROLLERI_ASP931 = [
+    [0, 0], [0.25, 0.27], [-0.03, 0.72], [-0.03, 1.84], [0.69, 2.52], [0.69, 3.03], [-0.84, 3.03], [-0.84, 0.92]
+  ];
+  var DEFAULT_TOOLING = {
+    punchName: 'Rolleri ASP.9.31',
+    punchProfile: ROLLERI_ASP931,
+    punchHeight: 3.03,   // tip to the bottom of the clamp
+    clampWidth: 3.0,     // upper clamps, front to back  [estimate]
+    clampHeight: 3.5,    // clamps above the punch  [estimate]
+    beamWidth: 2.0,      // upper beam plate above the clamps  [estimate]
+    dieHeight: 2.375,    // V die block height (Kody)
+    // depth of each V groove (Kody: they differ by width). 0 = not measured yet, drawn as a 90 deg V (depth = V/2)
+    vDepth05: 0, vDepth10: 0, vDepth15: 0, vDepth20: 0,
+    dieTop: 0.4,         // flat on each side of the V at the top  [estimate from photo]
+    dieWaist: 0.45,      // half width at the narrow waist of the die  [estimate from photo]
+    lowerWidth: 3.0,     // lower beam / die holder, front to back  [estimate]
+    gaugeReach: 24,      // backgauge max distance from die centre  [estimate]
+    gaugeMin: 0.25       // closest the backgauge fingers can come  [estimate]
+  };
+
+  // Die outline for a V opening (90 deg V). The die narrows to a waist below the shoulders,
+  // like the shop's dies (the "X" shape in the photo), then widens to its base.
+  function dieProfile(v, T) {
+    var key = { 0.5: 'vDepth05', 1: 'vDepth10', 1.5: 'vDepth15', 2: 'vDepth20' }[v];
+    var h = T.dieHeight, top = v / 2 + T.dieTop, notch = (key && T[key] > 0) ? T[key] : v / 2;
+    var waistY = -Math.min(h - 0.5, notch + 0.45), waist = Math.max(T.dieWaist, notch * 0.55 + 0.2);
+    return [[-top, 0], [-v / 2, 0], [0, -notch], [v / 2, 0], [top, 0], [waist, waistY], [Math.max(waist, 0.6), -h], [-Math.max(waist, 0.6), -h], [-waist, waistY]];
+  }
+  function inPoly(x, y, P) {
+    var inside = false;
+    for (var i = 0, j = P.length - 1; i < P.length; j = i++) {
+      var a = P[i], b = P[j];
+      if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) inside = !inside;
+    }
+    return inside;
+  }
+  // What does point (x, y) hit? '' if nothing.
+  function hit(x, y, T, v, die) {
+    if (y > T.punchHeight + T.clampHeight) return Math.abs(x) < T.beamWidth / 2 ? 'upper beam' : '';
+    if (y > T.punchHeight) return Math.abs(x) < T.clampWidth / 2 ? 'clamp' : '';
+    // 0.03" of slack so a flange running along a tool face (the 85 deg nose vs a 90 deg bend) doesn't count
+    if (y > 0.03) return inPoly(x, y - 0.03, T.punchProfile) ? 'punch' : '';
+    if (y < -0.03) {
+      if (y < -T.dieHeight) return Math.abs(x) < T.lowerWidth / 2 ? 'die holder' : '';
+      return inPoly(x, y + 0.03, die || dieProfile(v, T)) ? 'die' : '';
+    }
+    return '';
+  }
+
+  function rot(p, a) { var c = Math.cos(a), s = Math.sin(a); return [p[0] * c - p[1] * s, p[0] * s + p[1] * c]; }
+  // Part outline (mold lines) with bend b at the die, opened to fraction f of its angle.
+  // Bends in done[] are finished. back = -1 puts the flange-A side toward the backgauge, +1 the other end.
+  function placePart(L, angles, dirs, done, b, f, back) {
+    var n = L.length, pts = [[0, 0]], h = 0, hb = 0, turnB = 0;
+    for (var i = 0; i < n; i++) {
+      if (i === b) hb = h;
+      var p = pts[i]; pts.push([p[0] + L[i] * Math.cos(h), p[1] + L[i] * Math.sin(h)]);
+      if (i < n - 1) {
+        var t = (dirs[i] === 'down' ? -1 : 1) * angles[i] * Math.PI / 180 * (i === b ? f : (done[i] ? 1 : 0));
+        if (i === b) turnB = t;
+        h += t;
+      }
+    }
+    var sB = dirs[b] === 'down' ? -1 : 1;
+    var spin = Math.PI / 2 - (hb + turnB / 2 + sB * Math.PI / 2), V = pts[b + 1];
+    var out = pts.map(function (p) { return rot([p[0] - V[0], p[1] - V[1]], spin); });
+    // make the requested end face the backgauge (+x)
+    var aSideX = out[b][0]; // far end of the flange next to the bend, on the flange-A side
+    if ((back === -1 && aSideX < 0) || (back === 1 && aSideX > 0)) out = out.map(function (p) { return [-p[0], p[1]]; });
+    return out;
+  }
+  // First flange that runs into something: {flange, what} or null. Skips the bend zone itself.
+  function collide(pts, T, v, skip) {
+    var die = dieProfile(v, T);
+    for (var i = 1; i < pts.length; i++) {
+      var a = pts[i - 1], c = pts[i], len = Math.hypot(c[0] - a[0], c[1] - a[1]), steps = Math.max(1, Math.ceil(len / 0.05));
+      for (var k = 0; k <= steps; k++) {
+        var x = a[0] + (c[0] - a[0]) * k / steps, y = a[1] + (c[1] - a[1]) * k / steps;
+        if (Math.hypot(x, y) < skip) continue;
+        var w = hit(x, y, T, v, die); if (w) return { flange: i - 1, what: w };
+      }
+    }
+    return null;
+  }
+
+  // Backgauge for bend b with the `side` end toward the gauge (-1 = flange A end, +1 = last end).
+  function gaugeFor(R, angles, done, b, side, tool) {
+    var nb = angles.length, pos = R.bends[b].fromLeft, j = b + side;
+    while (j >= 0 && j < nb && !done[j]) j += side;
+    if (j < 0) return { type: 'edge', flange: 0, value: pos };
+    if (j >= nb) return { type: 'edge', flange: nb, value: R.blank - pos };
+    if (Math.abs(angles[j] - 90) > 0.5) return { type: 'none', bend: j };
+    return { type: 'flange', flange: side < 0 ? j : j + 1, bend: j, value: Math.abs(R.bends[j].fromLeft - pos) + BC.bendDeduction(angles[j], tool.r, tool.t, tool.k, false) / 2 };
+  }
+
+  // Outside in from each end: 1, last, 2, second last...
+  function shopOrder(nb) {
+    var o = [];
+    for (var lo = 0, hi = nb - 1, lastEnd = 'hi'; lo <= hi; lo++, hi--) { o.push(lo); if (hi !== lo) o.push(hi); }
+    return o;
+  }
+
+  function plan(flanges, angles, dirs, tool, T, inside, order) {
+    T = Object.assign({}, DEFAULT_TOOLING, T || {});
+    var nb = angles.length, v = tool.v || 1, R = BC.calc(flanges, angles, tool, inside);
+    var L = flanges.map(function (f, i) { // mold-line (outside) lengths
+      if (!inside) return f;
+      return f + (i > 0 ? tool.t * Math.tan(angles[i - 1] * Math.PI / 360) : 0) + (i < nb ? tool.t * Math.tan(angles[i] * Math.PI / 360) : 0);
+    });
+    var skip = Math.max(0.15, 2 * tool.t + tool.r), frames = [0, 0.25, 0.5, 0.75, 1];
+    var done = angles.map(function () { return false; }), steps = [], prevUp = null, prevBack = null, prevGauge = null;
+    function evalBend(b) {
+      // which end to the backgauge: the end this bend is nearest to (the one being worked), unless
+      // that side can't be gauged or hits and the other side is fine
+      var near = b + 1 <= nb - b ? -1 : 1;
+      var opts = [near, -near].map(function (side) {
+        var g = gaugeFor(R, angles, done, b, side, tool), hitInfo = null;
+        for (var k = 0; k < frames.length && !hitInfo; k++) {
+          hitInfo = collide(placePart(L, angles, dirs, done, b, frames[k], side), T, v, skip);
+          if (hitInfo) hitInfo.at = frames[k];
+        }
+        var gp = g.type === 'none' ? 'nothing square to gauge off on that side' : g.value > T.gaugeReach ? 'past backgauge reach' : g.value < T.gaugeMin ? 'too close for the backgauge' : '';
+        return { side: side, gauge: g, gaugeProblem: gp, hit: hitInfo, score: (gp ? 2 : 0) + (hitInfo ? 1 : 0) };
+      });
+      return opts[1].score < opts[0].score ? opts[1] : opts[0];
+    }
+    function doBend(b, pick) {
+      var up = dirs[b] !== 'down';
+      // the flange sitting on the gauge: does it point up or down as the part lies?
+      var gaugeFlangeDir = '';
+      if (pick.gauge.type === 'flange') {
+        var flat = placePart(L, angles, dirs, done, b, 0, pick.side);
+        var far = pick.side < 0 ? flat[pick.gauge.bend] : flat[pick.gauge.bend + 2];
+        gaugeFlangeDir = far && far[1] < 0 ? 'down' : 'up';
+      }
+      steps.push({
+        bend: b, angle: angles[b], up: up, side: pick.side, gauge: pick.gauge, gaugeProblem: pick.gaugeProblem,
+        gaugeFlangeDir: gaugeFlangeDir, hit: pick.hit, flip: prevUp !== null && prevUp !== up, spin: prevBack !== null && prevBack !== pick.side,
+        pts: placePart(L, angles, dirs, done, b, 1, pick.side), ptsFlat: placePart(L, angles, dirs, done, b, 0, pick.side)
+      });
+      prevUp = up; prevBack = pick.side; done[b] = true;
+      if (pick.gauge.value != null && !pick.gaugeProblem) prevGauge = pick.gauge.value;
+    }
+    if (order) order.forEach(function (b) { doBend(b, evalBend(b)); });
+    else {
+      // Shop rule (Kody): outside in from each end, keep the backgauge where it is as long as
+      // possible (same-size bends together), and do short lip bends before the long ones.
+      // The next bend is always the outermost one left at one of the two ends.
+      var lo = 0, hi = nb - 1, lastEnd = 'hi';
+      while (lo <= hi) {
+        var cand = lo === hi ? [lo] : [lo, hi], best = null;
+        cand.forEach(function (b) {
+          var p = evalBend(b), gv = p.gauge.value;
+          var rank = [p.score,
+            prevGauge != null && gv != null && Math.abs(gv - prevGauge) < 0.005 ? 0 : 1,
+            gv == null ? 1e9 : gv];
+          if (!best || rank[0] < best.rank[0] || (rank[0] === best.rank[0] && (rank[1] < best.rank[1] ||
+            (rank[1] === best.rank[1] && rank[2] < best.rank[2] - 0.005)))) best = { b: b, p: p, rank: rank };
+          // full tie (mirror bends): alternate ends, so bend 1 is followed by its twin at the other end
+          else if (best && lastEnd === 'lo' && b === hi && rank[0] === best.rank[0] && rank[1] === best.rank[1] &&
+            Math.abs(rank[2] - best.rank[2]) < 0.005) best = { b: b, p: p, rank: rank };
+        });
+        doBend(best.b, best.p);
+        if (best.b === lo) { lo++; lastEnd = 'lo'; } else { hi--; lastEnd = 'hi'; }
+      }
+    }
+    // backgauge setups: runs of steps that share one gauge number
+    var setups = [];
+    steps.forEach(function (st, i) {
+      var gv = st.gaugeProblem ? null : st.gauge.value, last = setups[setups.length - 1];
+      st.moveGauge = !(last && gv != null && last.value != null && Math.abs(last.value - gv) < 0.005);
+      if (st.moveGauge) setups.push({ value: gv, steps: [i] }); else last.steps.push(i);
+    });
+    return { setups: setups, steps: steps, ok: steps.every(function (s) { return !s.hit && !s.gaugeProblem; }), tooling: T, v: v, die: dieProfile(v, T) };
+  }
+
+  return { DEFAULT_TOOLING: DEFAULT_TOOLING, dieProfile: dieProfile, inPoly: inPoly, hit: hit, placePart: placePart, collide: collide, shopOrder: shopOrder, plan: plan };
+})();
+if (typeof module !== 'undefined') module.exports = SEQ;
+
+</script>
+<script>
+'use strict';
+// Built-in copy of the Bend Tests tab (fallback when offline and nothing cached).
+var BUILTIN_CSV = "Material,Thickness T (in),V-Die (in),V-Die #,Inside R (in),Strip Length L (in),Leg A (in),Leg B (in),BD (in),½ BD (in),BA (in),K-Factor,Date,Notes\nSteel,0.048,0.5,1,0.12,6.005,3.015,3.108,0.118,0.059,0.218,0.3913147995,,\nSteel,0.06,0.5,1,0.1,5.965,2.983,3.11,0.128,0.064,0.192,0.3705166049,,\nSteel,0.06,1.0,2,0.1,5.96,3.13,2.95,0.12,0.06,0.2,0.4553992412,,\nSteel,0.075,0.5,1,0.1,5.973,3.114,3.0,0.141,0.0705,0.209,0.4407137657,,\nSteel,0.075,1.0,2,0.15,5.97,3.126,3.008,0.164,0.082,0.286,0.4276433986,2026-12-01,\nSteel,0.105,1.0,2,0.11,5.995,3.05,3.133,0.188,0.094,0.242,0.4196379516,,\nSteel,0.135,1.0,2,0.11,5.99,3.08,3.14,0.23,0.115,0.26,0.4112677097,,\nSteel,0.1875,1.5,3,0.188,6.0,3.217,3.127,0.344,0.172,0.407,0.3792226526,,\nSteel,0.25,2.0,4,0.219,6.0,3.25,3.19,0.44,0.22,0.498,0.3921465866,,\nSCP,0.125,1.0,2,0.09,5.99,3.045,3.158,0.213,0.1065,0.217,0.3851719248,,\nSCP,0.188,1.5,3,0.188,6.01,3.177,3.155,0.322,0.161,0.43,0.4560984155,,\nSCP,0.25,2.0,4,0.218,6.015,3.263,3.175,0.423,0.2115,0.513,0.4343437729,,\nAluminum,0.06,0.5,1,0.06,5.982,3.1,2.99,0.108,0.054,0.132,0.4005634992,,\nAluminum,0.08,0.5,1,0.05,5.99,3.002,3.11,0.122,0.061,0.138,0.4731691073,,\nAluminum,0.08,1.0,2,0.066,5.99,3.02,3.1,0.13,0.065,0.162,0.464155039,,\nAluminum,0.125,1.0,2,0.1,5.995,3.15,3.05,0.205,0.1025,0.245,0.4477747538,,\nAluminum,0.1875,1.5,3,0.15,5.996,3.11,3.2,0.314,0.157,0.361,0.4257052684,,\nAluminum,0.25,2.0,4,0.188,6.032,3.26,3.18,0.408,0.204,0.468,0.4397522139,,\nACP,0.06,0.5,1,0.06,5.99,3.004,3.098,0.112,0.056,0.128,0.3581221811,,\nACP,0.08,1.0,2,0.07,5.99,3.13,3.006,0.146,0.073,0.154,0.3504930618,,\nACP,0.125,1.0,2,0.07,5.992,3.061,3.125,0.194,0.097,0.196,0.4382198031,,\nACP,0.1875,1.5,3,0.17,6.01,3.21,3.1,0.3,0.15,0.415,0.5023850962,,\nACP,0.25,2.0,4,0.25,6.015,3.175,3.271,0.431,0.2155,0.569,0.4489466019,,\n";
+var BUILTIN_DATE = "12/9/2026";
+// Optional: bake the published CSV link in here so every device gets it without setup.
+var DEFAULT_CSV_URL = '';
+
+var LS = { url: 'krjbc.url', cache: 'krjbc.cache', cacheAt: 'krjbc.cacheAt', state: 'krjbc.state', theme: 'krjbc.theme' };
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+function $(id) { return document.getElementById(id); }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+function f3(x) { return (Math.round(x * 1000) / 1000).toFixed(3); }
+function f4(x) { return (Math.round(x * 10000) / 10000).toFixed(4); }
+function fr(x) { var s = BC.frac(x, 32), off = BC.fracOff(x, 32); return s + (Math.abs(off) > 0.004 ? (off > 0 ? '−' : '+') : ''); }
+
+var MAT_NAMES = { steel: ['Steel', 'Sheet / plate'], scp: ['Steel tread', 'Checker (SCP)'], aluminum: ['Aluminum', 'Sheet / plate'], acp: ['Alum tread', 'Checker (ACP)'] };
+
+var DATA = [], dataSource = 'builtin';
+var S = { mat: null, t: null, v: null, manual: null, inside: false, flanges: ['', ''], angles: [90], dirs: ['up'], links: [] };
+// links: pairs of flanges that are always the same size, e.g. [[0, 10]]
+function partner(i) { var l = (S.links || []).filter(function (p) { return p[0] === i || p[1] === i; })[0]; return l ? (l[0] === i ? l[1] : l[0]) : -1; }
+function anglePartner(i) { var l = (S.angleLinks || []).filter(function (p) { return p[0] === i || p[1] === i; })[0]; return l ? (l[0] === i ? l[1] : l[0]) : -1; }
+function isFollower(i) { return (S.links || []).some(function (p) { return p[1] === i; }); }
+var active = null; // {kind:'f'|'a'|'m', i, key}
+
+function loadState() {
+  try { var s = JSON.parse(lsGet(LS.state) || 'null'); if (s && s.flanges) S = Object.assign(S, s); } catch (e) {}
+  while (S.angles.length < S.flanges.length - 1) S.angles.push(90);
+  S.angles.length = Math.max(0, S.flanges.length - 1);
+  S.dirs = S.dirs || [];
+  while (S.dirs.length < S.angles.length) S.dirs.push('up');
+  S.dirs.length = S.angles.length;
+  S.links = (S.links || []).filter(function (p) { return p[0] < S.flanges.length && p[1] < S.flanges.length; });
+  S.angleLinks = (S.angleLinks || []).filter(function (p) { return p[0] < S.angles.length && p[1] < S.angles.length; });
+}
+function saveState() { lsSet(LS.state, JSON.stringify(S)); }
+
+// ---------- data ----------
+function setData(csv, source, when) {
+  DATA = BC.parseBendTests(csv);
+  dataSource = source;
+  var b = $('badge');
+  if (source === 'live') { b.textContent = 'Sheet ✓ live'; b.className = 'badge live'; }
+  else if (source === 'cache') { b.textContent = 'Sheet copy ' + shortDate(when); b.className = 'badge old'; }
+  else { b.textContent = 'Built-in ' + BUILTIN_DATE; b.className = 'badge'; }
+  renderAll();
+}
+function shortDate(ms) { var d = new Date(Number(ms)); return isNaN(d) ? '' : (d.getMonth() + 1) + '/' + d.getDate(); }
+function sheetUrl() { return lsGet(LS.url) || DEFAULT_CSV_URL; }
+function refresh(showMsg) {
+  var url = sheetUrl();
+  if (!url) { if (showMsg) $('msg').textContent = 'No sheet link saved yet. Using the built-in copy.'; return Promise.resolve(); }
+  if (showMsg) $('msg').textContent = 'Loading…';
+  var bust = url + (url.indexOf('?') >= 0 ? '&' : '?') + '_=' + Date.now();
+  return fetch(bust, { cache: 'no-store' }).then(function (r) {
+    if (!r.ok) throw new Error('Sheet answered ' + r.status);
+    return r.text();
+  }).then(function (txt) {
+    if (/^\s*</.test(txt)) throw new Error('That link gave a web page, not CSV. Use the "Publish to web" CSV link.');
+    BC.parseBendTests(txt); // throws if unusable
+    lsSet(LS.cache, txt); lsSet(LS.cacheAt, String(Date.now()));
+    setData(txt, 'live');
+    if (showMsg) $('msg').textContent = 'Loaded ' + DATA.length + ' material/thickness/die combos from the sheet.';
+  }).catch(function (e) {
+    if (showMsg) $('msg').textContent = 'Could not load the sheet: ' + e.message + ' Still using the ' + (dataSource === 'builtin' ? 'built-in copy.' : 'saved copy.');
+  });
+}
+
+// ---------- selection helpers ----------
+function mats() { var seen = {}, out = []; DATA.forEach(function (d) { var k = d.mat.toLowerCase(); if (!seen[k]) { seen[k] = 1; out.push(d.mat); } }); return out; }
+function rowsFor(mat) { return DATA.filter(function (d) { return d.mat.toLowerCase() === String(mat).toLowerCase(); }); }
+function thksFor(mat) { var s = {}; rowsFor(mat).forEach(function (d) { s[d.t] = 1; }); return Object.keys(s).map(Number).sort(function (a, b) { return a - b; }); }
+function diesFor(mat, t) { return rowsFor(mat).filter(function (d) { return d.t === t; }).sort(function (a, b) { return a.v - b.v; }); }
+function pickDefaults() {
+  var ms = mats();
+  if (!ms.some(function (m) { return m.toLowerCase() === String(S.mat).toLowerCase(); })) S.mat = ms[0];
+  if (S.manual) return;
+  var ts = thksFor(S.mat);
+  if (ts.indexOf(S.t) < 0) S.t = ts.reduce(function (b, t) { return b == null || Math.abs(t - S.t) < Math.abs(b - S.t) ? t : b; }, null);
+  var ds = diesFor(S.mat, S.t);
+  if (!ds.some(function (d) { return d.v === S.v; })) S.v = bestDie(ds, S.t);
+}
+function bestDie(ds, t) { // closest to 8 x thickness
+  return ds.reduce(function (b, d) { return b == null || Math.abs(d.v - 8 * t) < Math.abs(b.v - 8 * t) ? d : b; }, null).v;
+}
+function tool() {
+  if (S.manual) return { t: S.manual.t, r: S.manual.r, k: S.manual.k, v: null, manual: true };
+  var d = diesFor(S.mat, S.t).filter(function (x) { return x.v === S.v; })[0];
+  return d ? { t: d.t, r: d.r, k: d.k, v: d.v, dieNo: d.dieNo, n: d.n, bd90: d.bd90 } : null;
+}
+
+// ---------- render ----------
+function chip(label, sub, on, attrs) { return '<button class="chip' + (on ? ' on' : '') + '" ' + attrs + '>' + esc(label) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</button>'; }
+function renderAll() { pickDefaults(); renderTool(); renderFlanges(); renderResult(); renderSeq(); saveState(); }
+
+function renderTool() {
+  $('mats').innerHTML = mats().map(function (m) {
+    var n = MAT_NAMES[m.toLowerCase()] || [m, ''];
+    return chip(n[0], n[1], String(S.mat).toLowerCase() === m.toLowerCase(), 'data-mat="' + esc(m) + '"');
+  }).join('');
+  $('thks').innerHTML = thksFor(S.mat).map(function (t) {
+    return chip(String(t).replace(/^0/, ''), BC.thkLabel(S.mat, t), !S.manual && t === S.t, 'data-t="' + t + '"');
+  }).join('') + chip('Other', 'type it in', !!S.manual, 'data-t="other"');
+  var info = '', warn = '';
+  if (S.manual) {
+    $('dies').innerHTML = '<span class="note">Manual: enter thickness, inside radius and K-factor below.</span>';
+    $('manual').hidden = false;
+    $('manual').innerHTML = [['t', 'Thickness'], ['r', 'Inside R'], ['k', 'K-factor']].map(function (p) {
+      var on = active && active.kind === 'm' && active.key === p[0];
+      return '<button class="field' + (on ? ' active' : '') + '" data-m="' + p[0] + '"><span class="l">' + p[1] + '</span>' + (on ? esc(padBuf) || '&nbsp;' : f4(S.manual[p[0]])) + '</button>';
+    }).join('');
+    warn = '<div class="warnbox">Not from a bend test. Do a test bend and add it to the sheet so everyone gets it.</div>';
+  } else {
+    $('manual').hidden = true;
+    var ds = diesFor(S.mat, S.t), rec = ds.length ? bestDie(ds, S.t) : null;
+    $('dies').innerHTML = BC.DIE_SIZES.map(function (v, i) {
+      var d = ds.filter(function (x) { return x.v === v; })[0];
+      var no = d && d.dieNo ? d.dieNo : i + 1;
+      if (!d) return '<button class="chip dim" disabled>#' + no + '<small>' + v + '" V · no test</small></button>';
+      return chip('#' + no, v + '" V' + (v === rec && ds.length > 1 ? ' ★' : ''), v === S.v, 'data-v="' + v + '"');
+    }).join('') + ds.filter(function (d) { return BC.DIE_SIZES.indexOf(d.v) < 0; }).map(function (d) {
+      return chip(d.dieNo ? '#' + d.dieNo : d.v + '"', d.v + '" V', d.v === S.v, 'data-v="' + d.v + '"');
+    }).join('');
+  }
+  var T = tool();
+  if (T) {
+    var bd90 = BC.bendDeduction(90, T.r, T.t, T.k, false);
+    info = '<div>K-factor<b>' + T.k.toFixed(3) + '</b></div><div>Inside R<b>' + f3(T.r) + '</b></div><div>BD at 90°<b>' + f3(bd90) + '</b></div><div>½ BD<b>' + f3(bd90 / 2) + '</b></div>';
+    if (!S.manual && T.v < 5 * T.t) warn = '<div class="warnbox">Die opening is under 5× thickness. Check tonnage before bending.</div>';
+  }
+  $('toolinfo').innerHTML = info;
+  $('toolwarn').innerHTML = warn;
+}
+
+function letter(i) { return String.fromCharCode(65 + i); }
+function curFlanges() { return S.flanges.map(function (f, i) { return active && active.kind === 'f' && active.i === i ? BC.parseLen(padBuf) : BC.parseLen(f); }); }
+function shortList() { var T = tool(); return T && T.v ? BC.shortFlanges(curFlanges(), T.v, T.t, S.inside) : []; }
+function shortWarn() {
+  var T = tool(), sh = shortList(); if (!sh.length) return '';
+  var fl = curFlanges(), shortest = Math.min.apply(null, sh.map(function (x) { return x.have; }));
+  var vs = diesFor(S.mat, S.t).map(function (d) { return d.v; }).filter(function (v) { return v < T.v; });
+  var sug = BC.dieFor(S.inside ? shortest + 2 * T.t : shortest, vs), sd = sug && diesFor(S.mat, S.t).filter(function (d) { return d.v === sug; })[0];
+  return '<div class="warnbox"><b>Short flange:</b> ' + sh.map(function (x) { return letter(x.i) + ' (' + f3(x.have) + ')'; }).join(', ') +
+    (sh.length > 1 ? ' are' : ' is') + ' under ' + f3(sh[0].need) + '" and may slip into the ' + T.v + '" V. ' +
+    (sd ? 'Try die <b>#' + (sd.dieNo || '') + ' (' + sd.v + '" V)</b>.' : 'No smaller tested die fits; check the part.') + '</div>';
+}
+function renderFlanges() {
+  var T = tool(), h = '', shortIdx = shortList().map(function (x) { return x.i; });
+  S.flanges.forEach(function (f, i) {
+    var on = active && active.kind === 'f' && active.i === i;
+    var shown = on ? padBuf : f, v = BC.parseLen(shown);
+    var eq = isFinite(v) && /\//.test(shown) ? '= ' + f3(v) : (isFinite(v) && v % 1 ? '≈ ' + fr(v) : '');
+    var pt = partner(i); if (pt >= 0) eq = '🔗 same as ' + letter(pt) + (eq ? ' · ' + eq : '');
+    var isShort = shortIdx.indexOf(i) >= 0;
+    h += '<div class="flange"><span class="flabel">' + letter(i) + '</span>' +
+      '<button class="field' + (on ? ' active' : '') + (isShort ? ' short' : '') + '" data-f="' + i + '">' + (shown ? '<span>' + esc(shown) + '"</span><span class="eq">' + eq + '</span>' : '<span class="ph">' + (pt >= 0 ? 'tap to enter · 🔗 same as ' + letter(pt) : 'tap to enter') + '</span>') + '</button>' +
+      (S.flanges.length > 2 ? '<button class="rm" data-rm="' + i + '" aria-label="Remove">✕</button>' : '') + '</div>';
+    if (i < S.flanges.length - 1) {
+      var a = S.angles[i], aon = active && active.kind === 'a' && active.i === i;
+      var bd = T && a > 0 && a < 180 ? BC.bendDeduction(a, T.r, T.t, T.k, S.inside) : NaN;
+      h += '<div class="bendrow"><button class="angle' + (aon ? ' active' : '') + '" data-a="' + i + '">Bend ' + (i + 1) + ': ' + (aon ? esc(padBuf) || '…' : a) + '°</button>' +
+        '<button class="dir" data-dir="' + i + '">' + (S.dirs[i] === 'down' ? '↓ down' : '↑ up') + '</button>' +
+        (isFinite(bd) ? '<span class="bd">BD ' + f3(bd) + (anglePartner(i) >= 0 ? ' · 🔗 bend ' + (anglePartner(i) + 1) : '') + '</span>' : '') + '</div>';
+    }
+  });
+  $('flanges').innerHTML = h;
+  $('profile').innerHTML = profileSvg();
+  $('dimmode').querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', (b.dataset.v === 'in') === S.inside); });
+}
+
+function renderResult() {
+  var T = tool(), el = $('result');
+  var fl = S.flanges.map(function (f, i) { return active && active.kind === 'f' && active.i === i ? BC.parseLen(padBuf) : BC.parseLen(f); });
+  var ang = S.angles.map(function (a, i) { return active && active.kind === 'a' && active.i === i ? (Number(padBuf) || a) : a; });
+  if (!T) { el.innerHTML = '<h2>Blank size</h2><p class="note">Pick a material, thickness and die.</p>'; return; }
+  if (fl.some(function (v) { return !(v > 0); })) {
+    el.innerHTML = '<h2>Blank size</h2><p class="note">Enter every flange to see the blank size and backgauge settings.</p>';
+    return;
+  }
+  if (ang.some(function (a) { return !(a > 0 && a < 180); })) { el.innerHTML = '<h2>Blank size</h2><p class="note">Bend angles must be between 1° and 179°.</p>'; return; }
+  var R = BC.calc(fl, ang, T, S.inside);
+  var h = '<h2>Blank size (flat)</h2><div class="blank"><span class="v">' + f3(R.blank) + '"</span><span class="f">≈ ' + fr(R.blank) + '"</span></div>';
+  h += shortWarn();
+  h += '<div class="note">Flanges ' + f3(R.sum) + ' − total deduction ' + f3(R.totalBD) + '</div>';
+  h += flatSvg(R);
+  h += '<h2 style="margin-top:14px">Gauging off a flat edge</h2><table class="gtable"><tr><th>Bend</th><th>Deduction</th><th>Gauge from ' + letter(0) + ' edge</th><th>Gauge from ' + letter(fl.length - 1) + ' edge</th></tr>';
+  R.bends.forEach(function (b, i) {
+    var l = b.fromLeft, r = b.fromRight, lb = l <= r;
+    h += '<tr><td><b>' + (i + 1) + '</b><small>' + b.angle + '° ' + updn(i) + '</small></td><td>' + f3(b.bd) + '<small>½ = ' + f3(b.bd / 2) + '</small></td>' +
+      '<td' + (lb ? ' class="best"' : '') + '><b>' + f3(l) + '</b><small>' + fr(l) + '"</small></td>' +
+      '<td' + (!lb ? ' class="best"' : '') + '><b>' + f3(r) + '</b><small>' + fr(r) + '"</small></td></tr>';
+  });
+  h += '</table>';
+  var offRows = '';
+  R.bends.forEach(function (b, i) {
+    [[b.offPrev, b.offPrev && letter(b.offPrev.flange - 1)], [b.offNext, b.offNext && letter(b.offNext.flange + 1)]].forEach(function (o) {
+      if (!o[0]) return;
+      offRows += '<tr><td><b>' + (i + 1) + '</b><small>' + b.angle + '° ' + updn(i) + '</small></td><td>Against flange <b>' + o[1] + '</b><small>bent at bend ' + (o[0].bend + 1) + ', across ' + letter(o[0].flange) + '</small></td>' +
+        '<td class="best"><b>' + f3(o[0].gauge) + '</b><small>' + fr(o[0].gauge) + '"</small></td></tr>';
+    });
+  });
+  if (offRows) {
+    h += '<h2 style="margin-top:18px">Gauging off a bent 90° flange</h2>' +
+      '<table class="gtable off"><tr><th>Bend</th><th>Flange on the backgauge</th><th>Gauge</th></tr>' + offRows + '</table>' +
+      '<p class="note">For when the next bend is located off a flange that\'s already bent to 90°, with its outside face against the backgauge. Gauge = outside size of the flange between the two bends − ½ deduction of the bend you\'re making.</p>';
+  }
+  h += '<p class="note">Gauge = distance from that edge of the flat blank to the bend line (die centre), before any bends. Fractions are to the nearest 1/32 (+ / − means a hair over or under). ' +
+    (S.inside ? 'Dimensions are inside, to the inside mold line.' : 'Dimensions are outside, to the outside mold line (corner).') +
+    (ang.some(function (a) { return a !== 90; }) ? ' Non-90° bends use the K-factor from 90° tests; check the first part.' : '') + '</p>';
+  el.innerHTML = h;
+}
+
+// Side view of the part, drawn from the flanges, angles and up/down.
+function profileSvg() {
+  var sh = S.shape && S.shape.rel && S.shape.rel.length === S.flanges.length ? S.shape : null;
+  var n = S.flanges.length, pts = [[0, 0]], dir = (S.shape ? S.shape.h0 : 0) * Math.PI / 180, x = 0, y = 0, lens = [], known = [], i;
+  for (i = 0; i < n; i++) {
+    var on = active && active.kind === 'f' && active.i === i;
+    var v = BC.parseLen(on ? padBuf : S.flanges[i]);
+    known.push(v > 0); lens.push(v > 0 ? v : null);
+  }
+  var avg = lens.filter(Boolean); avg = avg.length ? avg.reduce(function (a, b) { return a + b; }, 0) / avg.length : 1;
+  // flanges not typed yet: use the sketch's proportions, scaled to the typed ones
+  var scale = 1;
+  if (sh) {
+    var num = 0, den = 0;
+    for (i = 0; i < n; i++) if (known[i]) { num += lens[i]; den += sh.rel[i]; }
+    scale = den ? num / den : n / sh.rel.reduce(function (a, b) { return a + b; }, 0);
+  }
+  for (i = 0; i < n; i++) {
+    var L = lens[i] || (sh ? sh.rel[i] * scale : avg);
+    x += L * Math.cos(dir); y += L * Math.sin(dir); pts.push([x, y]);
+    if (i < n - 1) {
+      var aon = active && active.kind === 'a' && active.i === i;
+      var a = aon && Number(padBuf) > 0 && Number(padBuf) < 180 ? Number(padBuf) : S.angles[i];
+      dir += (S.dirs[i] === 'down' ? -1 : 1) * a * Math.PI / 180;
+    }
+  }
+  var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+  pts.forEach(function (p) { minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]); minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]); });
+  var w = Math.max(maxX - minX, 1e-6), hh = Math.max(maxY - minY, 1e-6);
+  var W = 700, pad = 46, padX = 100, H = Math.round(Math.min(380, Math.max(180, pad * 2 + (W - padX * 2) * hh / w)));
+  var sc = Math.min((W - 2 * padX) / w, (H - 2 * pad) / hh);
+  var ox = (W - w * sc) / 2 - minX * sc, oy = (H + hh * sc) / 2 + minY * sc;
+  function P(p) { return [ox + p[0] * sc, oy - p[1] * sc]; }
+  var s = '<svg class="prof" viewBox="0 0 ' + W + ' ' + H + '" aria-label="Part profile">';
+  var cx = 0, cy = 0; pts.forEach(function (p) { cx += p[0]; cy += p[1]; }); cx /= pts.length; cy /= pts.length;
+  for (i = 0; i < n; i++) {
+    var a0 = P(pts[i]), a1 = P(pts[i + 1]), onF = active && active.kind === 'f' && active.i === i;
+    s += '<line x1="' + a0[0] + '" y1="' + a0[1] + '" x2="' + a1[0] + '" y2="' + a1[1] + '" stroke="' + (onF ? '#e8590c' : 'currentColor') + '" stroke-width="' + (onF ? 7 : 5) + '" stroke-linecap="round"' + (known[i] ? '' : ' stroke-dasharray="10 9" opacity=".5"') + '/>';
+    // label pushed away from the part's centre
+    var mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2;
+    var dx = pts[i + 1][0] - pts[i][0], dy = pts[i + 1][1] - pts[i][1], dl = Math.hypot(dx, dy) || 1;
+    var nx = -dy / dl, ny = dx / dl; if ((mx - cx) * nx + (my - cy) * ny < 0) { nx = -nx; ny = -ny; }
+    var lp = P([mx, my]), tx = lp[0] + nx * 14, ty = lp[1] - ny * 22 + 7;
+    var anc = nx > 0.4 ? 'start' : nx < -0.4 ? 'end' : 'middle';
+    s += '<text x="' + tx + '" y="' + ty + '" text-anchor="' + anc + '" font-size="20" font-weight="700" fill="currentColor">' + letter(i) + (known[i] ? ' ' + f3(lens[i]) : '') + '</text>';
+  }
+  for (i = 1; i < n; i++) {
+    var c = P(pts[i]);
+    s += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="13" fill="#e8590c"/><text x="' + c[0] + '" y="' + (c[1] + 5) + '" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">' + i + '</text>';
+  }
+  return s + '</svg>';
+}
+
+function updn(i) { return S.dirs[i] === 'down' ? 'DOWN' : 'UP'; }
+// Flat blank: flange sizes alternate below / above the strip so close ones don't overlap;
+// each bend line is numbered with UP or DOWN (flanges come up toward you, or go down, with the
+// blank lying as drawn: flange A on the left, top face up).
+function flatSvg(R) {
+  var W = 700, pad = 24, sc = (W - 2 * pad) / R.blank, hgt = 34;
+  // place each size label: alternate below / above, dropping to a second row if it would overlap
+  var rows = { b1: -1e9, t1: -1e9, b2: -1e9, t2: -1e9 }, labels = [], prev = 0, used2 = { t: false, b: false };
+  R.flats.forEach(function (f, i) {
+    var mid = pad + (prev + f / 2) * sc, txt = letter(i) + ' ' + f3(f), w = txt.length * 9.6 + 4;
+    var left = Math.max(2, Math.min(W - 2 - w, mid - w / 2));
+    var order = i % 2 === 0 ? ['b1', 't1', 'b2', 't2'] : ['t1', 'b1', 't2', 'b2'];
+    var row = order.filter(function (r) { return rows[r] + 6 < left; })[0] || order[0];
+    rows[row] = left + w; if (row[1] === '2') used2[row[0]] = true;
+    labels.push({ mid: mid, left: left, txt: txt, row: row, i: i });
+    prev += f;
+  });
+  var topRows = used2.t ? 2 : 1, y = 22 + topRows * 22 + 18, H = y + hgt + 22 * (used2.b ? 2 : 1) + 10;
+  var s = '<svg class="flat" viewBox="0 0 ' + W + ' ' + H + '" aria-label="Flat blank"><rect x="' + pad + '" y="' + y + '" width="' + (R.blank * sc) + '" height="' + hgt + '" fill="none" stroke="currentColor" stroke-width="2" rx="2"/>';
+  labels.forEach(function (l) {
+    var below = l.row[0] === 'b', lvl = l.row[1] === '2' ? 1 : 0;
+    var ty = below ? y + hgt + 22 + lvl * 22 : y - 26 - lvl * 22;
+    s += '<line x1="' + l.mid + '" y1="' + (below ? y + hgt : y) + '" x2="' + l.mid + '" y2="' + (below ? ty - 15 : ty + 5) + '" stroke="currentColor" stroke-width="1" opacity=".35"/>' +
+      '<text x="' + l.left + '" y="' + ty + '" font-size="17" fill="currentColor"><tspan font-weight="800">' + letter(l.i) + '</tspan> ' + f3(R.flats[l.i]) + '</text>';
+  });
+  R.bends.forEach(function (b, i) {
+    var x = pad + b.fromLeft * sc, up = S.dirs[i] !== 'down';
+    s += '<line x1="' + x + '" y1="' + (y - 4) + '" x2="' + x + '" y2="' + (y + hgt + 4) + '" stroke="#e8590c" stroke-width="3" stroke-dasharray="6 4"/>' +
+      '<text x="' + x + '" y="' + (y + hgt / 2 + 6) + '" text-anchor="middle" font-size="15" font-weight="800" fill="#e8590c" paint-order="stroke" stroke="var(--panel)" stroke-width="5">' + (i + 1) + (up ? '▲' : '▼') + '</text>' +
+      '<text x="' + x + '" y="' + (y - 8) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#e8590c">' + (up ? 'UP' : 'DN') + '</text>';
+  });
+  return s + '</svg><div class="note">▲ UP = flange comes up toward you, ▼ DN = goes down, with the blank lying as drawn (A on the left).</div>';
+}
+
+// ---------- keypad ----------
+var padBuf = '';
+function openPad(a) {
+  commit();
+  active = a;
+  if (a.kind === 'f') padBuf = S.flanges[a.i] || '';
+  else if (a.kind === 'a') padBuf = '';
+  else padBuf = '';
+  var lbl = a.kind === 'f' ? 'Flange ' + letter(a.i) + ' (inches, 3 1/2 or 3.5)' : a.kind === 'a' ? 'Bend ' + (a.i + 1) + ' angle (90 = square)' : { t: 'Thickness', r: 'Inside radius', k: 'K-factor' }[a.key];
+  $('padLbl').textContent = lbl;
+  $('pad').classList.add('open'); $('pad').classList.toggle('angmode', a.kind === 'a');
+  $('keys').innerHTML = (a.kind === 'f' ? ['7', '8', '9', '⌫', '4', '5', '6', '/', '1', '2', '3', 'space', '0', '.', 'Clear', 'Next ›']
+    : ['7', '8', '9', '⌫', '4', '5', '6', 'Clear', '1', '2', '3', '', '0', '.', '', 'Done']).map(function (k) {
+      var cls = k === 'Next ›' || k === 'Done' ? 'go' : (k.length > 1 && k !== '⌫' ? 'fn' : '');
+      return k ? '<button class="' + cls + '" data-k="' + k + '">' + (k === 'space' ? '␣ space' : k) + '</button>' : '<span></span>';
+    }).join('');
+  updPad(); renderTool(); renderFlanges(); renderResult();
+}
+function updPad() { $('padVal').textContent = padBuf + (active && active.kind === 'a' ? '°' : (active && active.kind === 'f' ? '"' : '')); }
+function commit() {
+  if (!active) return;
+  var a = active;
+  if (a.kind === 'f') { S.flanges[a.i] = padBuf.trim(); var pt = partner(a.i); if (pt >= 0) S.flanges[pt] = S.flanges[a.i]; }
+  else if (a.kind === 'a') { var v = Number(padBuf); if (v > 0 && v < 180) { S.angles[a.i] = v; var ap = anglePartner(a.i); if (ap >= 0) S.angles[ap] = v; } }
+  else if (a.kind === 'm') { var m = BC.parseLen(padBuf); if (padBuf !== '' && isFinite(m) && m >= 0) S.manual[a.key] = m; }
+}
+function closePad() { commit(); active = null; padBuf = ''; $('pad').classList.remove('open'); renderAll(); }
+function key(k) {
+  if (k === '⌫') padBuf = padBuf.slice(0, -1);
+  else if (k === 'Clear') padBuf = '';
+  else if (k === 'space') { if (padBuf && !/ $/.test(padBuf)) padBuf += ' '; }
+  else if (k === 'Next ›' || k === 'Done') {
+    if (active.kind === 'f') {
+      commit();
+      var nx = active.i + 1;
+      while (nx < S.flanges.length && isFollower(nx) && S.flanges[nx]) nx++; // linked ones are already filled
+      if (nx < S.flanges.length) { openPad({ kind: 'f', i: nx }); return; }
+    }
+    closePad(); return;
+  } else padBuf += k;
+  updPad(); renderFlanges(); renderResult();
+  if (active && active.kind === 'm') renderTool();
+}
+$('keys').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) key(b.dataset.k); });
+$('presets').innerHTML = [30, 45, 60, 90, 120, 135].map(function (a) { return '<button data-p="' + a + '">' + a + '°</button>'; }).join('');
+$('presets').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { padBuf = b.dataset.p; closePad(); } });
+document.addEventListener('keydown', function (e) {
+  if (!active || $('settings').open || $('parts').open) return;
+  if (/^[0-9./]$/.test(e.key)) key(e.key);
+  else if (e.key === ' ' || e.key === '-') key('space');
+  else if (e.key === 'Backspace') key('⌫');
+  else if (e.key === 'Enter' || e.key === 'Tab') { e.preventDefault(); key('Next ›'); }
+  else if (e.key === 'Escape') closePad();
+});
+
+// ---------- events ----------
+document.addEventListener('click', function (e) {
+  var b = e.target.closest('button');
+  if (!e.target.isConnected) return;
+  if (!b) { if (active && !e.target.closest('#pad')) closePad(); return; }
+  if (b.closest('#pad') || b.closest('dialog') || b.closest('#sketch')) return;
+  var d = b.dataset;
+  if (d.mat) { commit(); active = null; $('pad').classList.remove('open'); S.mat = d.mat; if (S.manual) S.manual = null; renderAll(); }
+  else if (d.t) {
+    commit(); active = null; $('pad').classList.remove('open');
+    if (d.t === 'other') { var T0 = tool() || { t: 0.06, r: 0.1, k: 0.42 }; S.manual = S.manual || { t: T0.t, r: T0.r, k: T0.k }; }
+    else { S.manual = null; S.t = Number(d.t); }
+    renderAll();
+  }
+  else if (d.v) { S.v = Number(d.v); closePad(); }
+  else if (d.m) openPad({ kind: 'm', key: d.m });
+  else if (d.f) openPad({ kind: 'f', i: Number(d.f) });
+  else if (d.a) openPad({ kind: 'a', i: Number(d.a) });
+  else if (d.rm) { commit(); active = null; $('pad').classList.remove('open'); var i = Number(d.rm), j = Math.min(i, S.angles.length - 1); S.flanges.splice(i, 1); S.angles.splice(j, 1); S.dirs.splice(j, 1); S.links = []; S.angleLinks = []; if (S.shape) S.shape.rel = null; renderAll(); }
+  else if (d.dir) { commit(); active = null; $('pad').classList.remove('open'); var q = Number(d.dir); S.dirs[q] = S.dirs[q] === 'down' ? 'up' : 'down'; renderAll(); }
+  else if (b.id === 'addF') { commit(); S.links = []; S.angleLinks = []; if (S.shape) S.shape.rel = null; S.flanges.push(''); S.angles.push(90); S.dirs.push(S.dirs.length ? S.dirs[S.dirs.length - 1] : 'up'); openPad({ kind: 'f', i: S.flanges.length - 1 }); saveState(); }
+  else if (b.id === 'clearF') { active = null; $('pad').classList.remove('open'); S.flanges = S.flanges.map(function () { return ''; }); renderAll(); openPad({ kind: 'f', i: 0 }); }
+  else if (b.parentNode.id === 'dimmode') { S.inside = d.v === 'in'; closePad(); }
+  else if (b.id === 'setBtn') { closePad(); openSettings(); }
+  else if (b.id === 'sketchBtn') { closePad(); Sketch.open(); }
+  else if (b.id === 'partsBtn') { closePad(); Parts.open(); }
+});
+
+function openSettings() {
+  renderToolingForm();
+  $('csvUrl').value = sheetUrl();
+  $('msg').textContent = dataSource === 'live' ? 'Using live sheet data.' : dataSource === 'cache' ? 'Using the copy saved ' + new Date(Number(lsGet(LS.cacheAt))).toLocaleString() + '.' : 'Using the built-in copy from ' + BUILTIN_DATE + '.';
+  $('dataTable').innerHTML = '<table><tr><th>Material</th><th>T</th><th>Die</th><th>R</th><th>BD 90°</th><th>K</th><th>Tests</th></tr>' +
+    DATA.map(function (d) { return '<tr><td>' + esc(d.mat) + '</td><td>' + d.t + '</td><td>#' + (d.dieNo || '?') + ' ' + d.v + '"</td><td>' + f3(d.r) + '</td><td>' + f3(d.bd90) + '</td><td>' + d.k.toFixed(3) + '</td><td>' + d.n + '</td></tr>'; }).join('') + '</table>';
+  $('settings').showModal ? $('settings').showModal() : $('settings').setAttribute('open', '');
+}
+$('closeSet').onclick = function () { $('settings').close ? $('settings').close() : $('settings').removeAttribute('open'); };
+$('saveUrl').onclick = function () { var u = $('csvUrl').value.trim(); if (u) lsSet(LS.url, u); else lsDel(LS.url); refresh(true).then(openSettingsTable); };
+$('refresh').onclick = function () { refresh(true).then(openSettingsTable); };
+$('useBuiltin').onclick = function () { lsDel(LS.cache); lsDel(LS.cacheAt); setData(BUILTIN_CSV, 'builtin'); $('msg').textContent = 'Switched to the built-in copy. It will go back to the sheet next time it loads, if a link is saved.'; openSettingsTable(); };
+$('theme').onclick = function () {
+  var cur = document.documentElement.dataset.theme || (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  var nx = cur === 'light' ? 'dark' : 'light'; document.documentElement.dataset.theme = nx; lsSet(LS.theme, nx);
+};
+function openSettingsTable() { var m = $('msg').textContent; openSettings(); $('msg').textContent = m; }
+
+// ---------- saved parts + shop shapes ----------
+// Shapes are drawn as segment directions (degrees, 0 = right, 90 = up) and rough lengths for the preview.
+var TEMPLATES = [
+  // From Kody's sketch 2026-12-08. A=K, B=J, C=I, E=G always match.
+  { name: 'Toolbox – return lip', h: [-90, 180, 90, 180, -90, 0, 90, 180, -90, 180, 90], L: [0.4, 0.75, 0.95, 1.05, 3.3, 6.3, 3.3, 1.05, 0.95, 0.75, 0.4],
+    links: [[0, 10], [1, 9], [2, 8], [4, 6]] },
+  // From Kody's sketch 2026-12-08. A=I, B=H, D=F always match.
+  { name: 'Toolbox – standard lip', h: [180, 90, 180, -90, 0, 90, 180, -90, 180], L: [0.6, 0.9, 1.25, 4, 7.1, 4, 1.25, 0.9, 0.6],
+    links: [[0, 8], [1, 7], [3, 5]] },
+  { name: 'C-channel', h: [-90, 0, 90], L: [2, 4, 2] },
+  { name: 'Z-bracket', h: [0, -90, 0], L: [2, 3, 2] },
+  // From Kody's sketch 2026-12-08. A=E, B=D; bends 1=4 and 2=3 (mirror).
+  { name: 'Fender', h: [90, 45, 0, -45, -90], L: [1.1, 1.9, 3.8, 1.9, 1.1], links: [[0, 4], [1, 3]], angleLinks: [[0, 3], [1, 2]] }
+];
+var Parts = (function () {
+  var KEY = 'krjbc.parts';
+  function list() { try { return JSON.parse(lsGet(KEY) || '[]'); } catch (e) { return []; } }
+  function store(a) { lsSet(KEY, JSON.stringify(a)); }
+  function close() { $('parts').close ? $('parts').close() : $('parts').removeAttribute('open'); }
+  function render() {
+    $('tplList').innerHTML = TEMPLATES.map(function (t, i) { return '<button class="chip" data-tpl="' + i + '">' + esc(t.name) + '<small>' + t.h.length + ' flanges</small></button>'; }).join('');
+    var a = list();
+    $('partList').innerHTML = a.length ? a.map(function (p, i) {
+      var mat = (MAT_NAMES[String(p.mat).toLowerCase()] || [p.mat])[0];
+      var sub = mat + ' ' + (p.manual ? p.manual.t : p.t) + '" · ' + p.flanges.map(function (f) { return f || '?'; }).join(' × ') + (p.inside ? ' (inside)' : '');
+      return '<div class="prow"><button class="load" data-load="' + i + '"><b>' + esc(p.name) + '</b><small>' + esc(sub) + '</small></button><button class="del" data-del="' + i + '">✕</button></div>';
+    }).join('') : '<p class="note">None yet. Set up a part, type a name above and tap Save.</p>';
+  }
+  $('parts').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    var d = b.dataset, a;
+    if (d.tpl) {
+      var t = TEMPLATES[Number(d.tpl)], bd = BC.sketchBends(t.h.map(function (h, i) { return { h: h, L: t.L[i] }; }));
+      S.flanges = t.h.map(function () { return ''; }); S.angles = bd.angles; S.dirs = bd.dirs;
+      S.shape = { h0: t.h[0], rel: t.L.slice() }; S.links = (t.links || []).map(function (p) { return p.slice(); }); S.angleLinks = (t.angleLinks || []).map(function (p) { return p.slice(); });
+      close(); renderAll(); openPad({ kind: 'f', i: 0 });
+    } else if (d.load) {
+      var p = list()[Number(d.load)]; if (!p) return;
+      ['mat', 't', 'v', 'manual', 'inside', 'flanges', 'angles', 'dirs', 'shape', 'links', 'angleLinks'].forEach(function (k) { S[k] = p[k] === undefined ? null : JSON.parse(JSON.stringify(p[k])); });
+      S.inside = !!S.inside; S.links = S.links || []; S.angleLinks = S.angleLinks || []; close(); renderAll();
+    } else if (d.del) {
+      if (!b.classList.contains('sure')) { b.classList.add('sure'); b.textContent = 'Delete?'; return; }
+      a = list(); a.splice(Number(d.del), 1); store(a); render();
+    } else if (b.id === 'savePart') {
+      commit();
+      var name = $('partName').value.trim();
+      if (!name) { $('partMsg').textContent = 'Give it a name first.'; return; }
+      a = list().filter(function (p) { return p.name.toLowerCase() !== name.toLowerCase(); });
+      a.unshift({ name: name, saved: Date.now(), mat: S.mat, t: S.t, v: S.v, manual: S.manual, inside: S.inside, flanges: S.flanges.slice(), angles: S.angles.slice(), dirs: S.dirs.slice(), shape: S.shape || null, links: S.links || [], angleLinks: S.angleLinks || [] });
+      store(a); $('partName').value = ''; $('partMsg').textContent = 'Saved "' + name + '".'; render();
+    } else if (b.id === 'closeParts') close();
+  });
+  return { open: function () { $('partMsg').textContent = ''; render(); $('parts').showModal ? $('parts').showModal() : $('parts').setAttribute('open', ''); } };
+})();
+
+// ---------- sketch pad ----------
+var Sketch = (function () {
+  var el = $('sketch'), svg = $('skSvg'), verts = [], undo = [], stroke = null, hover = null, SNAP = 15;
+  function pt(e) { var r = svg.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+  function snapTo(from, p) { // snap the direction from `from` to p
+    var dx = p[0] - from[0], dy = p[1] - from[1], L = Math.hypot(dx, dy);
+    var h = BC.snapDeg(Math.atan2(-dy, dx) * 180 / Math.PI, SNAP) * Math.PI / 180;
+    return [from[0] + L * Math.cos(h), from[1] - L * Math.sin(h)];
+  }
+  function push(newPts) {
+    undo.push(verts.map(function (v) { return v.slice(); }));
+    var all = verts.concat(newPts);
+    verts = all.length > 1 ? BC.snapPath(all, SNAP).pts : all;
+    draw();
+  }
+  function bends() { return verts.length > 1 ? BC.sketchBends(BC.snapPath(verts, SNAP).segs) : null; }
+  function draw() {
+    var r = svg.getBoundingClientRect(), h = '';
+    svg.setAttribute('viewBox', '0 0 ' + r.width + ' ' + r.height);
+    function line(a, b, extra) { return '<line x1="' + a[0] + '" y1="' + a[1] + '" x2="' + b[0] + '" y2="' + b[1] + '" ' + extra + '/>'; }
+    if (stroke && stroke.length > 1) h += '<polyline points="' + stroke.map(function (p) { return p.join(','); }).join(' ') + '" fill="none" stroke="#e8590c" stroke-width="3" opacity=".6"/>';
+    if (hover && verts.length && !stroke) h += line(verts[verts.length - 1], snapTo(verts[verts.length - 1], hover), 'stroke="#e8590c" stroke-width="4" stroke-dasharray="8 8"');
+    var cx = 0, cy = 0; verts.forEach(function (v) { cx += v[0]; cy += v[1]; }); cx /= verts.length || 1; cy /= verts.length || 1;
+    for (var i = 1; i < verts.length; i++) {
+      var a = verts[i - 1], b = verts[i];
+      h += line(a, b, 'stroke="currentColor" stroke-width="7" stroke-linecap="round"');
+      var mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, dx = b[0] - a[0], dy = b[1] - a[1], dl = Math.hypot(dx, dy) || 1, nx = -dy / dl, ny = dx / dl;
+      if ((mx - cx) * nx + (my - cy) * ny < 0) { nx = -nx; ny = -ny; }
+      h += '<text x="' + (mx + nx * 28) + '" y="' + (my + ny * 28 + 8) + '" text-anchor="middle" font-size="26" font-weight="800" fill="currentColor">' + letter(i - 1) + '</text>';
+    }
+    var bd = bends();
+    verts.forEach(function (v, i) {
+      h += '<circle cx="' + v[0] + '" cy="' + v[1] + '" r="' + (i && i < verts.length - 1 ? 16 : 9) + '" fill="#e8590c"/>';
+      if (bd && i && i < verts.length - 1) {
+        var bad = bd.bad.indexOf(i - 1) >= 0;
+        h += '<text x="' + v[0] + '" y="' + (v[1] + 6) + '" text-anchor="middle" font-size="16" font-weight="800" fill="#fff">' + i + '</text>' +
+          '<text x="' + (v[0] + 22) + '" y="' + (v[1] - 18) + '" font-size="20" font-weight="700" fill="' + (bad ? '#f0b429' : '#ff8a4a') + '">' + (bad ? '180°?' : bd.angles[i - 1] + '°') + '</text>';
+      }
+    });
+    if (!verts.length && !stroke) h += '<text x="' + r.width / 2 + '" y="' + r.height / 2 + '" text-anchor="middle" font-size="20" fill="currentColor" opacity=".45">Tap the first end of the part to start</text>';
+    svg.innerHTML = h;
+    var info = '';
+    if (bd) {
+      info = '<b>' + bd.n + ' flange' + (bd.n > 1 ? 's' : '') + '</b>' + (bd.angles.length ? ' · ' + bd.angles.map(function (a, i) { return 'bend ' + (i + 1) + ': ' + a + '° ' + bd.dirs[i]; }).join(', ') : '');
+      if (bd.bad.length) info += '<br><span style="color:var(--warn)">A line doubles straight back on itself. Undo that one; hems aren\'t supported yet.</span>';
+    } else if (verts.length === 1) info = 'Now tap the next corner (or the other end).';
+    $('skInfo').innerHTML = info;
+    $('skUse').disabled = !bd || !!bd.bad.length;
+    $('skUndo').disabled = !undo.length;
+  }
+  svg.addEventListener('pointerdown', function (e) { e.preventDefault(); svg.setPointerCapture(e.pointerId); stroke = [pt(e)]; draw(); });
+  svg.addEventListener('pointermove', function (e) {
+    if (stroke) { stroke.push(pt(e)); draw(); }
+    else if (e.pointerType === 'mouse') { hover = pt(e); draw(); }
+  });
+  svg.addEventListener('pointerleave', function () { if (!stroke) { hover = null; draw(); } });
+  function end() {
+    if (!stroke) return;
+    var s = stroke, len = 0; stroke = null;
+    for (var i = 1; i < s.length; i++) len += Math.hypot(s[i][0] - s[i - 1][0], s[i][1] - s[i - 1][1]);
+    var r = svg.getBoundingClientRect(), minDim = Math.min(r.width, r.height);
+    if (len < 14) { // a tap: add a corner
+      var p = s[0];
+      if (verts.length && Math.hypot(p[0] - verts[verts.length - 1][0], p[1] - verts[verts.length - 1][1]) < 20) { draw(); return; }
+      push([verts.length ? snapTo(verts[verts.length - 1], p) : p]);
+    } else { // freehand stroke: keep its corners
+      var simp = BC.simplify(s, Math.max(10, minDim * 0.035));
+      if (verts.length) { var last = verts[verts.length - 1]; if (Math.hypot(simp[0][0] - last[0], simp[0][1] - last[1]) < 30) simp = simp.slice(1); }
+      push(simp);
+    }
+  }
+  svg.addEventListener('pointerup', end);
+  svg.addEventListener('pointercancel', function () { stroke = null; draw(); });
+  $('skUndo').onclick = function () { if (undo.length) { verts = undo.pop(); draw(); } };
+  $('skClear').onclick = function () { if (verts.length) { undo.push(verts); verts = []; draw(); } };
+  $('skCancel').onclick = function () { el.hidden = true; };
+  $('skUse').onclick = function () {
+    var bd = bends(); if (!bd || bd.bad.length) return;
+    var keep = bd.n === S.flanges.length;
+    S.flanges = keep ? S.flanges : bd.angles.concat([0]).map(function () { return ''; });
+    S.angles = bd.angles.slice(); S.dirs = bd.dirs.slice();
+    var segs = BC.snapPath(verts, SNAP).segs;
+    S.shape = { h0: segs[0].h, rel: segs.map(function (g) { return g.L; }) };
+    if (!keep) { S.links = []; S.angleLinks = []; }
+    el.hidden = true; renderAll();
+    if (!keep || S.flanges.some(function (f) { return !f; })) openPad({ kind: 'f', i: keep ? Math.max(0, S.flanges.indexOf('')) : 0 });
+  };
+  window.addEventListener('resize', function () { if (!el.hidden) draw(); });
+  return { open: function () { el.hidden = false; verts = []; undo = []; stroke = null; hover = null; requestAnimationFrame(draw); } };
+})();
+
+// ---------- bend sequence ----------
+// Number fields under the gear; the punch outline is edited as "x,y x,y ..." (inches, tip at 0,0,
+// + toward the backgauge).
+var TOOL_FIELDS = [
+  ['punchHeight', 'Punch height below clamp (in)'], ['clampWidth', 'Clamp width, front to back (in)'],
+  ['clampHeight', 'Clamp height (in)'], ['beamWidth', 'Upper beam thickness (in)'],
+  ['dieHeight', 'Die height (in)'], ['dieTop', 'Die flat each side of V (in)'],
+  ['vDepth05', 'V depth, #1 ½" V (0 = not measured)'], ['vDepth10', 'V depth, #2 1" V'],
+  ['vDepth15', 'V depth, #3 1½" V'], ['vDepth20', 'V depth, #4 2" V'],
+  ['dieWaist', 'Die half width at waist (in)'], ['lowerWidth', 'Die holder width (in)'],
+  ['gaugeReach', 'Backgauge max reach (in)'], ['gaugeMin', 'Backgauge closest (in)']
+];
+function tooling() { var t = {}; try { t = JSON.parse(lsGet('krjbc.tooling2') || '{}'); } catch (e) {} return Object.assign({}, SEQ.DEFAULT_TOOLING, t); }
+function toolingIsDefault() { return !lsGet('krjbc.tooling2'); }
+function renderToolingForm() {
+  var t = tooling();
+  $('tgrid').innerHTML = TOOL_FIELDS.map(function (f) { return '<label>' + f[1] + '<input type="text" inputmode="decimal" data-tool="' + f[0] + '" value="' + t[f[0]] + '"></label>'; }).join('') +
+    '<label style="grid-column:1/-1">Punch outline (' + esc(t.punchName) + '), x,y points in inches, tip = 0,0, + toward backgauge<input type="text" id="punchPts" value="' + t.punchProfile.map(function (p) { return p.join(','); }).join('  ') + '"></label>' +
+    '<div style="grid-column:1/-1">' + toolPreview(t) + '</div>';
+  $('toolNote').textContent = 'Set for your ' + t.punchName + ' and 2.375" V die. The punch outline is from Rolleri\'s drawing. Clamp, die waist, V depths and backgauge sizes are estimates. Measure and fix any that are off.';
+}
+function toolPreview(T) {
+  var v = 1, die = SEQ.dieProfile(v, T), sc = 40, W = 360, H = Math.round((T.punchHeight + T.dieHeight + 1.2) * sc), ox = W / 2, oy = (T.punchHeight + 0.6) * sc;
+  function pts(P) { return P.map(function (p) { return (ox + p[0] * sc).toFixed(1) + ',' + (oy - p[1] * sc).toFixed(1); }).join(' '); }
+  return '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;max-width:360px;background:var(--bg);border-radius:10px;border:1px solid var(--line)">' +
+    '<polygon points="' + pts(T.punchProfile) + '" fill="#6b7177" fill-opacity=".5" stroke="#aab"/><polygon points="' + pts(die) + '" fill="#6b7177" fill-opacity=".5" stroke="#aab"/>' +
+    '<text x="6" y="' + (H - 6) + '" font-size="13" fill="currentColor" opacity=".6">◀ operator</text><text x="' + (W - 6) + '" y="' + (H - 6) + '" text-anchor="end" font-size="13" fill="currentColor" opacity=".6">backgauge ▶</text>' +
+    '<text x="6" y="16" font-size="12" fill="currentColor" opacity=".6">Shown with a 1" V</text></svg>';
+}
+$('saveTooling').onclick = function () {
+  var t = {}; $('tgrid').querySelectorAll('input[data-tool]').forEach(function (i) { var v = BC.parseLen(i.value); if (isFinite(v) && v >= 0) t[i.dataset.tool] = v; });
+  var pp = $('punchPts').value.trim().split(/\s+/).map(function (q) { return q.split(',').map(Number); }).filter(function (q) { return q.length === 2 && isFinite(q[0]) && isFinite(q[1]); });
+  if (pp.length >= 3) t.punchProfile = pp;
+  lsSet('krjbc.tooling2', JSON.stringify(t)); renderToolingForm(); renderSeq(); $('msg').textContent = 'Tooling saved.';
+};
+$('resetTooling').onclick = function () { lsDel('krjbc.tooling2'); renderToolingForm(); renderSeq(); };
+
+function seqInputs() {
+  var T = tool(); if (!T) return null;
+  var fl = S.flanges.map(BC.parseLen);
+  if (fl.length < 2 || fl.some(function (v) { return !(v > 0); })) return null;
+  if (S.angles.some(function (a) { return !(a > 0 && a < 180); })) return null;
+  return { fl: fl, angles: S.angles.slice(), dirs: S.dirs.slice(), tool: { t: T.t, r: T.r, k: T.k, v: T.v || 1 }, inside: S.inside, tooling: tooling() };
+}
+var seqOpen = {};
+function renderSeq() {
+  var el = $('seq'), inp = seqInputs();
+  if (!inp) { el.hidden = true; return; }
+  el.hidden = false;
+  var r = SEQ.plan(inp.fl, inp.angles, inp.dirs, inp.tool, inp.tooling, inp.inside), fl = inp.fl, last = fl.length - 1;
+  var R = BC.calc(inp.fl, inp.angles, inp.tool, inp.inside);
+  var h = '<h2>Bend sequence: outside in, same-size bends together</h2>';
+  h += '<p class="note" style="margin-top:0">' + (r.ok ? 'Every step clears the punch and die and has something to gauge off.' :
+    'Steps marked ⚠ need a look: they may hit, or there\'s nothing square to gauge off.') + ' Face UP = the blank as drawn above (top face up).</p>';
+  // backgauge setups: lips first, same-size bends together, so the gauge moves as little as possible
+  h += '<div class="setups"><b>Backgauge setups (' + r.setups.length + ')</b>' + r.setups.map(function (u, k) {
+    return '<div>' + (k + 1) + '. ' + (u.value != null ? '<span class="gn">' + f3(u.value) + '</span> <span class="note">' + fr(u.value) + '"</span>' : 'mark on blank') +
+      ' → bend' + (u.steps.length > 1 ? 's ' : ' ') + u.steps.map(function (i) { return r.steps[i].bend + 1; }).join(', ') + '</div>';
+  }).join('') + '</div>';
+  r.steps.forEach(function (s, i) {
+    var moves = [];
+    if (s.flip) moves.push('flip the part over');
+    if (s.spin) moves.push('turn it end for end');
+    var g = s.gauge, gtxt;
+    if (g.type === 'edge') gtxt = 'Edge of <b>' + letter(g.flange === 0 ? 0 : last) + '</b> on the backgauge';
+    else if (g.type === 'flange') gtxt = 'Flange <b>' + letter(g.flange) + '</b> (' + (s.gaugeFlangeDir === 'down' ? 'hanging down' : 'standing up') + ') on the backgauge';
+    var gnum = g.value != null ? '<span class="gn">' + f3(g.value) + '</span> <span class="note">' + fr(g.value) + '"</span>' : '';
+    if (g.type === 'none' || s.gaugeProblem) {
+      gtxt = '⚠ ' + (s.gaugeProblem || 'Nothing square to gauge off') + '. Mark bend ' + (s.bend + 1) + ' on the flat blank at <b>' + f3(R.bends[s.bend].fromLeft) + '"</b> from the ' + letter(0) + ' edge and line it up with the punch.';
+      gnum = '';
+    }
+    var warn = '';
+    if (s.hit) warn = '<div class="tip">⚠ Flange ' + letter(s.hit.flange) + ' may hit the ' + s.hit.what + (s.hit.at === 0 ? ' as you load it' : s.hit.at < 1 ? ' partway through the bend' : ' at the end of the bend') + '.</div>';
+    h += '<div class="step"><div class="hd"><span class="no">' + (i + 1) + '</span><span class="bn">Bend ' + (s.bend + 1) + ' · ' + s.angle + '° ' + (s.up ? 'UP' : 'DOWN') + '</span>' +
+      '<span class="face' + (s.up ? '' : ' dn') + '">Face ' + (s.up ? 'UP' : 'DOWN') + '</span></div>' +
+      (moves.length ? '<div class="tip">↻ ' + moves.join(', then ') + '</div>' : '') +
+      '<div class="g">' + gtxt + (gnum ? ': ' + gnum : '') + (i > 0 && !s.moveGauge ? ' <span class="note">(gauge stays)</span>' : '') + '</div>' + warn + stepView(s, r) + '</div>';
+  });
+  el.innerHTML = h;
+}
+// Close-up side view: punch, clamp, die and the part, finished (solid) and as loaded (dashed).
+function stepView(s, r) {
+  var T = r.tooling, die = r.die;
+  var minX = -6, maxX = 6, minY = -T.dieHeight - 0.6, maxY = T.punchHeight + T.clampHeight + 1;
+  var W = 420, sc = W / (maxX - minX), H = Math.round((maxY - minY) * sc);
+  function P(p) { return ((p[0] - minX) * sc).toFixed(1) + ',' + ((maxY - p[1]) * sc).toFixed(1); }
+  function poly(ps, a) { return '<polygon points="' + ps.map(P).join(' ') + '" ' + a + '/>'; }
+  var tl = 'fill="#6b7177" fill-opacity=".5" stroke="#9aa0a6" stroke-width="1"';
+  var id = 'c' + Math.random().toString(36).slice(2, 8);
+  var out = '<svg viewBox="0 0 ' + W + ' ' + H + '"><defs><clipPath id="' + id + '"><rect width="' + W + '" height="' + H + '"/></clipPath></defs><g clip-path="url(#' + id + ')">';
+  out += poly([[-T.beamWidth / 2, T.punchHeight + T.clampHeight], [T.beamWidth / 2, T.punchHeight + T.clampHeight], [T.beamWidth / 2, maxY + 1], [-T.beamWidth / 2, maxY + 1]], tl);
+  out += poly([[-T.clampWidth / 2, T.punchHeight], [T.clampWidth / 2, T.punchHeight], [T.clampWidth / 2, T.punchHeight + T.clampHeight], [-T.clampWidth / 2, T.punchHeight + T.clampHeight]], tl);
+  out += poly(T.punchProfile, tl) + poly(die, tl);
+  out += poly([[-T.lowerWidth / 2, -T.dieHeight], [T.lowerWidth / 2, -T.dieHeight], [T.lowerWidth / 2, minY - 1], [-T.lowerWidth / 2, minY - 1]], tl);
+  out += '<polyline points="' + s.ptsFlat.map(P).join(' ') + '" fill="none" stroke="#e8590c" stroke-width="2.5" stroke-dasharray="6 5" opacity=".6"/>';
+  out += '<polyline points="' + s.pts.map(P).join(' ') + '" fill="none" stroke="#e8590c" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>';
+  // flange letters on the finished shape
+  for (var k = 0; k < s.pts.length - 1; k++) {
+    var a = s.pts[k], b = s.pts[k + 1], mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+    if (mx > minX + 0.2 && mx < maxX - 0.2 && my > minY + 0.2 && my < maxY - 0.2 && Math.hypot(b[0] - a[0], b[1] - a[1]) > 0.35)
+      out += '<text x="' + P([mx, my]).split(',')[0] + '" y="' + P([mx, my]).split(',')[1] + '" dy="-6" text-anchor="middle" font-size="17" font-weight="800" fill="#ff8a4a" paint-order="stroke" stroke="var(--bg)" stroke-width="4">' + letter(k) + '</text>';
+  }
+  out += '</g><text x="6" y="' + (H - 6) + '" font-size="15" fill="currentColor" opacity=".6">◀ operator</text><text x="' + (W - 6) + '" y="' + (H - 6) + '" text-anchor="end" font-size="15" fill="currentColor" opacity=".6">backgauge ▶</text>';
+  return out + '</svg>';
+}
+
+// ---------- start ----------
+(function start() {
+  var th = lsGet(LS.theme); if (th) document.documentElement.dataset.theme = th;
+  loadState();
+  var cached = lsGet(LS.cache);
+  try { if (cached) setData(cached, 'cache', lsGet(LS.cacheAt)); else setData(BUILTIN_CSV, 'builtin'); }
+  catch (e) { setData(BUILTIN_CSV, 'builtin'); }
+  refresh(false);
+})();
+</script>
+</body>
+</html>

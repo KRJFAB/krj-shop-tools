@@ -1,0 +1,2473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop Nester: Sheet &amp; Structural</title>
+<meta name="claude:search" content="A fabrication shop tool with two tabs: true-shape nesting of DXF parts on plate or sheet for plasma and laser cutting, and a structural cut list that nests mitred pieces into stock lengths for the saw. Drop in DXF files or a price book quote, set sheet size and spacing, and it searches for the tightest layout, then exports DXF and the saw cut sequence. Shows each sheet layout and each stock bar as a drawing.">
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Semi+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a shop tool — plain, direct, numbers first.
+   IDEA: the plate on the plasma table: dark steel with cut parts laid on it.
+   PICTURE: the nested sheets themselves, big, beside the controls.
+   COLOUR and TYPE: concrete floor ground, near-black ink, safety orange accent; Barlow Semi Condensed like stencilled shop signage.
+   LAYOUT: controls column left, sheets right; stacks to controls-after-sheets under 900px. */
+:root{color-scheme:light dark;--bg:light-dark(#e8e5df,#141618);--panel:light-dark(#f7f5f1,#1d2023);--ink:light-dark(#15171a,#ece9e3);--mute:light-dark(#5d6166,#9da2a8);--line:light-dark(#cfcac2,#2e3236);--acc:#e8590c;--acc2:light-dark(#b8430a,#ff8a4a);--steel:#3b4248;--steel2:#2e343a}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;margin:0}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;flex-wrap:wrap;align-items:center;gap:12px 20px;padding:16px max(2vw,16px);border-bottom:1px solid var(--line)}
+.top h1{font-size:32px;text-wrap:balance}
+.top p{margin:0;color:var(--mute);font-size:15px;flex:1 1 300px}
+.app{display:grid;grid-template-columns:360px minmax(0,1fr);gap:0;min-height:calc(100vh - 70px)}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}.side{order:2;border-right:0;border-top:1px solid var(--line)}}
+.side{background:var(--panel);border-right:1px solid var(--line);padding:16px;display:flex;flex-direction:column;gap:18px}
+.side h2{font-size:20px;margin-bottom:8px}
+.drop{border:2px dashed var(--line);border-radius:10px;padding:18px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+.drop.over,.drop:hover{border-color:var(--acc);background:light-dark(#fff3ea,#2a1c13)}
+.drop strong{display:block;font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;font-size:20px}
+.drop span{color:var(--mute);font-size:14px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label.f{display:flex;flex-direction:column;gap:3px;font-size:14px;color:var(--mute)}
+label.f input,label.f select{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:16px;color:var(--ink)}
+label.ck{display:flex;align-items:center;gap:10px;min-height:40px;font-size:15px;cursor:pointer}
+label.ck input{width:20px;height:20px;accent-color:var(--acc)}
+.btn{min-height:44px;padding:8px 16px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:600}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.pri:hover{background:#d14d06}
+.btn:disabled{opacity:.5;cursor:default}
+.warn{font-size:14px;color:var(--acc2);margin:0}
+.note{font-size:13px;color:var(--mute);margin:0}
+</style>
+<header class="top">
+  <h1 id="hTitle">True-Shape DXF Nester</h1>
+  <p id="hSub">Nests parts by their real outline, not a box. Rotates, mirrors and drops small parts into cutouts, keeping your spacing.</p>
+</header>
+<nav class="tabs" aria-label="Tools"><a href="#sheet" data-v="sheet">Sheet nesting (DXF)</a><a href="#structural" data-v="struct">Structural cut list</a></nav>
+<div class="app" id="vSheet">
+<aside class="side">
+  <section>
+    <h2>Parts</h2>
+    <div class="drop" id="drop" tabindex="0" role="button" aria-label="Add DXF files or a price book quote">
+      <strong>Drop DXF files here</strong>
+      <span>or click to choose. One file can hold many parts. A price book (.xlsx) brings in its quote list.</span>
+      <input type="file" id="file" accept=".dxf,.DXF,.xlsx,.csv,.tsv,.txt" multiple hidden>
+    </div>
+    <p class="note" style="margin-top:8px">Quote from the price book: open the .xlsx here (it reads the Quote tab), or copy the material rows and paste them anywhere on this page (Ctrl+V). Sheet pieces (66x33) nest here; lengths (66) go to the Structural cut list.</p>
+    <p class="note" id="sampleNote" style="margin-top:8px">Sample parts loaded so you can see it work. Adding your own files replaces them.</p>
+    <div id="msgs"></div>
+    <label class="f" id="matWrap" style="margin-top:10px" hidden>Nest this material<select id="mat"></select></label>
+<style>
+.plist{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.prow{display:grid;grid-template-columns:56px minmax(0,1fr) 64px;gap:4px 10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:6px 8px}
+.prow canvas{width:56px;height:44px;grid-row:span 2}
+.prow .nm{font-weight:600;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prow .dm{font-size:13px;color:var(--mute);white-space:nowrap}
+.prow input[type=number]{width:64px;min-height:40px;padding:4px 6px;border:1px solid var(--line);border-radius:6px;background:var(--panel);text-align:right;font-size:16px}
+.prow .opts{grid-column:2/4;display:flex;gap:14px;align-items:center;font-size:13px;color:var(--mute)}
+.prow .opts label{display:flex;gap:5px;align-items:center;cursor:pointer;min-height:32px}
+.prow .opts input{accent-color:var(--acc);width:17px;height:17px}
+.prow .x{margin-left:auto;border:0;background:none;color:var(--mute);cursor:pointer;font-size:20px;min-width:36px;min-height:36px}
+.prow .pat{grid-column:2/4;font-size:13px;color:var(--acc2);font-weight:600;min-height:0}
+.prow .pat:empty{display:none}
+.prow.off{opacity:.45}
+.ptot{display:flex;justify-content:space-between;align-items:center;font-size:14px;color:var(--mute);margin-top:6px}
+.ptot button{border:0;background:none;color:var(--acc2);cursor:pointer;font-weight:600;min-height:36px}
+</style>
+    <div class="plist" id="plist"></div>
+    <div class="ptot"><span id="ptot"></span><button id="clear">Clear all</button></div>
+  </section>
+  <section>
+    <h2>Sheet</h2>
+    <div class="grid2">
+      <label class="f">Units<select id="units"><option value="in">Inches</option><option value="mm">Millimetres</option></select></label>
+      <label class="f">Size<select id="preset"></select></label>
+      <label class="f">Length (X)<input id="L" type="number" step="any" min="1"></label>
+      <label class="f">Width (Y)<input id="W" type="number" step="any" min="1"></label>
+      <label class="f">Space between parts<input id="spacing" type="number" step="any" min="0"></label>
+      <label class="f">Edge margin<input id="margin" type="number" step="any" min="0"></label>
+    </div>
+    <label class="f" style="margin-top:10px">Bill full width / length if less than this is left<input id="scrap" type="number" step="any" min="0"></label>
+    <p class="note" style="margin-top:6px">Same rule as the price book quote: scrap under this is charged (12" = 36" / 84" cutoffs on a 4x8).</p>
+  </section>
+  <section>
+    <h2>Nesting</h2>
+    <div class="grid2">
+      <label class="f">Rotation step<select id="step"><option value="90">90°</option><option value="45">45°</option><option value="30">30°</option><option value="15">15°</option><option value="10">10°</option><option value="5">5° (slow)</option></select></label>
+      <label class="f">Precision<select id="prec"><option value="600">Fast</option><option value="1000">Normal</option><option value="1600">Fine</option><option value="2400">Extra fine</option></select></label>
+    </div>
+    <label class="ck"><input type="checkbox" id="mirror"> Allow flipping / mirroring parts</label>
+    <label class="ck"><input type="checkbox" id="holes"> Nest small parts inside cutouts</label>
+    <label class="ck"><input type="checkbox" id="pairs"> Find pairs and repeating patterns</label>
+    <p class="note">Pattern finding keeps each part type together as a block, checks whether two copies lock together tighter (always trying a copy turned 180° or flipped, like two triangles into a square or two Ls into a rectangle), works out which angle repeats best, and builds the nest off that pattern. Untick Flip on a part for one-sided material (checker plate, coated, brushed). Grain lock keeps a part at 0° or 180° only.</p>
+  </section>
+  <section>
+    <h2>Import and export</h2>
+    <div class="grid2">
+      <label class="f">DXF units<select id="dxfu"><option value="auto">From file</option><option value="in">Inches</option><option value="mm">Millimetres</option></select></label>
+      <label class="f">Gap closing tolerance<input id="joinTol" type="number" step="any" min="0"></label>
+    </div>
+    <label class="ck"><input type="checkbox" id="outline"> Put sheet outline in export (layer SHEET)</label>
+    <p class="note">Exports are plain R12 DXF with your arcs kept as arcs and layers kept. One file per sheet.</p>
+  </section>
+</aside>
+<main class="main">
+<style>
+.main{padding:16px max(2vw,16px) 40px;display:flex;flex-direction:column;gap:16px}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.bar .sp{flex:1}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.stat b{display:block;font-family:"Barlow Semi Condensed",Barlow,system-ui,sans-serif;font-size:clamp(26px,3vw,36px);line-height:1.1;white-space:nowrap}
+.stat span{font-size:13px;color:var(--mute)}
+.stat.hi{background:var(--steel2);border-color:var(--steel2);color:#fff}.stat.hi span{color:#c9ced3}
+.status{font-size:14px;color:var(--mute);min-height:21px}
+.sheets{display:flex;flex-direction:column;gap:18px}
+.sh{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.shh{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;margin-bottom:8px}
+.shh h3{font-size:22px}
+.shh span{font-size:14px;color:var(--mute)}
+.shh .btn{margin-left:auto;min-height:38px;padding:4px 12px;font-size:14px}
+.cv{position:relative}
+.cv canvas{display:block;width:100%;border-radius:4px;touch-action:pan-y}
+.tip{position:absolute;pointer-events:none;background:#15171a;color:#fff;font-size:13px;padding:4px 8px;border-radius:6px;white-space:nowrap;display:none;transform:translate(-50%,-130%)}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:13px;color:var(--mute)}
+.legend i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:5px}
+.empty{padding:60px 20px;text-align:center;color:var(--mute);border:2px dashed var(--line);border-radius:12px}
+</style>
+  <div class="bar">
+    <button class="btn pri" id="optimize">Optimize (try more layouts)</button>
+    <label class="note" style="display:flex;align-items:center;gap:6px;font-size:14px">for<select id="optFor" style="min-height:44px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:15px"><option value="30">30 sec</option><option value="120" selected>2 min</option><option value="300">5 min</option><option value="900">15 min</option><option value="3600">1 hour</option><option value="0">until I stop it</option></select></label>
+    <button class="btn" id="renest">Re-nest</button>
+    <span class="sp"></span>
+    <button class="btn" id="exportAll">Download all sheets (.zip)</button>
+  </div>
+  <div class="stats" id="stats"></div>
+  <div class="status" id="status" aria-live="polite"></div>
+  <div class="legend"><span><i style="background:#cfe0ee"></i>Part as drawn or rotated</span><span><i style="background:#cfe0ee;outline:2px solid var(--acc);outline-offset:-2px"></i>Mirrored (flipped) part</span><span><i style="border:1px dashed #8a949c"></i>Edge margin</span><span>Hover a part to see its angle and whether it was paired</span></div>
+  <div class="sheets" id="sheets"></div>
+</main>
+</div>
+<script id="engine">
+// ===== NEST ENGINE: DXF parsing, part detection, true-shape raster nesting, DXF export =====
+const TAU = Math.PI * 2;
+
+// ---------- matrices: [a,b,c,d,e,f]  x' = a x + c y + e ; y' = b x + d y + f ----------
+const M_ID = [1, 0, 0, 1, 0, 0];
+function mMul(m1, m2) { // apply m2 then m1
+  return [
+    m1[0] * m2[0] + m1[2] * m2[1], m1[1] * m2[0] + m1[3] * m2[1],
+    m1[0] * m2[2] + m1[2] * m2[3], m1[1] * m2[2] + m1[3] * m2[3],
+    m1[0] * m2[4] + m1[2] * m2[5] + m1[4], m1[1] * m2[4] + m1[3] * m2[5] + m1[5]];
+}
+const mT = (x, y) => [1, 0, 0, 1, x, y];
+const mS = (sx, sy) => [sx, 0, 0, sy, 0, 0];
+const mR = (a) => { const c = Math.cos(a), s = Math.sin(a); return [c, s, -s, c, 0, 0]; };
+const mApply = (m, x, y) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]];
+
+// ---------- primitive discretization ----------
+function arcSegs(r, sw, tol) {
+  if (r <= tol) return Math.max(1, Math.ceil(Math.abs(sw) / (TAU / 8)));
+  const step = 2 * Math.acos(Math.max(-1, 1 - tol / r));
+  return Math.min(1440, Math.max(1, Math.ceil(Math.abs(sw) / Math.max(step, 1e-4))));
+}
+function arcPts(cx, cy, r, a0, sw, tol, out) {
+  const n = arcSegs(r, sw, tol);
+  for (let i = 0; i <= n; i++) { const a = a0 + sw * i / n; out.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); }
+  return out;
+}
+function bulgeArc(x1, y1, x2, y2, b) {
+  const dx = x2 - x1, dy = y2 - y1, L = Math.hypot(dx, dy);
+  if (L < 1e-12) return null;
+  const h = L * (1 - b * b) / (4 * b);
+  const nx = -dy / L, ny = dx / L;
+  const cx = (x1 + x2) / 2 + nx * h, cy = (y1 + y2) / 2 + ny * h;
+  const r = Math.hypot(x1 - cx, y1 - cy);
+  return { cx, cy, r, a0: Math.atan2(y1 - cy, x1 - cx), sw: 4 * Math.atan(b) };
+}
+function primPts(p, tol) { // ordered points along the primitive
+  const out = [];
+  if (p.t === 'L') { out.push([p.x1, p.y1], [p.x2, p.y2]); }
+  else if (p.t === 'A') arcPts(p.cx, p.cy, p.r, p.a0, p.sw, tol, out);
+  else if (p.t === 'C') { arcPts(p.cx, p.cy, p.r, 0, TAU, tol, out); }
+  else if (p.t === 'P') {
+    const n = p.pts.length, segs = p.closed ? n : n - 1;
+    for (let i = 0; i < segs; i++) {
+      const a = p.pts[i], b = p.pts[(i + 1) % n];
+      if (i === 0) out.push([a[0], a[1]]);
+      if (a[2] && Math.abs(a[2]) > 1e-9) {
+        const arc = bulgeArc(a[0], a[1], b[0], b[1], a[2]);
+        if (arc) { const tmp = arcPts(arc.cx, arc.cy, arc.r, arc.a0, arc.sw, tol, []); tmp.shift(); tmp.pop(); for (const q of tmp) out.push(q); }
+      }
+      out.push([b[0], b[1]]);
+    }
+    if (n === 1) out.push([p.pts[0][0], p.pts[0][1]]);
+  }
+  return out;
+}
+function primClosed(p) { return p.t === 'C' || (p.t === 'P' && p.closed) || (p.t === 'A' && Math.abs(p.sw) >= TAU - 1e-9); }
+
+function transformPrim(p, m) {
+  const det = m[0] * m[3] - m[1] * m[2];
+  const n1 = m[0] * m[0] + m[1] * m[1], n2 = m[2] * m[2] + m[3] * m[3];
+  const uniform = Math.abs(n1 - n2) < 1e-9 * Math.max(n1, 1e-12) && Math.abs(m[0] * m[2] + m[1] * m[3]) < 1e-9 * Math.max(n1, 1e-12);
+  const layer = p.layer;
+  if (!uniform && (p.t === 'A' || p.t === 'C' || (p.t === 'P' && p.pts.some(v => v[2])))) {
+    const pts = primPts(p, 1e-3 * Math.max(1e-6, p.r || 1));
+    const closed = primClosed(p);
+    if (closed && pts.length > 1) pts.pop();
+    return { t: 'P', closed, layer, pts: pts.map(q => { const r = mApply(m, q[0], q[1]); return [r[0], r[1], 0]; }) };
+  }
+  const s = Math.sqrt(Math.abs(det));
+  if (p.t === 'L') { const a = mApply(m, p.x1, p.y1), b = mApply(m, p.x2, p.y2); return { t: 'L', layer, x1: a[0], y1: a[1], x2: b[0], y2: b[1] }; }
+  if (p.t === 'C') { const c = mApply(m, p.cx, p.cy); return { t: 'C', layer, cx: c[0], cy: c[1], r: p.r * s }; }
+  if (p.t === 'A') {
+    const c = mApply(m, p.cx, p.cy);
+    const aS = det > 0 ? p.a0 : p.a0 + p.sw;
+    const q = mApply(m, p.cx + p.r * Math.cos(aS), p.cy + p.r * Math.sin(aS));
+    return { t: 'A', layer, cx: c[0], cy: c[1], r: p.r * s, a0: Math.atan2(q[1] - c[1], q[0] - c[0]), sw: p.sw };
+  }
+  if (p.t === 'P') {
+    const sg = det < 0 ? -1 : 1;
+    return { t: 'P', layer, closed: p.closed, pts: p.pts.map(v => { const r = mApply(m, v[0], v[1]); return [r[0], r[1], (v[2] || 0) * sg]; }) };
+  }
+  return p;
+}
+
+// ---------- DXF parser ----------
+function parseDXF(text) {
+  const lines = text.split(/\r\n|\r|\n/);
+  const pairs = [];
+  for (let i = 0; i + 1 < lines.length; i += 2) {
+    const c = parseInt(lines[i].trim(), 10);
+    if (isNaN(c)) { i -= 1; continue; } // resync
+    pairs.push([c, lines[i + 1].trim()]);
+  }
+  let insunits = 0;
+  const blocks = {}, topEnts = [];
+  const warnings = {};
+  let i = 0, section = null;
+  const readEntity = () => { // pairs[i] is [0,TYPE]
+    const ent = { type: pairs[i][1], g: [] };
+    i++;
+    while (i < pairs.length && pairs[i][0] !== 0) { ent.g.push(pairs[i]); i++; }
+    return ent;
+  };
+  while (i < pairs.length) {
+    const [c, v] = pairs[i];
+    if (c === 0 && v === 'SECTION') { section = pairs[i + 1] ? pairs[i + 1][1] : null; i += 2; continue; }
+    if (c === 0 && v === 'ENDSEC') { section = null; i++; continue; }
+    if (c === 0 && v === 'EOF') break;
+    if (section === 'HEADER') {
+      if (c === 9 && v === '$INSUNITS') { const n = pairs[i + 1]; if (n) insunits = parseInt(n[1], 10) || 0; i += 2; continue; }
+      i++; continue;
+    }
+    if ((section === 'ENTITIES' || section === 'BLOCKS') && c === 0) {
+      if (section === 'BLOCKS' && v === 'BLOCK') {
+        const b = readEntity();
+        const name = gv(b.g, 2, '');
+        const blk = { name, bx: +gv(b.g, 10, 0), by: +gv(b.g, 20, 0), ents: [] };
+        while (i < pairs.length && !(pairs[i][0] === 0 && pairs[i][1] === 'ENDBLK')) {
+          if (pairs[i][0] === 0) collect(blk.ents); else i++;
+        }
+        if (i < pairs.length) readEntity();
+        blocks[name] = blk;
+        continue;
+      }
+      collect(topEnts);
+      continue;
+    }
+    i++;
+  }
+  function collect(list) {
+    const e = readEntity();
+    if (e.type === 'POLYLINE') {
+      e.verts = [];
+      while (i < pairs.length && pairs[i][0] === 0 && pairs[i][1] === 'VERTEX') e.verts.push(readEntity());
+      if (i < pairs.length && pairs[i][0] === 0 && pairs[i][1] === 'SEQEND') readEntity();
+    }
+    list.push(e);
+  }
+  const prims = [];
+  const emit = (p, m) => prims.push(transformPrim(p, m));
+  function ocs(g) { return (+gv(g, 230, 1) < 0) ? [-1, 0, 0, 1, 0, 0] : M_ID; }
+  function doEnts(ents, m, depth) {
+    for (const e of ents) {
+      const g = e.g, layer = gv(g, 8, '0');
+      switch (e.type) {
+        case 'LINE': emit({ t: 'L', layer, x1: +gv(g, 10, 0), y1: +gv(g, 20, 0), x2: +gv(g, 11, 0), y2: +gv(g, 21, 0) }, m); break;
+        case 'CIRCLE': emit({ t: 'C', layer, cx: +gv(g, 10, 0), cy: +gv(g, 20, 0), r: +gv(g, 40, 0) }, mMul(m, ocs(g))); break;
+        case 'ARC': {
+          const a0 = +gv(g, 50, 0) * Math.PI / 180, a1 = +gv(g, 51, 0) * Math.PI / 180;
+          let sw = a1 - a0; while (sw <= 1e-12) sw += TAU; while (sw > TAU + 1e-12) sw -= TAU;
+          emit({ t: 'A', layer, cx: +gv(g, 10, 0), cy: +gv(g, 20, 0), r: +gv(g, 40, 0), a0, sw }, mMul(m, ocs(g)));
+          break;
+        }
+        case 'LWPOLYLINE': {
+          const pts = []; let cur = null;
+          for (const [c, v] of g) {
+            if (c === 10) { cur = [+v, 0, 0]; pts.push(cur); }
+            else if (c === 20 && cur) cur[1] = +v;
+            else if (c === 42 && cur) cur[2] = +v;
+          }
+          if (pts.length) emit({ t: 'P', layer, closed: !!(+gv(g, 70, 0) & 1), pts }, mMul(m, ocs(g)));
+          break;
+        }
+        case 'POLYLINE': {
+          const fl = +gv(g, 70, 0);
+          if (fl & (16 | 64)) { warnings['3D mesh skipped'] = (warnings['3D mesh skipped'] || 0) + 1; break; }
+          const pts = [];
+          for (const vt of e.verts || []) {
+            const vf = +gv(vt.g, 70, 0);
+            if (vf & 16) continue; // spline frame control point
+            pts.push([+gv(vt.g, 10, 0), +gv(vt.g, 20, 0), +gv(vt.g, 42, 0)]);
+          }
+          if (pts.length) emit({ t: 'P', layer, closed: !!(fl & 1), pts }, (fl & 8) ? m : mMul(m, ocs(g)));
+          break;
+        }
+        case 'ELLIPSE': {
+          const cx = +gv(g, 10, 0), cy = +gv(g, 20, 0), mx = +gv(g, 11, 1), my = +gv(g, 21, 0), ratio = +gv(g, 40, 1);
+          let t0 = +gv(g, 41, 0), t1 = +gv(g, 42, TAU);
+          const nz = +gv(g, 230, 1) < 0 ? -1 : 1;
+          let span = t1 - t0; while (span <= 1e-12) span += TAU;
+          const full = Math.abs(span - TAU) < 1e-6;
+          const ax = -my * ratio * nz, ay = mx * ratio * nz;
+          const R = Math.hypot(mx, my), n = Math.max(16, Math.ceil(span / TAU * 256));
+          const pts = [];
+          for (let k = 0; k <= (full ? n - 1 : n); k++) {
+            const t = t0 + span * k / n;
+            pts.push([cx + mx * Math.cos(t) + ax * Math.sin(t), cy + my * Math.cos(t) + ay * Math.sin(t), 0]);
+          }
+          if (R > 0) emit({ t: 'P', layer, closed: full, pts }, m);
+          break;
+        }
+        case 'SPLINE': {
+          const pts = splinePts(g);
+          if (pts && pts.length > 1) {
+            const closed = (+gv(g, 70, 0) & 1) || (Math.hypot(pts[0][0] - pts[pts.length - 1][0], pts[0][1] - pts[pts.length - 1][1]) < 1e-9);
+            if (closed && pts.length > 2 && Math.hypot(pts[0][0] - pts[pts.length - 1][0], pts[0][1] - pts[pts.length - 1][1]) < 1e-9) pts.pop();
+            emit({ t: 'P', layer, closed: !!closed, pts: pts.map(q => [q[0], q[1], 0]) }, m);
+          }
+          break;
+        }
+        case 'INSERT': {
+          if (depth > 12) break;
+          const blk = blocks[gv(g, 2, '')];
+          if (!blk) break;
+          const ix = +gv(g, 10, 0), iy = +gv(g, 20, 0), sx = +gv(g, 41, 1), sy = +gv(g, 42, 1);
+          const rot = +gv(g, 50, 0) * Math.PI / 180;
+          const cols = Math.max(1, +gv(g, 70, 1)), rows = Math.max(1, +gv(g, 71, 1));
+          const cs = +gv(g, 44, 0), rs = +gv(g, 45, 0);
+          const base = mMul(m, ocs(g));
+          for (let ci = 0; ci < cols; ci++) for (let ri = 0; ri < rows; ri++) {
+            let mm = mMul(base, mT(ix, iy));
+            mm = mMul(mm, mR(rot));
+            mm = mMul(mm, mT(ci * cs, ri * rs));
+            mm = mMul(mm, mS(sx, sy));
+            mm = mMul(mm, mT(-blk.bx, -blk.by));
+            doEnts(blk.ents, mm, depth + 1);
+          }
+          break;
+        }
+        case 'TEXT': case 'MTEXT': case 'DIMENSION': case 'HATCH': case 'POINT': case 'SOLID': case 'ATTRIB': case 'ATTDEF': case 'LEADER': case 'MLEADER': case 'VIEWPORT':
+          warnings[e.type + ' ignored'] = (warnings[e.type + ' ignored'] || 0) + 1; break;
+        default:
+          warnings[e.type + ' not supported'] = (warnings[e.type + ' not supported'] || 0) + 1;
+      }
+    }
+  }
+  doEnts(topEnts, M_ID, 0);
+  return { prims, insunits, warnings };
+}
+function gv(g, code, def) { for (const p of g) if (p[0] === code) return p[1]; return def; }
+
+function splinePts(g) {
+  const deg = +gv(g, 71, 3);
+  const knots = [], ctrl = [], wts = [], fit = [];
+  let cur = null, fcur = null;
+  for (const [c, v] of g) {
+    if (c === 40) knots.push(+v);
+    else if (c === 41) wts.push(+v);
+    else if (c === 10) { cur = [+v, 0]; ctrl.push(cur); }
+    else if (c === 20 && cur) cur[1] = +v;
+    else if (c === 11) { fcur = [+v, 0]; fit.push(fcur); }
+    else if (c === 21 && fcur) fcur[1] = +v;
+  }
+  const n = ctrl.length;
+  if (n < 2 || knots.length !== n + deg + 1) return fit.length > 1 ? fit : (n > 1 ? ctrl : null);
+  const w = wts.length === n ? wts : ctrl.map(() => 1);
+  const t0 = knots[deg], t1 = knots[n];
+  const samples = Math.min(4000, Math.max(32, n * 24));
+  const out = [];
+  for (let s = 0; s <= samples; s++) {
+    const t = t0 + (t1 - t0) * s / samples;
+    let k = deg; while (k < n - 1 && t >= knots[k + 1]) k++;
+    const d = [];
+    for (let j = 0; j <= deg; j++) { const ci = k - deg + j; const ww = w[ci]; d.push([ctrl[ci][0] * ww, ctrl[ci][1] * ww, ww]); }
+    for (let r = 1; r <= deg; r++) for (let j = deg; j >= r; j--) {
+      const ii = k - deg + j, den = knots[ii + deg - r + 1] - knots[ii];
+      const a = den === 0 ? 0 : (t - knots[ii]) / den;
+      for (let q = 0; q < 3; q++) d[j][q] = (1 - a) * d[j - 1][q] + a * d[j][q];
+    }
+    const p = d[deg]; out.push([p[0] / p[2], p[1] / p[2]]);
+  }
+  return out;
+}
+
+// ---------- polygon helpers ----------
+function polyArea(pts) { let a = 0; for (let i = 0, n = pts.length; i < n; i++) { const p = pts[i], q = pts[(i + 1) % n]; a += p[0] * q[1] - q[0] * p[1]; } return a / 2; }
+function polyPerim(pts) { let s = 0; for (let i = 0, n = pts.length; i < n; i++) { const p = pts[i], q = pts[(i + 1) % n]; s += Math.hypot(q[0] - p[0], q[1] - p[1]); } return s; }
+function pip(x, y, pts) {
+  let ins = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const a = pts[i], b = pts[j];
+    if ((a[1] > y) !== (b[1] > y) && x < (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]) + a[0]) ins = !ins;
+  }
+  return ins;
+}
+function bboxOf(pts) { let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; for (const p of pts) { if (p[0] < x0) x0 = p[0]; if (p[0] > x1) x1 = p[0]; if (p[1] < y0) y0 = p[1]; if (p[1] > y1) y1 = p[1]; } return [x0, y0, x1, y1]; }
+
+// ---------- chain primitives into loops, group loops into parts ----------
+function buildParts(prims, opts) {
+  const joinTol = opts.joinTol, geoTol = opts.geoTol;
+  const loops = [], opens = [];
+  const items = [];
+  for (const p of prims) {
+    const pts = primPts(p, geoTol);
+    if (pts.length < 2) continue;
+    if (primClosed(p)) { if (p.t !== 'C' && pts.length > 2) pts.pop(); else if (p.t === 'C') pts.pop(); loops.push({ pts, prims: [p] }); continue; }
+    const s = pts[0], e = pts[pts.length - 1];
+    if (Math.hypot(s[0] - e[0], s[1] - e[1]) <= joinTol && pts.length > 2) { pts.pop(); loops.push({ pts, prims: [p] }); continue; }
+    items.push({ p, pts, s, e, used: false });
+  }
+  const cell = joinTol * 2, hash = new Map();
+  const key = (x, y) => Math.floor(x / cell) + ',' + Math.floor(y / cell);
+  items.forEach((it, idx) => {
+    for (const [pt, end] of [[it.s, 0], [it.e, 1]]) { const k = key(pt[0], pt[1]); if (!hash.has(k)) hash.set(k, []); hash.get(k).push([idx, end]); }
+  });
+  function findNear(pt, excl) {
+    const cx = Math.floor(pt[0] / cell), cy = Math.floor(pt[1] / cell);
+    let best = null, bd = Infinity;
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+      const l = hash.get((cx + dx) + ',' + (cy + dy)); if (!l) continue;
+      for (const [idx, end] of l) {
+        if (idx === excl || items[idx].used) continue;
+        const q = end ? items[idx].e : items[idx].s; const d = Math.hypot(q[0] - pt[0], q[1] - pt[1]);
+        if (d <= joinTol && d < bd) { bd = d; best = [idx, end]; }
+      }
+    }
+    return best;
+  }
+  for (let i = 0; i < items.length; i++) {
+    if (items[i].used) continue;
+    items[i].used = true;
+    const chain = [{ it: items[i], rev: false }];
+    let head = items[i].s, tail = items[i].e;
+    let closed = false;
+    for (let guard = 0; guard < items.length; guard++) {
+      if (chain.length > 1 && Math.hypot(head[0] - tail[0], head[1] - tail[1]) <= joinTol) { closed = true; break; }
+      const f = findNear(tail, -1); if (!f) break;
+      const it = items[f[0]]; it.used = true;
+      const rev = f[1] === 1; chain.push({ it, rev }); tail = rev ? it.s : it.e;
+    }
+    if (!closed) {
+      for (let guard = 0; guard < items.length; guard++) {
+        if (chain.length > 1 && Math.hypot(head[0] - tail[0], head[1] - tail[1]) <= joinTol) { closed = true; break; }
+        const f = findNear(head, -1); if (!f) break;
+        const it = items[f[0]]; it.used = true;
+        const rev = f[1] === 0; chain.unshift({ it, rev }); head = rev ? it.e : it.s;
+      }
+    }
+    const pts = [];
+    for (const c of chain) { const q = c.rev ? c.it.pts.slice().reverse() : c.it.pts; for (let k = pts.length ? 1 : 0; k < q.length; k++) pts.push(q[k]); }
+    const ps = chain.map(c => c.it.p);
+    if (closed && pts.length > 2) { pts.pop(); loops.push({ pts, prims: ps }); }
+    else opens.push({ pts, prims: ps });
+  }
+  // containment depth
+  for (const L of loops) { L.area = Math.abs(polyArea(L.pts)); L.bb = bboxOf(L.pts); }
+  loops.sort((a, b) => b.area - a.area);
+  const inside = (A, B) => { // is A inside B
+    if (A.bb[0] < B.bb[0] - 1e-9 || A.bb[2] > B.bb[2] + 1e-9 || A.bb[1] < B.bb[1] - 1e-9 || A.bb[3] > B.bb[3] + 1e-9) return false;
+    const n = A.pts.length; let v = 0, t = 0;
+    for (const k of [0, Math.floor(n / 3), Math.floor(2 * n / 3)]) { t++; if (pip(A.pts[k][0], A.pts[k][1], B.pts)) v++; }
+    return v * 2 > t;
+  };
+  for (let a = 0; a < loops.length; a++) {
+    loops[a].parent = null; loops[a].depth = 0;
+    for (let b = a - 1; b >= 0; b--) if (loops[b].area > loops[a].area && inside(loops[a], loops[b])) { loops[a].parent = loops[b]; loops[a].depth = loops[b].depth + 1; break; }
+  }
+  const parts = [];
+  for (const L of loops) if (L.depth % 2 === 0) { L.part = { outer: L.pts, holes: [], prims: L.prims.slice() }; parts.push(L.part); }
+  for (const L of loops) if (L.depth % 2 === 1) { L.parent.part.holes.push(L.pts); L.parent.part.prims.push(...L.prims); }
+  let loose = 0;
+  for (const O of opens) {
+    const pt = O.pts[0]; let host = null;
+    for (let k = loops.length - 1; k >= 0; k--) { const L = loops[k]; if (pt[0] >= L.bb[0] && pt[0] <= L.bb[2] && pt[1] >= L.bb[1] && pt[1] <= L.bb[3] && pip(pt[0], pt[1], L.pts)) { host = L; break; } }
+    if (host) { const P = host.depth % 2 === 0 ? host.part : host.parent.part; P.prims.push(...O.prims); }
+    else loose++;
+  }
+  for (const P of parts) {
+    const bb = bboxOf(P.outer);
+    const m = mT(-bb[0], -bb[1]);
+    const mv = pts => pts.map(q => [q[0] - bb[0], q[1] - bb[1]]);
+    P.outer = mv(P.outer); P.holes = P.holes.map(mv);
+    P.prims = P.prims.map(p => transformPrim(p, m));
+    P.w = bb[2] - bb[0]; P.h = bb[3] - bb[1];
+    P.area = Math.abs(polyArea(P.outer)) - P.holes.reduce((s, h) => s + Math.abs(polyArea(h)), 0);
+    P.perim = polyPerim(P.outer);
+  }
+  return { parts, loose };
+}
+
+// group identical shapes so quantities show up naturally
+function groupParts(parts) {
+  const groups = [];
+  for (const p of parts) {
+    const g = groups.find(q => Math.abs(q.area - p.area) <= 1e-4 * Math.max(p.area, 1e-9) && Math.abs(q.perim - p.perim) <= 1e-4 * p.perim
+      && q.holes.length === p.holes.length && q.prims.length === p.prims.length
+      && Math.abs(Math.max(q.w, q.h) - Math.max(p.w, p.h)) < 1e-3 * Math.max(p.w, p.h) && Math.abs(Math.min(q.w, q.h) - Math.min(p.w, p.h)) < 1e-3 * Math.max(p.w, p.h));
+    if (g) g.qty++; else { p.qty = 1; groups.push(p); }
+  }
+  return groups;
+}
+
+// ---------- rasterization ----------
+// polys in a coordinate frame; returns per-"row" runs where row index = floor(y/c) of given coords.
+function rasterRows(polys, c, gw, gh) {
+  const rows = Array.from({ length: gh }, () => []);
+  const clampX = x => Math.min(gw - 1, Math.max(0, Math.floor(x / c)));
+  for (const P of polys) {
+    for (let i = 0, n = P.length; i < n; i++) {
+      const a = P[i], b = P[(i + 1) % n];
+      const ylo = Math.min(a[1], b[1]), yhi = Math.max(a[1], b[1]);
+      const j0 = Math.max(0, Math.floor(ylo / c)), j1 = Math.min(gh - 1, Math.floor(yhi / c));
+      for (let j = j0; j <= j1; j++) {
+        const s0 = Math.max(ylo, j * c), s1 = Math.min(yhi, (j + 1) * c);
+        let xa, xb;
+        if (Math.abs(b[1] - a[1]) < 1e-12) { xa = a[0]; xb = b[0]; }
+        else { xa = a[0] + (b[0] - a[0]) * (s0 - a[1]) / (b[1] - a[1]); xb = a[0] + (b[0] - a[0]) * (s1 - a[1]) / (b[1] - a[1]); }
+        rows[j].push(clampX(Math.min(xa, xb)), clampX(Math.max(xa, xb)));
+      }
+    }
+  }
+  for (let j = 0; j < gh; j++) {
+    const y = (j + 0.5) * c, xs = [];
+    for (const P of polys) for (let i = 0, k = P.length - 1; i < P.length; k = i++) {
+      const a = P[i], b = P[k];
+      if ((a[1] > y) !== (b[1] > y)) xs.push(a[0] + (b[0] - a[0]) * (y - a[1]) / (b[1] - a[1]));
+    }
+    xs.sort((p, q) => p - q);
+    for (let k = 0; k + 1 < xs.length; k += 2) rows[j].push(clampX(xs[k]), clampX(xs[k + 1]));
+  }
+  return rows.map(mergeFlat);
+}
+function mergeFlat(r) { // flat [s,e,s,e..] unsorted -> sorted merged array of [s,e]
+  const iv = []; for (let k = 0; k < r.length; k += 2) iv.push([r[k], r[k + 1]]);
+  iv.sort((a, b) => a[0] - b[0]);
+  const out = [];
+  for (const v of iv) { const l = out[out.length - 1]; if (l && v[0] <= l[1] + 1) { if (v[1] > l[1]) l[1] = v[1]; } else out.push([v[0], v[1]]); }
+  return out;
+}
+function dilate(cols, c, s) {
+  const K = s > 0 ? Math.ceil(s / c - 1e-9) : 0;
+  const hh = [];
+  for (let a = 0; a <= K; a++) {
+    const gx = Math.max(0, a - 1) * c;
+    if (a === 0) { hh.push(s > 0 ? Math.ceil(s / c - 1e-9) : 0); continue; }
+    if (gx >= s) { hh.push(-1); continue; }
+    hh.push(Math.ceil(Math.sqrt(s * s - gx * gx) / c - 1e-9));
+  }
+  const gw = cols.length, out = [];
+  for (let X = -K; X < gw + K; X++) {
+    const flat = [];
+    for (let dx = -K; dx <= K; dx++) {
+      const h = hh[Math.abs(dx)]; if (h < 0) continue;
+      const src = cols[X - dx]; if (!src) continue;
+      for (const r of src) flat.push(r[0] - h, r[1] + h);
+    }
+    out.push(mergeFlat(flat));
+  }
+  return { cols: out, K };
+}
+// raster one orientation of a part
+function orientMatrix(ang, mir) { return mMul(mR(ang * Math.PI / 180), mir ? mS(1, -1) : M_ID); }
+function orientBBox(part, ang, mir) { const m = orientMatrix(ang, mir); return bboxOf([].concat(...(part.outers || [part.outer]).map(P => P.map(q => mApply(m, q[0], q[1]))))); }
+function rasterPart(part, ang, mir, c, s, holesFree, shX = 0, shY = 0) {
+  const m = orientMatrix(ang, mir);
+  const tf = pts => pts.map(q => mApply(m, q[0], q[1]));
+  const outers = (part.outers || [part.outer]).map(tf);
+  const bb0 = bboxOf([].concat(...outers));
+  const bb = [bb0[0] - shX, bb0[1] - shY, bb0[2], bb0[3]];
+  const polys = outers.concat(holesFree ? part.holes.map(tf) : []);
+  // transpose so rows are x-columns
+  const tp = polys.map(P => P.map(q => [q[1] - bb[1], q[0] - bb[0]]));
+  const gw = Math.max(1, Math.ceil((bb[2] - bb[0]) / c - 1e-9)), gh = Math.max(1, Math.ceil((bb[3] - bb[1]) / c - 1e-9));
+  const cols = rasterRows(tp, c, gh, gw); // rows=x columns (gw of them), runs in y (gh)
+  const dl = dilate(cols, c, s);
+  let cells = 0; for (const col of cols) for (const r of col) cells += r[1] - r[0] + 1;
+  const sig = gw + 'x' + gh + ':' + cols.map(cl => cl.map(r => r[0] + '-' + r[1]).join(',')).join('|');
+  return { ang, mir, gw, gh, cols, dcols: dl.cols, K: dl.K, ox: -bb[0], oy: -bb[1], cells, sig };
+}
+
+// ---------- sheet occupancy ----------
+class Sheet {
+  constructor(GW, GH, x0, x1, y0, y1) {
+    this.GW = GW; this.GH = GH; this.x0 = x0; this.x1 = x1; this.y0 = y0; this.y1 = y1;
+    this.col = Array.from({ length: GW }, () => []); // flat sorted [s,e,s,e...]
+    this.placed = []; this.minX = new Map(); this.maxX = 0; this.cells = 0;
+  }
+  hit(Xc, lo, hi) { // returns end of overlapping interval or -1
+    const a = this.col[Xc]; if (!a || !a.length) return -1;
+    let L = 0, H = a.length / 2 - 1, f = -1;
+    while (L <= H) { const mid = (L + H) >> 1; if (a[mid * 2 + 1] >= lo) { f = mid; H = mid - 1; } else L = mid + 1; }
+    if (f >= 0 && a[f * 2] <= hi) return a[f * 2 + 1];
+    return -1;
+  }
+  check(o, x, y) { // -1 if free, else next y to try
+    const K = o.K, dc = o.dcols;
+    for (let i = 0; i < dc.length; i++) {
+      const X = x + i - K; if (X < 0 || X >= this.GW) continue;
+      const runs = dc[i];
+      for (let r = 0; r < runs.length; r++) {
+        const q = this.hit(X, y + runs[r][0], y + runs[r][1]);
+        if (q >= 0) return q + 1 - runs[r][0];
+      }
+    }
+    return -1;
+  }
+  remove(o, x, y) {
+    for (let i = 0; i < o.cols.length; i++) {
+      let a = this.col[x + i];
+      for (const r of o.cols[i]) {
+        const lo = y + r[0], hi = y + r[1], out = [];
+        for (let k = 0; k < a.length; k += 2) {
+          const s0 = a[k], e0 = a[k + 1];
+          if (e0 < lo || s0 > hi) { out.push(s0, e0); continue; }
+          if (s0 < lo) out.push(s0, lo - 1);
+          if (e0 > hi) out.push(hi + 1, e0);
+        }
+        a = out;
+      }
+      this.col[x + i] = a;
+    }
+    this.cells -= o.cells;
+  }
+  checkDown(o, x, y) { // null if free, else next (lower) y to try
+    const K = o.K, dc = o.dcols;
+    for (let i = 0; i < dc.length; i++) {
+      const X = x + i - K; if (X < 0 || X >= this.GW) continue;
+      const runs = dc[i];
+      for (let r = 0; r < runs.length; r++) {
+        const lo = y + runs[r][0], hi = y + runs[r][1];
+        if (this.hit(X, lo, hi) >= 0) { const a = this.col[X]; let p = Infinity; for (let k = 0; k < a.length; k += 2) if (a[k] <= hi && a[k + 1] >= lo) p = Math.min(p, a[k]); return p - 1 - runs[r][1]; }
+      }
+    }
+    return null;
+  }
+  find(o, xStart, xLimit) { // leftmost-then-lowest feasible position with x <= xLimit
+    const xe = Math.min(this.x1 - o.gw + 1, xLimit), ye = this.y1 - o.gh + 1;
+    for (let x = xStart; x <= xe; x++) {
+      let y = this.y0;
+      while (y <= ye) { const j = this.check(o, x, y); if (j < 0) return [x, y]; y = j; }
+    }
+    return null;
+  }
+  add(o, x, y) {
+    for (let i = 0; i < o.cols.length; i++) {
+      const runs = o.cols[i]; if (!runs.length) continue;
+      const a = this.col[x + i], out = [];
+      let ia = 0, ir = 0, cs = 0, ce = 0, has = false;
+      while (ia < a.length || ir < runs.length) {
+        let s0, e0;
+        if (ir >= runs.length || (ia < a.length && a[ia] <= runs[ir][0] + y)) { s0 = a[ia]; e0 = a[ia + 1]; ia += 2; }
+        else { s0 = runs[ir][0] + y; e0 = runs[ir][1] + y; ir++; }
+        if (has && s0 <= ce + 1) { if (e0 > ce) ce = e0; }
+        else { if (has) out.push(cs, ce); cs = s0; ce = e0; has = true; }
+      }
+      if (has) out.push(cs, ce);
+      this.col[x + i] = out;
+    }
+    this.cells += o.cells;
+    if (x + o.gw > this.maxX) this.maxX = x + o.gw;
+  }
+}
+
+// ---------- nesting ----------
+function orientList(part, step, allowMirror) {
+  const angs = [];
+  if (part.grain) angs.push(0, 180);
+  else for (let a = 0; a < 360 - 1e-9; a += step) angs.push(a);
+  const out = [];
+  for (const a of angs) { out.push([a, false]); if (allowMirror && part.flip) out.push([a, true]); }
+  return out;
+}
+function membersOf(it) { return it.members || [{ part: it, m: M_ID }]; }
+function buildList(p, S) {
+  const seen = new Set(), list = [];
+  for (const [a, m] of orientList(p, S.step, S.mirror)) {
+    const o = rasterPart(p, a, m, S.cell, S.spacing, S.holes);
+    if (seen.has(o.sig)) continue; seen.add(o.sig); o.sig = null; o.idx = list.length; list.push(o);
+  }
+  return list;
+}
+function settingsKey(S, p) { return [S.cell, S.spacing, S.holes, S.step, S.mirror, S.pairs, p.flip, p.grain].join('|'); }
+
+// How densely one orientation tiles when repeated: a row of copies along vector v1 (straight or slanted),
+// then the next row slid in with the best offset. Density = part area / lattice cell area.
+function sheetBounds(S) {
+  const c = S.cell;
+  return { x0: Math.ceil(S.margin / c - 1e-9), x1: Math.floor((S.L - S.margin) / c + 1e-9) - 1, y0: Math.ceil(S.margin / c - 1e-9), y1: Math.floor((S.W - S.margin) / c + 1e-9) - 1 };
+}
+function lattice(o, area, c, S) {
+  const K = o.K, W = o.gw + 2 * K + 2, H = o.gh + 2 * K + 2;
+  const GW = W * 9, GH = H * 9, x0 = W * 4, y0 = H * 4;
+  const cands = [];
+  const nd = 4, dxs = [0];
+  for (let k = 1; k <= nd; k++) { const d = Math.round(k * o.gw / (2 * nd)); if (d > 0 && !dxs.includes(d)) dxs.push(d, -d); }
+  for (const dx1 of dxs) {
+    const sh = new Sheet(GW, GH, 0, GW - 1, 0, GH - 1);
+    sh.add(o, x0, y0);
+    let y = y0 + 1; for (let g = 0; g < 1e5; g++) { const j = sh.check(o, x0 + dx1, y); if (j < 0) break; y = j; }
+    const dy1 = y - y0;
+    if (dy1 * 3 > GH / 2) continue;
+    for (const k of [-3, -2, -1, 1, 2, 3]) { const xx = x0 + k * dx1, yy = y0 + k * dy1; if (xx >= 0 && xx + o.gw <= GW && yy >= 0 && yy + o.gh <= GH) sh.add(o, xx, yy); }
+    const ns = Math.max(1, Math.min(dy1, 10));
+    for (let t = 0; t < ns; t++) {
+      const sy = Math.round(t * dy1 / ns);
+      let px = 1; while (px < W * 3 && sh.check(o, x0 + px, y0 + sy) >= 0) px++;
+      const det = Math.abs(dx1 * sy - dy1 * px);
+      if (det <= 0) continue;
+      cands.push({ dens: area / (det * c * c), dx1, dy1, px, sy });
+    }
+  }
+  cands.sort((a, b) => b.dens - a.dens);
+  const B = S ? sheetBounds(S) : null;
+  let bestFit = null;
+  for (const L of cands.slice(0, 12)) { // verify the full lattice really has no overlaps
+    const sh = new Sheet(GW, GH, 0, GW - 1, 0, GH - 1); let ok = true;
+    for (let k2 = -2; k2 <= 2 && ok; k2++) for (let k1 = -2; k1 <= 2 && ok; k1++) {
+      const xx = x0 + k1 * L.dx1 + k2 * L.px, yy = y0 + k1 * L.dy1 + k2 * L.sy;
+      if (xx < 0 || yy < 0 || xx + o.gw > GW || yy + o.gh > GH) continue;
+      if (sh.check(o, xx, yy) >= 0) ok = false; else sh.add(o, xx, yy);
+    }
+    if (!ok) continue;
+    if (!B) return L;
+    // what counts is how many copies fit on the real sheet (slanted patterns lose the corners)
+    const n = latticePoints(L, o, B.x0, B.y0, B.x0, B.x1, B.y0, B.y1).length;
+    L.ideal = L.dens; L.dens = n * area / ((B.x1 - B.x0 + 1) * (B.y1 - B.y0 + 1) * c * c);
+    if (!bestFit || L.dens > bestFit.dens) bestFit = L;
+  }
+  return bestFit || { dens: 0 };
+}
+function bestLattice(list, area, c, cap, S) {
+  let best = null; const step = Math.max(1, Math.ceil(list.length / cap));
+  list.forEach((o, i) => { if (i % step) return; const L = lattice(o, area, c, S); if (!best || L.dens > best.dens) { best = L; best.idx = i; } });
+  return best;
+}
+// Slide a second copy against the first in every allowed orientation and collect the snug positions.
+function pairCandidates(p, S, list) {
+  const A = list[0];
+  let pad = 0; for (const o of list) pad = Math.max(pad, o.gw, o.gh); pad += 2 * A.K + 3;
+  const GW = A.gw + 2 * pad, GH = A.gh + 2 * pad;
+  const sh = new Sheet(GW, GH, 0, GW - 1, 0, GH - 1); sh.add(A, pad, pad);
+  const cands = [];
+  const push = (o, x, y) => {
+    const bw = Math.max(pad + A.gw + A.K, x + o.gw + o.K) - Math.min(pad - A.K, x - o.K);
+    const bh = Math.max(pad + A.gh + A.K, y + o.gh + o.K) - Math.min(pad - A.K, y - o.K);
+    cands.push({ o, x, y, s: bw * bh });
+  };
+  for (const o of list) {
+    const xa = Math.max(0, pad - o.gw + 1), xb = Math.min(GW - o.gw, pad + A.gw - 1);
+    const xs = Math.max(1, Math.floor((xb - xa) / 160));
+    for (let x = xa; x <= xb; x += xs) {
+      let y = pad - o.gh + 1; const top = GH - o.gh;
+      for (let g = 0; g < 1e5 && y <= top; g++) { const j = sh.check(o, x, y); if (j < 0) break; y = j; }
+      if (y <= top) push(o, x, y);
+      y = pad + A.gh - 1;
+      for (let g = 0; g < 1e5 && y >= 0; g++) { const j = sh.checkDown(o, x, y); if (j === null) break; y = j; }
+      if (y >= 0) push(o, x, y);
+    }
+  }
+  cands.sort((a, b) => a.s - b.s);
+  const top = [], per = new Map();
+  const take = (cd, cap) => {
+    const n = per.get(cd.o.idx) || 0; if (n >= cap) return false;
+    if (top.some(t => t.o === cd.o && Math.abs(t.x - cd.x) <= 1 && Math.abs(t.y - cd.y) <= 1)) return false;
+    per.set(cd.o.idx, n + 1); top.push(cd); return true;
+  };
+  // the shop rule: a copy turned 180° (or flipped) usually locks into the first one, so those always get tested
+  for (const cd of cands) if (cd.o.ang === 180 && !cd.o.mir) take(cd, 4);
+  for (const cd of cands) if (cd.o.mir && (cd.o.ang === 0 || cd.o.ang === 180)) take(cd, 3);
+  for (const cd of cands) { if (top.length >= 18) break; take(cd, 2); }
+  return { A, pad, top };
+}
+function makeCluster(p, A, pad, cd, c) {
+  const o = cd.o;
+  const mA = mT(pad * c + A.ox, pad * c + A.oy);
+  const mB = mMul(mT(cd.x * c + o.ox, cd.y * c + o.oy), mMul(mR(o.ang * Math.PI / 180), o.mir ? mS(1, -1) : M_ID));
+  const tf = (m, pts) => pts.map(q => mApply(m, q[0], q[1]));
+  const bb = bboxOf(tf(mA, p.outer).concat(tf(mB, p.outer)));
+  const N = mT(-bb[0], -bb[1]), m1 = mMul(N, mA), m2 = mMul(N, mB);
+  return {
+    name: p.name + ' (pair)', uid: p.uid + '~' + o.idx + ':' + cd.x + ':' + cd.y, flip: p.flip, grain: p.grain, hue: p.hue,
+    outers: [tf(m1, p.outer), tf(m2, p.outer)], holes: p.holes.map(h => tf(m1, h)).concat(p.holes.map(h => tf(m2, h))),
+    members: [{ part: p, m: m1 }, { part: p, m: m2 }], area: 2 * p.area, w: bb[2] - bb[0], h: bb[3] - bb[1], qty: 0
+  };
+}
+// Pattern recognition: best repeating angle for each part, and whether a pair of copies tiles better than singles.
+function analyzeParts(parts, S, cache) {
+  for (const p of parts) {
+    const key = settingsKey(S, p);
+    if (p._an && p._an.key === key && cache.get(p) && cache.get(p).key === key) continue;
+    const list = buildList(p, S); cache.set(p, { key, list });
+    const ls = bestLattice(list, p.area, S.cell, 12, S);
+    p.pref = ls.idx; p.lat = ls.dens > 0 ? ls : null;
+    const an = { key, single: ls.dens, pair: 0, cluster: null };
+    if (S.pairs && p.qty >= 2) {
+      const { A, pad, top } = pairCandidates(p, S, list);
+      let best = null, best180 = null;
+      for (const cd of top) {
+        const cl = makeCluster(p, A, pad, cd, S.cell);
+        const is180 = cd.o.ang === 180 && !cd.o.mir;
+        for (const ang of [0, 90]) {
+          if (cl.grain && ang === 90) continue;
+          const o = rasterPart(cl, ang, false, S.cell, S.spacing, S.holes);
+          const L = lattice(o, cl.area, S.cell, S);
+          const rec = { cl, raw: L.dens, ang: cd.o.ang, mir: cd.o.mir };
+          if (!best || L.dens > best.raw) best = rec;
+          if (is180 && (!best180 || L.dens > best180.raw)) best180 = rec;
+        }
+      }
+      // keep the best pair and the best 180° pair as options unless clearly worse: the real layouts decide
+      an.clusters = [];
+      for (const rec of [best, best180]) {
+        if (!rec || rec.raw < ls.dens * 0.85 || an.clusters.some(c => c.cl === rec.cl)) continue;
+        const cl = rec.cl, clist = buildList(cl, S);
+        const lc = bestLattice(clist, cl.area, S.cell, 8, S);
+        cl.pref = lc.idx; cl.lat = lc.dens > 0 ? lc : null; cache.set(cl, { key, list: clist });
+        an.clusters.push({ cl, dens: Math.max(rec.raw, lc.dens), ang: rec.ang, mir: rec.mir });
+      }
+      if (an.clusters.length) {
+        an.cluster = an.clusters[0].cl; an.pair = an.clusters[0].dens; an.pairAng = an.clusters[0].ang; an.pairMir = an.clusters[0].mir;
+        an.pairBetter = an.pair > ls.dens * 1.03;
+      }
+    }
+    p._an = an;
+  }
+}
+// order entries: parts or pair-clusters. pen = how strongly to keep each item at its pattern angle.
+function latticePoints(L, o, ax, ay, x0, x1, y0, y1) {
+  const ex = x1 - o.gw + 1, ey = y1 - o.gh + 1;
+  const det = L.dx1 * L.sy - L.dy1 * L.px; if (!det) return [];
+  const inv = (x, y) => [(x * L.sy - y * L.px) / det, (L.dx1 * y - L.dy1 * x) / det];
+  let a0 = Infinity, a1 = -Infinity, b0 = Infinity, b1 = -Infinity;
+  for (const [x, y] of [[x0, y0], [ex, y0], [x0, ey], [ex, ey]]) { const [a, b] = inv(x - ax, y - ay); a0 = Math.min(a0, a); a1 = Math.max(a1, a); b0 = Math.min(b0, b); b1 = Math.max(b1, b); }
+  const pts = [];
+  for (let k1 = Math.floor(a0) - 1; k1 <= Math.ceil(a1) + 1; k1++) for (let k2 = Math.floor(b0) - 1; k2 <= Math.ceil(b1) + 1; k2++) {
+    const x = ax + k1 * L.dx1 + k2 * L.px, y = ay + k1 * L.dy1 + k2 * L.sy;
+    if (x >= x0 && x <= ex && y >= y0 && y <= ey) pts.push([x, y]);
+  }
+  return pts.sort((p, q) => p[0] - q[0] || p[1] - q[1]);
+}
+function* nestGen(items, S, cache, order, wScore, pen, usePattern = true) {
+  const c = S.cell;
+  const GW = Math.floor(S.L / c + 1e-9), GH = Math.floor(S.W / c + 1e-9);
+  const x0 = Math.ceil(S.margin / c - 1e-9), x1 = Math.floor((S.L - S.margin) / c + 1e-9) - 1;
+  const y0 = Math.ceil(S.margin / c - 1e-9), y1 = Math.floor((S.W - S.margin) / c + 1e-9) - 1;
+  const sheets = [], unplaced = [];
+  const newSheet = () => { const s = new Sheet(GW, GH, x0, x1, y0, y1); sheets.push(s); return s; };
+  let n = 0;
+  for (const p of order) {
+    const ors = cache.get(p).list, pref = p.pref == null ? -1 : p.pref;
+    let done = false;
+    for (let si = 0; si <= sheets.length && !done; si++) {
+      const fresh = si === sheets.length;
+      const sh = fresh ? newSheet() : sheets[si];
+      let best = null, bestScore = Infinity, viaLat = false;
+      if (!sh.lat) sh.lat = new Map();
+      const lst = usePattern && p.lat && pref >= 0 ? sh.lat.get(p.uid) : null;
+      if (lst) { // continue the repeating pattern this item already started on this sheet
+        const o = ors[pref];
+        while (lst.ptr < lst.pts.length) {
+          const [x, y] = lst.pts[lst.ptr];
+          if (sh.check(o, x, y) < 0) { best = [o, x, y]; bestScore = x + wScore * o.gw - pen * Math.min(o.gw, o.gh) + y * 1e-6; viaLat = true; break; }
+          lst.ptr++;
+        }
+      }
+      const tryO = o => {
+        if (o.gw > x1 - x0 + 1 || o.gh > y1 - y0 + 1) return;
+        const extra = pref >= 0 && o.idx !== pref ? pen * Math.min(o.gw, o.gh) : 0;
+        const mk = p.uid + ':' + o.idx;
+        const start = Math.max(x0, sh.minX.get(mk) || 0);
+        const lim = bestScore === Infinity ? Infinity : Math.floor(bestScore - wScore * o.gw - extra - 1e-9);
+        const pos = sh.find(o, start, lim);
+        if (pos) {
+          sh.minX.set(mk, pos[0]);
+          const sc = pos[0] + wScore * o.gw + extra + pos[1] * 1e-6;
+          if (sc < bestScore) { bestScore = sc; best = [o, pos[0], pos[1]]; viaLat = false; }
+        } else {
+          const reached = lim === Infinity ? Infinity : Math.max(start, lim + 1);
+          sh.minX.set(mk, Math.min(reached, x1 + 1));
+        }
+      };
+      if (pref >= 0) tryO(ors[pref]);
+      for (const o of ors) if (o.idx !== pref) tryO(o);
+      if (best) {
+        sh.add(best[0], best[1], best[2]); sh.placed.push({ part: p, o: best[0], x: best[1], y: best[2] }); done = true;
+        if (usePattern && p.lat && !viaLat && best[0].idx === pref && (!lst || lst.ptr >= lst.pts.length)) // start (or restart) the pattern from here
+          sh.lat.set(p.uid, { pts: latticePoints(p.lat, best[0], best[1], best[2], x0, x1, y0, y1), ptr: 0 });
+      }
+      else if (fresh) { sheets.pop(); unplaced.push(p); break; }
+    }
+    n++;
+    yield n;
+  }
+  return { sheets, unplaced };
+}
+function scoreResult(r) {
+  const last = r.sheets[r.sheets.length - 1];
+  const un = r.unplaced.reduce((s, p) => s + membersOf(p).length, 0);
+  return [un, r.sheets.length, last ? last.maxX : 0, r.sheets.reduce((s, x) => s + x.maxX, 0)];
+}
+function better(a, b) { for (let i = 0; i < a.length; i++) { if (a[i] < b[i]) return true; if (a[i] > b[i]) return false; } return false; }
+
+// world transform for a placement
+function placeMatrix(pl, c) {
+  const m = mMul(mR(pl.o.ang * Math.PI / 180), pl.o.mir ? mS(1, -1) : M_ID);
+  return mMul(mT(pl.x * c + pl.o.ox, pl.y * c + pl.o.oy), m);
+}
+// every real part on a sheet with its full transform (pairs unpacked)
+function expandSheet(sh, c) {
+  const out = [];
+  for (const pl of sh.placed) { const M = placeMatrix(pl, c); for (const mb of membersOf(pl.part)) { const m = mMul(M, mb.m); out.push({ part: mb.part, M: m, mir: m[0] * m[3] - m[1] * m[2] < 0, item: pl.part, paired: !!(pl.part.members || pl.paired) }); } }
+  return out;
+}
+
+// ---------- results in real units ----------
+function sheetLen(sh, c) { return sh.maxX * (sh.cell || c); }
+function worldScore(r, c) {
+  const n = r.sheets.length, un = r.unplaced.reduce((s, p) => s + membersOf(p).length, 0);
+  const last = n ? sheetLen(r.sheets[n - 1], c) : 0;
+  return [un, n, +last.toFixed(4), +r.sheets.reduce((s, sh) => s + sheetLen(sh, c), 0).toFixed(4)];
+}
+
+// ---------- genome: one complete recipe for a layout, so good recipes can be tweaked and re-run ----------
+// { order:[part uid...], pair:{uid:0 none|1 best pair|2 180° pair}, pat, pen, w, group, seed }
+function rng32(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function buildOrder(g, byUid) {
+  const groups = [];
+  for (const uid of g.order) {
+    const p = byUid.get(uid); if (!p || p.qty <= 0) continue;
+    const cls = (p._an && p._an.clusters) || [], v = g.pair[uid] || 0, it = [];
+    let q = p.qty;
+    if (v > 0 && cls.length) { const cl = (cls[v - 1] || cls[0]).cl; for (let k = 0; k < Math.floor(q / 2); k++) it.push(cl); q %= 2; }
+    for (let k = 0; k < q; k++) it.push(p);
+    groups.push(it);
+  }
+  if (g.group) return [].concat(...groups);
+  const R = rng32(g.seed || 1);
+  return [].concat(...groups).map(p => [p, p.area * (1 + 0.5 * (R() - 0.5))]).sort((a, b) => b[1] - a[1]).map(a => a[0]);
+}
+function runGenome(parts, byUid, S, cache, g) {
+  const gen = nestGen(parts, S, cache, buildOrder(g, byUid), g.w, g.pen, g.pat);
+  for (;;) { const s = gen.next(); if (s.done) return s.value; }
+}
+
+// ---------- squeeze: re-grid the finished layout 3x finer, split pairs, slide every part left and down into the slack ----------
+function* squeezeGen(res, S, factor) {
+  const c = S.cell, f = c / factor;
+  const B = sheetBounds({ L: S.L, W: S.W, margin: S.margin, cell: f });
+  const GW = Math.floor(S.L / f + 1e-9), GH = Math.floor(S.W / f + 1e-9);
+  const out = { sheets: [], unplaced: res.unplaced };
+  for (const sh of res.sheets) {
+    const fs = new Sheet(GW, GH, B.x0, B.x1, B.y0, B.y1);
+    const items = [];
+    for (const e of expandSheet(sh, sh.cell || c)) {
+      const m = e.M, mir = m[0] * m[3] - m[1] * m[2] < 0;
+      const ang = Math.atan2(m[1], m[0]) * 180 / Math.PI;
+      const bb = orientBBox(e.part, ang, mir);
+      const tx = m[4] + bb[0], ty = m[5] + bb[1];
+      const X = Math.floor(tx / f + 1e-9), Y = Math.floor(ty / f + 1e-9);
+      const o = rasterPart(e.part, ang, mir, f, S.spacing, S.holes, tx - X * f, ty - Y * f);
+      items.push({ part: e.part, o, x: X, y: Y, paired: e.paired });
+      fs.add(o, X, Y);
+    }
+    yield 1;
+    const inB = (it, x, y) => x >= B.x0 && y >= B.y0 && x + it.o.gw - 1 <= B.x1 && y + it.o.gh - 1 <= B.y1;
+    const WX = factor * 4, WY = factor * 2;
+    for (let pass = 0; pass < 5; pass++) {
+      const left = pass % 2 === 0;
+      items.sort((a, b) => left ? a.x - b.x || a.y - b.y : a.y - b.y || a.x - b.x);
+      let moved = 0;
+      for (const it of items) {
+        fs.remove(it.o, it.x, it.y);
+        let nx = it.x, ny = it.y;
+        if (left) {
+          search: for (let dx = -WX; dx < 0; dx++) for (let k = 0; k <= 2 * WY; k++) {
+            const dy = k % 2 ? (k + 1) / 2 : -k / 2;
+            const x = it.x + dx, y = it.y + dy;
+            if (inB(it, x, y) && fs.check(it.o, x, y) < 0) { nx = x; ny = y; break search; }
+          }
+        } else {
+          search2: for (let dy = -WX; dy < 0; dy++) for (const dx of [0, -1, 1]) {
+            const x = it.x + dx, y = it.y + dy;
+            if (inB(it, x, y) && fs.check(it.o, x, y) < 0) { nx = x; ny = y; break search2; }
+          }
+        }
+        if (nx !== it.x || ny !== it.y) moved++;
+        it.x = nx; it.y = ny; fs.add(it.o, nx, ny);
+      }
+      yield 1;
+      if (!moved && pass > 1) break;
+    }
+    const ns = { placed: items.map(it => ({ part: it.part, o: it.o, x: it.x, y: it.y, paired: it.paired })), cell: f, maxX: 0 };
+    for (const it of items) ns.maxX = Math.max(ns.maxX, it.x + it.o.gw);
+    out.sheets.push(ns);
+  }
+  return out;
+}
+
+// ---------- background worker: analyses at the search resolution and scores genomes ----------
+if (typeof WorkerGlobalScope !== 'undefined' && typeof self !== 'undefined' && self instanceof WorkerGlobalScope) {
+  let W = null;
+  self.onmessage = e => {
+    const d = e.data;
+    if (d.type === 'init') {
+      W = { parts: d.parts, S: d.S, cache: new Map(), gen: d.gen };
+      analyzeParts(W.parts, W.S, W.cache);
+      W.byUid = new Map(W.parts.map(p => [p.uid, p]));
+      self.postMessage({ type: 'ready', gen: d.gen });
+    } else if (d.type === 'run' && W && W.gen === d.gen) {
+      const r = runGenome(W.parts, W.byUid, W.S, W.cache, d.g);
+      self.postMessage({ type: 'result', gen: d.gen, id: d.id, score: worldScore(r, W.S.cell) });
+    }
+  };
+}
+
+// ---------- DXF writer (R12) ----------
+function dxfWrite(expanded, S, units, withOutline) {
+  const o = [];
+  const w = (c, v) => { o.push(String(c)); o.push(String(v)); };
+  const f = v => (Math.abs(v) < 1e-12 ? 0 : +v.toFixed(6));
+  w(0, 'SECTION'); w(2, 'HEADER'); w(9, '$ACADVER'); w(1, 'AC1009'); w(9, '$INSUNITS'); w(70, units === 'mm' ? 4 : 1); w(0, 'ENDSEC');
+  w(0, 'SECTION'); w(2, 'ENTITIES');
+  const poly = (pts, closed, layer) => {
+    w(0, 'POLYLINE'); w(8, layer); w(66, 1); w(70, closed ? 1 : 0); w(10, 0); w(20, 0); w(30, 0);
+    for (const v of pts) { w(0, 'VERTEX'); w(8, layer); w(10, f(v[0])); w(20, f(v[1])); w(30, 0); if (v[2]) w(42, f(v[2])); }
+    w(0, 'SEQEND'); w(8, layer);
+  };
+  if (withOutline) poly([[0, 0], [S.L, 0], [S.L, S.W], [0, S.W]], true, 'SHEET');
+  for (const ex of expanded) {
+    const m = ex.M;
+    for (const p0 of ex.part.prims) {
+      const p = transformPrim(p0, m), L = p.layer || '0';
+      if (p.t === 'L') { w(0, 'LINE'); w(8, L); w(10, f(p.x1)); w(20, f(p.y1)); w(30, 0); w(11, f(p.x2)); w(21, f(p.y2)); w(31, 0); }
+      else if (p.t === 'C' || (p.t === 'A' && p.sw >= TAU - 1e-9)) { w(0, 'CIRCLE'); w(8, L); w(10, f(p.cx)); w(20, f(p.cy)); w(30, 0); w(40, f(p.r)); }
+      else if (p.t === 'A') {
+        const d = a => { let x = a * 180 / Math.PI % 360; if (x < 0) x += 360; return f(x); };
+        w(0, 'ARC'); w(8, L); w(10, f(p.cx)); w(20, f(p.cy)); w(30, 0); w(40, f(p.r)); w(50, d(p.a0)); w(51, d(p.a0 + p.sw));
+      }
+      else if (p.t === 'P') poly(p.pts, p.closed, L);
+    }
+  }
+  w(0, 'ENDSEC'); w(0, 'EOF');
+  return o.join('\n') + '\n';
+}
+
+// ---------- tiny zip (store) ----------
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crc32(u8) { let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC_T[(c ^ u8[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function makeZip(files) { // [{name, text}]
+  const enc = new TextEncoder(), chunks = [], central = []; let off = 0;
+  const now = new Date(), dt = ((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate(), tm = (now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() >> 1);
+  for (const fl of files) {
+    const nm = enc.encode(fl.name), data = enc.encode(fl.text), crc = crc32(data);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(8, 0, true); h.setUint16(10, tm, true); h.setUint16(12, dt, true); h.setUint32(14, crc, true);
+    h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, nm.length, true);
+    chunks.push(new Uint8Array(h.buffer), nm, data);
+    const cd = new DataView(new ArrayBuffer(46));
+    cd.setUint32(0, 0x02014b50, true); cd.setUint16(4, 20, true); cd.setUint16(6, 20, true); cd.setUint16(12, tm, true); cd.setUint16(14, dt, true); cd.setUint32(16, crc, true);
+    cd.setUint32(20, data.length, true); cd.setUint32(24, data.length, true); cd.setUint16(28, nm.length, true); cd.setUint32(42, off, true);
+    central.push(new Uint8Array(cd.buffer), nm);
+    off += 30 + nm.length + data.length;
+  }
+  let csz = 0; for (const c of central) csz += c.length;
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, csz, true); e.setUint32(16, off, true);
+  const all = chunks.concat(central, [new Uint8Array(e.buffer)]);
+  let tot = 0; for (const a of all) tot += a.length;
+  const out = new Uint8Array(tot); let p = 0; for (const a of all) { out.set(a, p); p += a.length; }
+  return out;
+}
+
+if (typeof module !== 'undefined') module.exports = { buildOrder, runGenome, squeezeGen, worldScore, sheetLen, parseDXF, buildParts, groupParts, analyzeParts, nestGen, expandSheet, membersOf, scoreResult, better, placeMatrix, dxfWrite, makeZip, transformPrim, primPts, polyArea, mS, mMul, mR, mT, pip, bboxOf };
+
+</script>
+<script id="quoteLib">
+// Price-book quote import (QT). Reads the quote list from a KRJ price book: the .xlsx itself (its Quote tab, else Calc),
+// or rows pasted / saved as CSV from it. Splits the quote into saw lengths (structural tab) and sheet pieces
+// (sheet tab). Cut sizes in the price book are inches: "66" is a length, "66x33" is a sheet piece, blank = bought whole.
+// No dependencies: .xlsx is unzipped with the browser's own DecompressionStream, so it works offline.
+const QT = (() => {
+  const CATS = new Set(['flat', 'angle', 'chan', 'channel', 'beam', 'beams', 'sq tube', 'rect tube', 'rnd bar', 'sq bar', 'bar', 'pipe', 'rnd tube',
+    'sheet', 'plate', 'tread', 'sign', 'grip', 'ss', 'extras']);
+  const isCat = s => CATS.has(String(s || '').trim().toLowerCase());
+
+  // ---------- inches ----------
+  function parseInches(s) {
+    s = String(s == null ? '' : s).trim().replace(/[″”]/g, '"').replace(/[′’]/g, "'");
+    if (!s) return NaN;
+    let ft = 0, m = s.match(/^(-?\d+(?:\.\d+)?)\s*'\s*-?\s*(.*)$/);
+    if (m) { ft = +m[1]; s = m[2].trim(); if (!s) return ft * 12; }
+    s = s.replace(/"$/, '').trim();
+    let inch;
+    if ((m = s.match(/^(\d+(?:\.\d+)?)[\s-]+(\d+)\/(\d+)$/))) inch = +m[1] + m[2] / m[3];
+    else if ((m = s.match(/^(\d+)\/(\d+)$/))) inch = m[1] / m[2];
+    else if (/^-?\d*\.?\d+$/.test(s)) inch = parseFloat(s);
+    else inch = NaN;
+    return isFinite(inch) ? ft * 12 + inch : NaN;
+  }
+  function fmtIn(v) {
+    let whole = Math.floor(v + 1e-9), n = Math.round((v - whole) * 16);
+    if (n === 16) { whole++; n = 0; }
+    let d = 16; while (n && n % 2 === 0) { n /= 2; d /= 2; }
+    return (n ? (whole ? `${whole}-${n}/${d}` : `${n}/${d}`) : `${whole}`) + '"';
+  }
+  // "66" -> length, "66x33" -> sheet piece, "" -> bought whole
+  function parseCut(s) {
+    s = String(s == null ? '' : s).trim();
+    if (!s) return { kind: 'full' };
+    const p = s.split(/\s*[x×X*]\s*/);
+    if (p.length === 2) { const L = parseInches(p[0]), W = parseInches(p[1]); return L > 0 && W > 0 ? { kind: 'rect', L, W } : { kind: 'bad' }; }
+    if (p.length === 1) { const L = parseInches(s); return L > 0 ? { kind: 'len', L } : { kind: 'bad' }; }
+    return { kind: 'bad' };
+  }
+  // depth across a mitre, guessed from sizes like 2x2x.120 or 3/4x3/4x1/8 (only for tube, angle and channel)
+  function depthGuess(cat, size) {
+    if (!/tube|angle|chan/i.test(cat) || /rnd|round/i.test(cat)) return 0;
+    const m = String(size).match(/^\s*([\d./\s-]+?)\s*"?\s*x/i), v = m ? parseInches(m[1]) : NaN;
+    return v > 0 ? v : 0;
+  }
+
+  // ---------- text (paste from Sheets/Excel, or CSV) ----------
+  // quote-aware: copied cells with line breaks come wrapped in quotes
+  function textRows(text) {
+    text = String(text).replace(/^﻿/, '').replace(/\r\n?/g, '\n');
+    const first = text.split('\n', 1)[0], sep = first.includes('\t') ? '\t' : first.includes(',') ? ',' : '\t';
+    const rows = []; let row = [], cur = '', q = false, start = true;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (q) { if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += ch; continue; }
+      if (ch === '"' && start) { q = true; start = false; continue; }
+      if (ch === sep) { row.push(cur); cur = ''; start = true; continue; }
+      if (ch === '\n') { row.push(cur); rows.push(row); row = []; cur = ''; start = true; continue; }
+      cur += ch; start = false;
+    }
+    if (cur || row.length) { row.push(cur); rows.push(row); }
+    return rows;
+  }
+
+  // ---------- quote rows ----------
+  const norm = x => String(x == null ? '' : x).toLowerCase().replace(/\s+/g, ' ').trim();
+  function findColumns(rows, needHeader) {
+    for (let i = 0; i < Math.min(rows.length, 15); i++) {
+      const h = (rows[i] || []).map(norm);
+      const cut = h.findIndex(x => /^cut\b/.test(x));
+      const cat = h.findIndex(x => /^(category|material type)\b/.test(x));
+      const size = h.findIndex((x, j) => j !== cut && /^size\b/.test(x));
+      const qty = h.findIndex(x => /^(pieces|pcs|qty|quantity)\b/.test(x));
+      if (cat >= 0 && size >= 0 && qty >= 0 && cut >= 0) return { start: i + 1, cat, size, qty, cut, unit: h.findIndex(x => /^unit\b/.test(x)) };
+    }
+    if (needHeader) return null;
+    // no header: Category, Size, Pieces, Cut size in that order, as on the Calc tab
+    const data = rows.filter(r => r.some(c => String(c).trim()));
+    const hits = data.filter(r => isCat(r[0])).length;
+    return data.length && hits >= Math.max(1, data.length * 0.6) ? { start: 0, cat: 0, size: 1, qty: 2, cut: 3, unit: -1 } : null;
+  }
+  const SECTION_HDR = /^(task|item|description|details|supplier|hours|qty|rate|cost|total)\b/;
+  // rows: 2D array of cell text. Returns null if this isn't a quote list.
+  function readRows(rows, needHeader) {
+    const c = findColumns(rows, needHeader); if (!c) return null;
+    const q = { lengths: [], rects: [], full: [], extras: [], bad: [] };
+    for (let i = c.start; i < rows.length; i++) {
+      const r = rows[i] || [], g = k => c[k] >= 0 && r[c[k]] != null ? String(r[c[k]]).trim() : '';
+      if (r.filter(x => SECTION_HDR.test(norm(x))).length >= 3) break; // next block's header (Quote tab: shop time, consumables): material list ends
+      const cat = g('cat'), size = g('size');
+      if (!cat || !size) continue;
+      const qs = g('qty'), qty = qs === '' ? 1 : Math.round(parseFloat(qs)); // blank pieces = 1, as on the Calc tab
+      const it = { cat, size, qty, row: i + 1, unit: g('unit').toLowerCase(), cutText: g('cut') };
+      if (/^extras?$/i.test(cat) || it.unit === 'ea') { q.extras.push(it); continue; }
+      if (!(qty > 0)) { q.bad.push(Object.assign(it, { why: `can't read pieces "${qs}"` })); continue; }
+      const cut = parseCut(it.cutText);
+      if (cut.kind === 'full') q.full.push(it);
+      else if (cut.kind === 'len') q.lengths.push(Object.assign(it, { L: cut.L }));
+      else if (cut.kind === 'rect') q.rects.push(Object.assign(it, { L: cut.L, W: cut.W }));
+      else q.bad.push(Object.assign(it, { why: `can't read cut size "${it.cutText}"` }));
+    }
+    return q;
+  }
+  // unit known (ft or sqft) but the cut size is the other kind: flag it instead of guessing
+  function settle(q) {
+    q.lengths = q.lengths.filter(it => it.unit === 'sqft' ? (q.bad.push(Object.assign(it, { why: `"${it.cutText}" is a length but ${it.cat} is sold by the sqft (use LxW)` })), false) : true);
+    q.rects = q.rects.filter(it => it.unit === 'ft' ? (q.bad.push(Object.assign(it, { why: `"${it.cutText}" is a sheet size but ${it.cat} is sold by the ft` })), false) : true);
+    q.bad.sort((a, b) => a.row - b.row);
+    return q;
+  }
+
+  // ---------- .xlsx ----------
+  async function unzip(buf) {
+    const u8 = new Uint8Array(buf), dv = new DataView(u8.buffer, u8.byteOffset, u8.byteLength);
+    let e = -1;
+    for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { e = i; break; }
+    if (e < 0) throw new Error('not an .xlsx file');
+    const n = dv.getUint16(e + 10, true), files = new Map(), td = new TextDecoder();
+    let p = dv.getUint32(e + 16, true);
+    for (let k = 0; k < n; k++) {
+      if (dv.getUint32(p, true) !== 0x02014b50) throw new Error('damaged .xlsx file');
+      const method = dv.getUint16(p + 10, true), csize = dv.getUint32(p + 20, true), nl = dv.getUint16(p + 28, true), xl = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true), off = dv.getUint32(p + 42, true);
+      const name = td.decode(u8.subarray(p + 46, p + 46 + nl));
+      const at = off + 30 + dv.getUint16(off + 26, true) + dv.getUint16(off + 28, true);
+      files.set(name, { method, data: u8.subarray(at, at + csize) });
+      p += 46 + nl + xl + cl;
+    }
+    return async name => {
+      const f = files.get(name); if (!f) return null;
+      if (f.method === 0) return td.decode(f.data);
+      if (f.method !== 8) throw new Error('unsupported compression in .xlsx');
+      if (typeof DecompressionStream === 'undefined') throw new Error('this browser cannot open .xlsx files. Copy the material rows from the Quote tab and paste them instead');
+      const out = await new Response(new Blob([f.data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer();
+      return td.decode(out);
+    };
+  }
+  const ENT = { lt: '<', gt: '>', amp: '&', quot: '"', apos: "'" };
+  const unent = s => s.replace(/&(#x[0-9a-f]+|#\d+|\w+);/gi, (m, e) => e[0] === '#' ? String.fromCodePoint(e[1] === 'x' || e[1] === 'X' ? parseInt(e.slice(2), 16) : +e.slice(1)) : (ENT[e] != null ? ENT[e] : m));
+  const attrs = s => { const o = {}; String(s).replace(/([\w:]+)\s*=\s*"([^"]*)"/g, (m, k, v) => { o[k] = unent(v); return ''; }); return o; };
+  const tText = s => { let out = ''; s.replace(/<rPh\b[\s\S]*?<\/rPh>/g, '').replace(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g, (m, t) => { out += t; return ''; }); return unent(out); };
+  const colOf = ref => { let n = 0; for (const ch of ref.replace(/\d+$/, '')) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; };
+  function sheetRows(xml, shared) {
+    const rows = [];
+    xml.replace(/<row\b([^>]*?)(?:\/>|>([\s\S]*?)<\/row>)/g, (m, ra, body) => {
+      const rn = +attrs(ra).r || rows.length + 1, row = [];
+      if (body) body.replace(/<c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g, (m2, ca, cb) => {
+        const a = attrs(ca); let v = '';
+        if (cb) {
+          if (a.t === 'inlineStr') v = tText(cb);
+          else { const mv = cb.match(/<v>([\s\S]*?)<\/v>/); if (mv) v = unent(mv[1]); if (a.t === 's') v = shared[+v] != null ? shared[+v] : ''; }
+        }
+        row[a.r ? colOf(a.r) : row.length] = v; return '';
+      });
+      rows[rn - 1] = row; return '';
+    });
+    for (let i = 0; i < rows.length; i++) if (!rows[i]) rows[i] = [];
+    for (const r of rows) for (let j = 0; j < r.length; j++) if (r[j] == null) r[j] = '';
+    return rows;
+  }
+  async function readWorkbook(buf) {
+    const get = await unzip(buf);
+    const wb = await get('xl/workbook.xml'); if (!wb) throw new Error('not an Excel workbook (.xlsx)');
+    const rel = {}; (await get('xl/_rels/workbook.xml.rels') || '').replace(/<Relationship\b([^>]*?)\/?>/g, (m, a) => { const o = attrs(a); rel[o.Id] = o.Target; return ''; });
+    const shared = []; const ssx = await get('xl/sharedStrings.xml');
+    if (ssx) ssx.replace(/<si\b[^>]*>([\s\S]*?)<\/si>/g, (m, b) => { shared.push(tText(b)); return ''; });
+    const sheets = [];
+    wb.replace(/<sheet\b([^>]*?)\/?>/g, (m, a) => {
+      const o = attrs(a), id = o['r:id'] || (Object.entries(o).find(([k]) => /:id$/.test(k)) || [])[1];
+      const t = rel[id] || ''; sheets.push({ name: o.name, path: t.startsWith('/') ? t.slice(1) : 'xl/' + t.replace(/^\.\//, '') }); return '';
+    });
+    const cache = new Map();
+    return {
+      names: sheets.map(s => s.name),
+      async rows(name) {
+        const s = sheets.find(x => x.name === name); if (!s) return null;
+        if (!cache.has(name)) { const xml = await get(s.path); cache.set(name, xml ? sheetRows(xml, shared) : []); }
+        return cache.get(name);
+      }
+    };
+  }
+  // the quote list from a price book: the Quote tab, then Calc, then any tab with the Category/Size/Pieces/Cut size
+  // header; the first of those with material lines on it (an empty Quote tab falls through to Calc).
+  // Stock length (ft) and unit come from each item's category tab.
+  async function readBook(buf) {
+    const wb = await readWorkbook(buf);
+    const rank = n => ({ quote: 0, calc: 1 })[n.toLowerCase()] ?? 2;
+    const order = wb.names.slice().sort((a, b) => rank(a) - rank(b));
+    let q = null;
+    for (const name of order) {
+      const r = readRows(await wb.rows(name), true); if (!r) continue;
+      r.source = name; if (!q) q = r;
+      if (r.lengths.length + r.rects.length + r.full.length + r.extras.length + r.bad.length) { q = r; break; }
+    }
+    if (!q) throw new Error('no quote list found. Expected a Quote or Calc tab with Category, Size, Pieces and Cut size columns');
+    const tabs = new Map(wb.names.map(n => [n.toLowerCase(), n]));
+    for (const it of [...q.lengths, ...q.rects, ...q.full]) {
+      const t = tabs.get(it.cat.toLowerCase()); if (!t) continue;
+      const rows = await wb.rows(t), hi = rows.findIndex(r => norm(r[0]) === 'size'); if (hi < 0) continue;
+      const h = rows[hi].map(norm), sc = h.findIndex(x => /^stock\b/.test(x)), uc = h.findIndex(x => /^unit\b/.test(x));
+      const row = rows.slice(hi + 1).find(r => norm(r[0]) === norm(it.size)); if (!row) continue;
+      const unit = uc >= 0 ? norm(row[uc]) : '', stock = sc >= 0 ? parseFloat(row[sc]) : NaN;
+      if (!it.unit) it.unit = unit;
+      if (unit === 'ft' && stock > 0) it.stock = stock * 12; // inches
+    }
+    return settle(q);
+  }
+  // a File from an <input> or a drop: .xlsx, or CSV/TSV/text. Resolves to a quote, or null if it isn't one.
+  async function readFile(file) {
+    if (/\.xlsx$/i.test(file.name)) return readBook(await file.arrayBuffer());
+    if (/\.xls$/i.test(file.name)) throw new Error('old .xls files can\'t be read; save it as .xlsx, or copy the material rows from the Quote tab and paste them');
+    const q = readRows(textRows(await file.text()));
+    return q && settle(q);
+  }
+  const fromText = text => { const q = readRows(textRows(text)); return q && settle(q); };
+
+  // ---------- messages + hand-off between tabs ----------
+  const sum = list => list.reduce((s, it) => s + it.qty, 0);
+  const pl = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+  function summary(q) {
+    const out = [];
+    if (q.source) out.push(`Read the ${q.source} tab.`);
+    if (q.lengths.length) out.push(`${pl(sum(q.lengths), 'piece')} on ${pl(q.lengths.length, 'line')} went to the Structural cut list.`);
+    if (q.rects.length) out.push(`${pl(sum(q.rects), 'sheet piece')} on ${pl(q.rects.length, 'line')} went to Sheet nesting.`);
+    if (!q.lengths.length && !q.rects.length) out.push('No cut sizes found in the quote, so there is nothing to nest.');
+    if (q.full.length) out.push(`${pl(q.full.length, 'line')} with no cut size (bought whole) left out: ${q.full.map(it => `${it.cat} ${it.size}`).join(', ')}.`);
+    for (const it of q.bad) out.push(`Row ${it.row}, ${it.cat} ${it.size}: ${it.why}, left out.`);
+    return out;
+  }
+  function send(q) { if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent('shop-quote', { detail: { q } })); }
+
+  return { parseInches, fmtIn, parseCut, depthGuess, textRows, readRows, settle, readWorkbook, readBook, readFile, fromText, summary, send };
+})();
+if (typeof module !== 'undefined') module.exports = QT;
+
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const PRESETS = { in: [[96,48],[120,48],[120,60],[144,60],[144,72],[240,60]], mm: [[2440,1220],[3050,1220],[3050,1525],[3660,1525],[3000,1500],[4000,2000]] };
+const DEF = { in: { L: 96, W: 48, spacing: 0.25, margin: 0.5, joinTol: 0.01, scrap: 12 }, mm: { L: 2440, W: 1220, spacing: 6, margin: 12, joinTol: 0.25, scrap: 300 } };
+const st = { units: 'in', L: 96, W: 48, spacing: 0.25, margin: 0.5, scrap: 12, step: '90', prec: '1000', mirror: true, holes: true, dxfu: 'auto', joinTol: 0.01, outline: false, pairs: true };
+try { Object.assign(st, JSON.parse(localStorage.getItem('nester-settings') || '{}')); } catch (e) {}
+let parts = [], uidN = 0, isSample = true;
+const cache = new Map();
+let best = null, bestS = null, runToken = 0, optimizing = false, iters = 0;
+const hues = [205, 28, 140, 265, 350, 90, 180, 315, 50, 230];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const fmt = v => st.units === 'mm' ? (Math.round(v * 10) / 10).toLocaleString() : (Math.round(v * 100) / 100).toLocaleString();
+const u = () => st.units === 'mm' ? ' mm' : '"';
+
+// ---------- settings UI ----------
+function fillPresets() {
+  $('preset').innerHTML = PRESETS[st.units].map(([l, w], i) => `<option value="${i}">${st.units === 'in' ? `${l / 12}' × ${w / 12}'` : `${l} × ${w}`}</option>`).join('') + '<option value="c">Custom</option>';
+  const i = PRESETS[st.units].findIndex(([l, w]) => l === +st.L && w === +st.W);
+  $('preset').value = i >= 0 ? String(i) : 'c';
+}
+function syncUI() {
+  for (const k of ['units', 'L', 'W', 'spacing', 'margin', 'step', 'prec', 'dxfu', 'joinTol', 'scrap']) $(k).value = st[k];
+  for (const k of ['mirror', 'holes', 'outline', 'pairs']) $(k).checked = !!st[k];
+  fillPresets();
+}
+function save() { try { localStorage.setItem('nester-settings', JSON.stringify(st)); } catch (e) {} }
+for (const k of ['L', 'W', 'spacing', 'margin', 'joinTol', 'scrap']) $(k).addEventListener('input', () => { const v = parseFloat($(k).value); if (isFinite(v) && v >= 0) { st[k] = v; save(); if (k === 'L' || k === 'W') fillPresets(); if (k === 'scrap') render(); else if (k !== 'joinTol') schedule(); } });
+for (const k of ['step', 'prec', 'dxfu']) $(k).addEventListener('change', () => { st[k] = $(k).value; save(); if (k !== 'dxfu') schedule(); });
+for (const k of ['mirror', 'holes', 'outline', 'pairs']) $(k).addEventListener('change', () => { st[k] = $(k).checked; save(); if (k !== 'outline') schedule(); });
+$('preset').addEventListener('change', () => { const v = $('preset').value; if (v === 'c') return; [st.L, st.W] = PRESETS[st.units][+v]; $('L').value = st.L; $('W').value = st.W; save(); schedule(); });
+$('units').addEventListener('change', () => {
+  const nu = $('units').value; if (nu === st.units) return;
+  const k = nu === 'mm' ? 25.4 : 1 / 25.4;
+  for (const p of parts) scalePart(p, k);
+  st.units = nu; Object.assign(st, DEF[nu]); syncUI(); save(); renderParts(); schedule();
+});
+function scalePart(p, k) {
+  const m = mS(k, k), sc = pts => pts.map(q => [q[0] * k, q[1] * k]);
+  p.outer = sc(p.outer); p.holes = p.holes.map(sc); p.prims = p.prims.map(q => transformPrim(q, m));
+  p.w *= k; p.h *= k; p.area *= k * k; p.perim *= k;
+}
+
+// ---------- import ----------
+const UNIT_MM = { 1: 25.4, 2: 304.8, 4: 1, 5: 10, 6: 1000, 8: 0.0000254, 9: 0.0254, 10: 914.4 };
+function importText(name, text) {
+  const r = parseDXF(text);
+  let fileMM;
+  if (st.dxfu === 'in') fileMM = 25.4; else if (st.dxfu === 'mm') fileMM = 1;
+  else fileMM = UNIT_MM[r.insunits] || (st.units === 'mm' ? 1 : 25.4);
+  const k = fileMM / (st.units === 'mm' ? 1 : 25.4);
+  const prims = k === 1 ? r.prims : r.prims.map(p => transformPrim(p, mS(k, k)));
+  const geoTol = st.units === 'mm' ? 0.05 : 0.002;
+  const b = buildParts(prims, { joinTol: Math.max(1e-6, st.joinTol), geoTol });
+  const g = groupParts(b.parts);
+  const base = name.replace(/\.dxf$/i, '');
+  g.forEach((p, i) => { p.name = g.length > 1 ? `${base} #${i + 1}` : base; p.uid = 'u' + (uidN++); p.flip = true; p.grain = false; p.hue = hues[parts.length % hues.length]; parts.push(p); });
+  const notes = [];
+  if (!g.length) notes.push(`${name}: no closed shapes found.`);
+  if (b.loose) notes.push(`${name}: ${b.loose} open shape${b.loose > 1 ? 's' : ''} not closed, left out. Try a bigger gap closing tolerance.`);
+  const ign = Object.entries(r.warnings).map(([k, v]) => `${v} ${k}`);
+  if (ign.length) notes.push(`${name}: ${ign.join(', ')}.`);
+  return notes;
+}
+async function addFiles(list) {
+  const quotes = [...list].filter(f => /\.(xlsx?|csv|tsv|txt)$/i.test(f.name));
+  for (const f of quotes) {
+    try { const q = await QT.readFile(f); if (q) QT.send(q); else $('msgs').innerHTML = `<p class="warn">${esc(f.name)}: no quote list found (needs Category, Size, Pieces and Cut size columns).</p>`; }
+    catch (e) { $('msgs').innerHTML = `<p class="warn">${esc(f.name)}: ${esc(e.message)}.</p>`; }
+  }
+  const files = [...list].filter(f => /\.dxf$/i.test(f.name));
+  if (!files.length) return;
+  if (isSample) { parts = []; isSample = false; $('sampleNote').hidden = true; }
+  const notes = [];
+  for (const f of files) {
+    try { notes.push(...importText(f.name, await f.text())); }
+    catch (e) { notes.push(`${f.name}: could not read (${e.message}).`); }
+  }
+  $('msgs').innerHTML = notes.map(n => `<p class="warn">${esc(n)}</p>`).join('');
+  renderParts(); schedule();
+}
+const drop = $('drop');
+drop.addEventListener('click', () => $('file').click());
+drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('file').click(); } });
+$('file').addEventListener('change', e => { addFiles(e.target.files); e.target.value = ''; });
+for (const ev of ['dragenter', 'dragover']) drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); });
+for (const ev of ['dragleave', 'drop']) drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); });
+drop.addEventListener('drop', e => addFiles(e.dataTransfer.files));
+document.addEventListener('dragover', e => e.preventDefault());
+document.addEventListener('drop', e => { e.preventDefault(); if (e.target.closest('#drop')) return; addFiles(e.dataTransfer.files); });
+$('clear').addEventListener('click', () => { parts = []; isSample = false; $('sampleNote').hidden = true; $('msgs').innerHTML = ''; renderParts(); schedule(); });
+
+// ---------- price book quote ----------
+// Sheet pieces (LxW) become rectangle parts, one material per line (e.g. "Sheet 10 ga"). Importing a quote again
+// replaces the parts from the last quote; DXF parts stay.
+document.addEventListener('paste', e => {
+  if ($('vSheet').hidden || e.target.closest('input,textarea,select,[contenteditable]')) return;
+  const t = (e.clipboardData || window.clipboardData).getData('text'), q = QT.fromText(t);
+  if (!q) { $('msgs').innerHTML = '<p class="warn">Pasted text is not a quote list. Copy the material rows from the price book Quote tab (Category, Size, Pieces, Cut size).</p>'; return; }
+  e.preventDefault(); QT.send(q);
+});
+window.addEventListener('shop-quote', e => {
+  const q = e.detail.q, k = st.units === 'mm' ? 25.4 : 1;
+  if (isSample && q.rects.length) { parts = []; isSample = false; $('sampleNote').hidden = true; }
+  parts = parts.filter(p => !p.fromQuote);
+  for (const r of q.rects) {
+    const L = r.L * k, W = r.W * k;
+    const b = buildParts([{ t: 'P', layer: '0', closed: true, pts: [[0, 0, 0], [L, 0, 0], [L, W, 0], [0, W, 0]] }], { joinTol: 1e-6, geoTol: st.units === 'mm' ? 0.05 : 0.002 });
+    const p = b.parts[0]; if (!p) continue;
+    const dims = st.units === 'mm' ? `${fmt(L)} × ${fmt(W)} mm` : `${QT.fmtIn(r.L)} × ${QT.fmtIn(r.W)}`;
+    Object.assign(p, { name: `${r.size} ${dims}`, uid: 'u' + (uidN++), qty: r.qty, flip: true, grain: false, hue: hues[parts.length % hues.length], mat: `${r.cat} ${r.size}`, fromQuote: true });
+    parts.push(p);
+  }
+  if (q.rects.length) activeMat = parts.find(p => p.fromQuote).mat;
+  $('msgs').innerHTML = QT.summary(q).map(m => `<p class="${/went to|^Read the/.test(m) ? 'note' : 'warn'}" style="margin-top:4px">${esc(m)}${/Structural/.test(m) ? ' <a href="#structural">Open it</a>' : ''}</p>`).join('');
+  renderParts(); schedule();
+});
+
+// ---------- materials ----------
+// Parts from different materials never share a sheet: nest one material at a time.
+let activeMat = null;
+const matOf = p => p.mat || 'DXF parts';
+const mats = () => [...new Set(parts.map(matOf))];
+function usedParts() {
+  const m = mats(); if (m.length > 1 && !m.includes(activeMat)) activeMat = m[0];
+  return parts.filter(p => p.qty > 0 && (m.length < 2 || matOf(p) === activeMat));
+}
+$('mat').addEventListener('change', () => { activeMat = $('mat').value; renderParts(); schedule(); });
+
+// ---------- parts list ----------
+function pathOf(ctx, polys, f) { ctx.beginPath(); for (const P of polys) { P.forEach((q, i) => { const [x, y] = f(q); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }); ctx.closePath(); } }
+function renderParts() {
+  $('plist').innerHTML = parts.map((p, i) => `<div class="prow" data-i="${i}"><canvas width="112" height="88"></canvas>
+    <div class="nm" title="${esc(p.name)}">${esc(p.name)}</div><input type="number" min="0" step="1" value="${p.qty}" aria-label="Quantity of ${esc(p.name)}" data-k="qty">
+    <div class="dm">${fmt(p.w)} × ${fmt(p.h)}${u()}${p.holes.length ? ` · ${p.holes.length} hole${p.holes.length > 1 ? 's' : ''}` : ''}</div><div class="dm" style="text-align:right">qty</div>
+    <div class="pat" data-pat="${i}"></div>
+    <div class="opts"><label><input type="checkbox" data-k="flip" ${p.flip ? 'checked' : ''}>Flip</label><label><input type="checkbox" data-k="grain" ${p.grain ? 'checked' : ''}>Grain lock</label><button class="x" data-k="del" aria-label="Remove ${esc(p.name)}">×</button></div></div>`).join('')
+    || '<p class="note">No parts yet.</p>';
+  $('plist').querySelectorAll('.prow').forEach(row => {
+    const p = parts[+row.dataset.i], cv = row.querySelector('canvas'), ctx = cv.getContext('2d');
+    const s = Math.min(100 / p.w, 76 / p.h), ox = (112 - p.w * s) / 2, oy = (88 + p.h * s) / 2;
+    pathOf(ctx, [p.outer, ...p.holes], q => [ox + q[0] * s, oy - q[1] * s]);
+    ctx.fillStyle = `hsl(${p.hue} 45% 70%)`; ctx.fill('evenodd'); ctx.strokeStyle = '#2e343a'; ctx.lineWidth = 1.5; ctx.stroke();
+  });
+  const n = parts.reduce((s, p) => s + p.qty, 0);
+  $('ptot').textContent = `${parts.length} shape${parts.length === 1 ? '' : 's'}, ${n} part${n === 1 ? '' : 's'} total`;
+  const m = mats(); usedParts();
+  $('matWrap').hidden = m.length < 2;
+  $('mat').innerHTML = m.map(x => { const c = parts.filter(p => matOf(p) === x).reduce((s, p) => s + p.qty, 0); return `<option value="${esc(x)}" ${x === activeMat ? 'selected' : ''}>${esc(x)} (${c} part${c === 1 ? '' : 's'})</option>`; }).join('');
+  if (m.length > 1) $('plist').querySelectorAll('.prow').forEach(row => row.classList.toggle('off', matOf(parts[+row.dataset.i]) !== activeMat));
+  updateBadges();
+}
+$('plist').addEventListener('input', e => {
+  const row = e.target.closest('.prow'); if (!row) return; const p = parts[+row.dataset.i], k = e.target.dataset.k;
+  if (k === 'qty') { const v = Math.max(0, Math.floor(+e.target.value || 0)); p.qty = v; const n = parts.reduce((s, q) => s + q.qty, 0); $('ptot').textContent = `${parts.length} shapes, ${n} parts total`; schedule(); }
+});
+$('plist').addEventListener('change', e => {
+  const row = e.target.closest('.prow'); if (!row) return; const p = parts[+row.dataset.i], k = e.target.dataset.k;
+  if (k === 'flip' || k === 'grain') { p[k] = e.target.checked; schedule(); }
+});
+$('plist').addEventListener('click', e => {
+  const b = e.target.closest('[data-k=del]'); if (!b) return;
+  parts.splice(+b.closest('.prow').dataset.i, 1); renderParts(); schedule();
+});
+
+// ---------- nesting runner ----------
+// Search runs in background workers (one per spare CPU core) on a coarser grid, so it can try many layouts fast.
+// Each layout is a "recipe" (genome). Good recipes are kept and tweaked; only improvements get rebuilt at full
+// precision on this page, then squeezed on a 3x finer grid before they are shown.
+function settings() {
+  const prec = +st.prec;
+  return { L: +st.L, W: +st.W, spacing: +st.spacing, margin: +st.margin, cell: Math.max(+st.L, +st.W) / prec, step: +st.step, mirror: !!st.mirror, holes: !!st.holes, pairs: !!st.pairs };
+}
+let timer = null;
+function schedule() { clearTimeout(timer); stopOpt(); timer = setTimeout(() => runNest(), 350); }
+const tick = () => new Promise(r => setTimeout(r, 0));
+
+// worker pool (falls back to this page if workers are blocked)
+const ENGINE_SRC = document.getElementById('engine').textContent;
+const NCORES = Math.max(1, Math.min(8, (navigator.hardwareConcurrency || 4) - 1));
+function localWorker() {
+  const w = { onmessage: null, st: null };
+  w.postMessage = d => setTimeout(() => {
+    if (d.type === 'init') { w.st = { parts: d.parts, S: d.S, cache: new Map(), gen: d.gen }; analyzeParts(w.st.parts, w.st.S, w.st.cache); w.st.byUid = new Map(w.st.parts.map(p => [p.uid, p])); w.onmessage({ data: { type: 'ready', gen: d.gen } }); }
+    else if (d.type === 'run' && w.st && w.st.gen === d.gen) { const r = runGenome(w.st.parts, w.st.byUid, w.st.S, w.st.cache, d.g); w.onmessage({ data: { type: 'result', gen: d.gen, id: d.id, score: worldScore(r, w.st.S.cell) } }); }
+  }, 0);
+  return w;
+}
+let pool = null, usingWorkers = false;
+function getPool() {
+  if (pool) return pool;
+  try {
+    const url = URL.createObjectURL(new Blob([ENGINE_SRC], { type: 'text/javascript' }));
+    pool = []; for (let i = 0; i < NCORES; i++) pool.push(new Worker(url));
+    usingWorkers = true;
+  } catch (e) { pool = [localWorker()]; usingWorkers = false; }
+  return pool;
+}
+
+// search state
+let gen = 0, Sf = null, Sc = null, types = [], elite = [], seen = new Map(), queue = [], tries = 0, found = 0, lastFound = 0;
+let fineRaw = null, fineScore = null, finePending = [], fineDone = new Set(), fineBusy = false, searching = false, stopFlag = false;
+const ghash = g => JSON.stringify([g.order, g.order.map(u => g.pair[u] || 0), g.pat, g.pen, +g.w.toFixed(2), g.group, g.group ? 0 : g.seed]);
+const pairOpts = t => !st.pairs || !t.pairs ? [0] : t.pairs > 1 ? [0, 1, 2] : [0, 1];
+function baseGenomes() {
+  const order = types.slice().sort((a, b) => b.area - a.area).map(t => t.uid), out = [];
+  const anyAlt = types.some(t => t.pairs > 1), anyPair = types.some(t => t.pairs > 0) && st.pairs;
+  for (const pv of anyPair ? (anyAlt ? [1, 0, 2] : [1, 0]) : [0]) for (const pat of [true, false]) for (const pen of [1, 0])
+    out.push({ order, pair: Object.fromEntries(types.map(t => [t.uid, Math.min(pv, pairOpts(t).length - 1)])), pat, pen, w: 1, group: true, seed: 1 });
+  out.push({ order, pair: Object.fromEntries(types.map(t => [t.uid, pairOpts(t).length > 1 ? 1 : 0])), pat: false, pen: 0, w: 1, group: false, seed: 7 });
+  return out;
+}
+function randomGenome() {
+  const order = types.map(t => [t.uid, t.area * (1 + 0.6 * (Math.random() - 0.5))]).sort((a, b) => b[1] - a[1]).map(a => a[0]);
+  const pair = {}; for (const t of types) { const o = pairOpts(t); pair[t.uid] = o[Math.floor(Math.random() * o.length)]; }
+  return { order, pair, pat: Math.random() < 0.7, pen: [0, 0.5, 1, 2][Math.floor(Math.random() * 4)], w: Math.random() * 1.3, group: Math.random() < 0.8, seed: 1 + Math.floor(Math.random() * 1e9) };
+}
+function mutate(g0) {
+  const g = { ...g0, order: g0.order.slice(), pair: { ...g0.pair } }, n = g.order.length;
+  const ops = 1 + Math.floor(Math.random() * 2);
+  for (let k = 0; k < ops; k++) {
+    const r = Math.random();
+    if (r < 0.25 && n > 1) { const i = Math.floor(Math.random() * (n - 1)); [g.order[i], g.order[i + 1]] = [g.order[i + 1], g.order[i]]; }
+    else if (r < 0.4 && n > 1) { const i = Math.floor(Math.random() * n), j = Math.floor(Math.random() * n); const [x] = g.order.splice(i, 1); g.order.splice(j, 0, x); }
+    else if (r < 0.62) { const t = types[Math.floor(Math.random() * types.length)], o = pairOpts(t); g.pair[t.uid] = o[Math.floor(Math.random() * o.length)]; }
+    else if (r < 0.72) g.pat = !g.pat;
+    else if (r < 0.82) g.pen = [0, 0.5, 1, 2][Math.floor(Math.random() * 4)];
+    else if (r < 0.92) g.w = Math.min(1.5, Math.max(0, g.w + (Math.random() - 0.5) * 0.6));
+    else if (r < 0.97) g.seed = 1 + Math.floor(Math.random() * 1e9);
+    else g.group = !g.group;
+  }
+  return g;
+}
+function nextGenome() {
+  while (queue.length) { const g = queue.shift(), h = ghash(g); if (!seen.has(h)) { seen.set(h, null); return g; } }
+  if (seen.size > 200000) seen = new Map(); // long runs: forget old recipes rather than fill memory
+  // stuck (no improvement for a while): try more brand-new recipes and tweak the lower-ranked ones too, to get out of the rut
+  const stale = tries - lastFound > 400, pRand = stale ? 0.4 : 0.15, pow = stale ? 1 : 2;
+  for (let k = 0; k < 40; k++) {
+    const g = !elite.length || Math.random() < pRand ? randomGenome() : mutate(elite[Math.floor(Math.random() ** pow * elite.length)].g);
+    const h = ghash(g); if (!seen.has(h)) { seen.set(h, null); return g; }
+  }
+  return randomGenome();
+}
+function updateBadges() {
+  document.querySelectorAll('[data-pat]').forEach(el => {
+    const p = parts[+el.dataset.pat], an = p && p._an;
+    if (!an || !st.pairs || p.qty <= 0) { el.textContent = ''; return; }
+    const how = an.pairMir ? 'flipped' : an.pairAng === 180 ? 'turned 180°' : `turned ${an.pairAng}°`;
+    el.textContent = an.pairBetter ? `Pairs up (${how}): ${Math.round(an.single * 100)}% → ${Math.round(an.pair * 100)}% of sheet when repeated`
+      : `Repeats best alone (${Math.round(an.single * 100)}% of sheet)${an.clusters && an.clusters.length ? '. Pairs and 180° pairs also tried' : ''}`;
+  });
+}
+function plainParts(list) { return list.map(p => ({ uid: p.uid, name: p.name, qty: p.qty, flip: p.flip, grain: p.grain, area: p.area, perim: p.perim, w: p.w, h: p.h, outer: p.outer, holes: p.holes, prims: [] })); }
+
+// full-precision rebuild + squeeze of a promising recipe, on this page
+async function fineEval(g, myGen) {
+  const used = usedParts(), byUid = new Map(used.map(p => [p.uid, p]));
+  const gen1 = nestGen(used, Sf, cache, buildOrder(g, byUid), g.w, g.pen, g.pat);
+  let t = performance.now(), r;
+  for (;;) { const s = gen1.next(); if (s.done) { r = s.value; break; } if (performance.now() - t > 25) { await tick(); if (myGen !== gen) return; t = performance.now(); } }
+  const raw = worldScore(r, Sf.cell);
+  if (fineRaw && !better(raw, fineRaw)) return; // only squeeze layouts that already beat the best one before squeezing
+  fineRaw = raw;
+  const sq = squeezeGen(r, Sf, 3);
+  for (;;) { const s = sq.next(); if (s.done) { r = s.value; break; } if (performance.now() - t > 25) { await tick(); if (myGen !== gen) return; t = performance.now(); } }
+  const sc = worldScore(r, Sf.cell);
+  if (!fineScore || better(sc, fineScore)) { fineScore = sc; best = r; bestS = Sf; render(); }
+}
+async function fineLoop(myGen) {
+  if (fineBusy) return; fineBusy = true;
+  while (finePending.length && myGen === gen) { const g = finePending.pop(); if (finePending.length > 8) finePending.splice(0, finePending.length - 8); const h = ghash(g); if (fineDone.has(h)) continue; fineDone.add(h); await fineEval(g, myGen); }
+  fineBusy = false;
+}
+function statusLine(t0, done) {
+  const secs = (performance.now() - t0) / 1000, rate = secs > 0.5 ? Math.round(tries / secs * 60) : 0;
+  const where = usingWorkers ? `${NCORES} core${NCORES > 1 ? 's' : ''}` : 'this page (background workers blocked)';
+  $('status').textContent = done
+    ? `Done: ${tries.toLocaleString()} layouts tried on ${where}, ${found} improvement${found === 1 ? '' : 's'}. Press Optimize to keep refining the best ones.`
+    : `Searching on ${where}: ${tries.toLocaleString()} layouts tried${rate ? ` (about ${rate.toLocaleString()} a minute)` : ''}, ${found} improvement${found === 1 ? '' : 's'}. ${optimizing ? 'Stop any time; the best one is kept.' : ''}`;
+}
+// run the search until maxTries more layouts are scored, or maxMs passes
+function search(maxTries, maxMs) {
+  const myGen = gen, P = getPool(), t0 = performance.now(), limit = tries + maxTries;
+  searching = true; stopFlag = false;
+  return new Promise(resolve => {
+    let busy = 0, last = 0;
+    const finish = async () => {
+      if (!searching || myGen !== gen) return; searching = false;
+      for (const e of elite.slice(0, 6)) finePending.unshift(e.g); // double-check the top recipes at full precision
+      await fineLoop(myGen);
+      if (myGen === gen) statusLine(t0, true);
+      resolve();
+    };
+    const feed = w => {
+      if (myGen !== gen) return;
+      const out = stopFlag || tries + busy >= limit || (performance.now() - t0 > maxMs);
+      if (out) { if (!busy) finish(); return; }
+      const g = nextGenome(); w._g = g; busy++; w.postMessage({ type: 'run', gen: myGen, g, id: tries + busy });
+    };
+    for (const w of P) {
+      w.onmessage = e => {
+        const d = e.data; if (d.gen !== myGen) return;
+        if (d.type === 'ready') { w._ready = myGen; feed(w); return; }
+        if (d.type !== 'result') return;
+        busy--; tries++;
+        const g = w._g, sc = d.score;
+        if (!elite.length || better(sc, elite[0].score)) { found++; lastFound = tries; finePending.push(g); }
+        elite.push({ g, score: sc }); elite.sort((a, b) => better(a.score, b.score) ? -1 : better(b.score, a.score) ? 1 : 0); elite.length = Math.min(elite.length, 12);
+        // keep this page busy rebuilding the leading recipes at full precision (the coarse grid can rank close calls wrong)
+        if (!fineBusy && !finePending.length) { const e = elite.find(x => !fineDone.has(ghash(x.g))); if (e) finePending.push(e.g); }
+        if (finePending.length) fineLoop(myGen);
+        if (performance.now() - last > 250) { last = performance.now(); statusLine(t0, false); }
+        feed(w);
+      };
+      if (w._ready === myGen) feed(w);
+    }
+  });
+}
+async function runNest() {
+  const myGen = ++gen; stopFlag = true; searching = false;
+  Sf = settings();
+  const used = usedParts();
+  if (!used.length || !(Sf.L > 0) || !(Sf.W > 0)) { best = null; render(); $('status').textContent = ''; return; }
+  // the search grid is coarser than the final one; Fast precision searches at its own grid
+  Sc = { ...Sf, cell: Sf.cell * (+st.prec >= 1000 ? 1.4 : 1) };
+  types = []; elite = []; seen = new Map(); tries = 0; found = 0; lastFound = 0; fineScore = null; fineRaw = null; finePending = []; fineDone = new Set();
+  $('status').textContent = 'Looking for pairs and repeating patterns…';
+  const P = getPool();
+  const plain = plainParts(used);
+  for (const w of P) { w._ready = -1; w.onmessage = e => { if (e.data.type === 'ready' && e.data.gen === myGen) w._ready = myGen; }; w.postMessage({ type: 'init', parts: plain, S: Sc, gen: myGen }); }
+  for (const p of used) { analyzeParts([p], Sf, cache); await tick(); if (myGen !== gen) return; }
+  types = used.map(p => ({ uid: p.uid, area: p.area, pairs: (p._an && p._an.clusters ? p._an.clusters.length : 0) }));
+  updateBadges();
+  queue = baseGenomes();
+  finePending.push(queue[0]); fineLoop(myGen); // something on screen quickly
+  await search(Infinity, 5000);
+}
+async function optimize() {
+  if (optimizing) { stopOpt(); return; }
+  if (!best || !Sf) { await runNest(); if (!best) return; }
+  if (searching) { stopFlag = true; while (searching) await new Promise(r => setTimeout(r, 50)); }
+  optimizing = true; $('optimize').textContent = 'Stop optimizing';
+  const secs = +$('optFor').value, f0 = fineScore, myGen = gen;
+  lastFound = tries; // a fresh run starts un-stuck
+  await search(Infinity, secs > 0 ? secs * 1000 : Infinity);
+  stopOpt();
+  if (myGen === gen) $('status').textContent += fineScore !== f0 ? ' Found a better layout this run.' : ' No better layout turned up this run: this one is likely as tight as it gets with these settings. Finer precision or a smaller rotation step can find more.';
+}
+function stopOpt() { optimizing = false; stopFlag = true; $('optimize').textContent = 'Optimize (try more layouts)'; }
+$('optimize').addEventListener('click', optimize);
+$('renest').addEventListener('click', () => { stopOpt(); runNest(); });
+
+// ---------- render ----------
+function render() {
+  const el = $('sheets');
+  if (!best) { $('stats').innerHTML = ''; el.innerHTML = `<div class="empty">Add DXF parts and set a quantity to see the nest.</div>`; $('exportAll').disabled = true; return; }
+  const S = bestS, c = S.cell, n = best.sheets.length;
+  for (const sh of best.sheets) if (!sh._ex) sh._ex = expandSheet(sh, sh.cell || c);
+  const area = best.sheets.reduce((s, sh) => s + sh._ex.reduce((a, e) => a + e.part.area, 0), 0);
+  const placed = best.sheets.reduce((s, sh) => s + sh._ex.length, 0);
+  const unpl = [].concat(...best.unplaced.map(it => membersOf(it).map(m => m.part)));
+  const lastLen = n ? Math.min(S.L, sheetLen(best.sheets[n - 1], c) + S.spacing) : 0;
+  const usedArea = (n - 1) * S.L * S.W + lastLen * S.W;
+  const util = usedArea ? area / usedArea * 100 : 0;
+  const total = placed + unpl.length;
+  // billing, same rule as the price book quote: if less than the scrap size is left across the width or down the
+  // length of the last sheet, that whole width / length is charged. Sheets before the last one are charged whole.
+  const scrap = +st.scrap || 0;
+  let usedW = 0;
+  if (n) { for (const e of best.sheets[n - 1]._ex) usedW = Math.max(usedW, geomOf(e).bb[3]); usedW = Math.min(S.W, usedW + S.spacing); }
+  const billL = S.L - lastLen < scrap ? S.L : lastLen, billW = S.W - usedW < scrap ? S.W : usedW;
+  const billA = n ? (n - 1) * S.L * S.W + billL * billW : 0;
+  const billTxt = st.units === 'mm' ? `${(billA / 1e6).toFixed(2)} m²` : `${(billA / 144).toFixed(1)} sqft`;
+  const lastNote = n ? (billL === S.L && billW === S.W ? 'last sheet billed whole' : billL === S.L ? 'full length billed' : billW === S.W ? 'full width billed' : `${fmt(billL)} × ${fmt(billW)}${u()} billed`) : '';
+  $('stats').innerHTML = [
+    ['hi', n, (n === 1 ? 'sheet' : 'sheets') + (mats().length > 1 ? ` of ${esc(activeMat)}` : '')],
+    ['', `${placed}/${total}`, 'parts placed'],
+    ['', `${util.toFixed(1)}%`, 'material used (to the cut line)'],
+    ['', n ? `${fmt(S.L - lastLen)}${u()}` : '-', 'remnant left on last sheet' + (n && S.L - lastLen < scrap ? ' (scrap, billed)' : '')],
+    ['', n ? billTxt : '-', `to bill${lastNote ? ` (${lastNote})` : ''}: scrap under ${fmt(scrap)}${u()} is charged`]
+  ].map(([k, b, s]) => `<div class="stat ${k}"><b>${esc(b)}</b><span>${s}</span></div>`).join('');
+  let html = '';
+  if (unpl.length) {
+    const names = [...new Set(unpl.map(p => p.name))];
+    html += `<p class="warn">${unpl.length} part${unpl.length > 1 ? 's' : ''} too big for this sheet (inside the edge margin): ${esc(names.join(', '))}</p>`;
+  }
+  html += best.sheets.map((sh, i) => {
+    const a = sh._ex.reduce((s, e) => s + e.part.area, 0);
+    return `<div class="sh"><div class="shh"><h3>Sheet ${i + 1}</h3><span>${sh._ex.length} parts · ${(a / (S.L * S.W) * 100).toFixed(1)}% of full sheet · used to ${fmt(Math.min(S.L, sheetLen(sh, c) + S.spacing))}${u()}</span><button class="btn" data-sheet="${i}">Download sheet ${i + 1}</button></div><div class="cv"><canvas data-i="${i}"></canvas><div class="tip"></div></div></div>`;
+  }).join('');
+  el.innerHTML = html;
+  $('exportAll').disabled = false;
+  el.querySelectorAll('canvas').forEach(cv => drawSheet(cv, best.sheets[+cv.dataset.i], S));
+}
+function geomOf(e) {
+  if (e.g) return e.g;
+  const m = e.M, f = pts => pts.map(q => [m[0] * q[0] + m[2] * q[1] + m[4], m[1] * q[0] + m[3] * q[1] + m[5]]);
+  e.g = { outer: f(e.part.outer), holes: e.part.holes.map(f) }; e.g.bb = bboxOf(e.g.outer);
+  return e.g;
+}
+function drawSheet(cv, sh, S) {
+  const wpx = cv.parentElement.clientWidth || 800, dpr = window.devicePixelRatio || 1;
+  const pad = 22, s = (wpx - pad * 2) / S.L, hpx = S.W * s + pad * 2;
+  cv.width = Math.round(wpx * dpr); cv.height = Math.round(hpx * dpr); cv.style.height = hpx + 'px';
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const X = x => pad + x * s, Y = y => pad + (S.W - y) * s;
+  const gr = ctx.createLinearGradient(0, pad, 0, pad + S.W * s); gr.addColorStop(0, '#454c53'); gr.addColorStop(1, '#30363c');
+  ctx.fillStyle = gr; ctx.fillRect(X(0), Y(S.W), S.L * s, S.W * s);
+  ctx.setLineDash([4, 4]); ctx.strokeStyle = '#8a949c'; ctx.lineWidth = 1;
+  ctx.strokeRect(X(S.margin), Y(S.W - S.margin), (S.L - 2 * S.margin) * s, (S.W - 2 * S.margin) * s); ctx.setLineDash([]);
+  if (!sh._ex) sh._ex = expandSheet(sh, sh.cell || S.cell);
+  for (const e of sh._ex) {
+    const g = geomOf(e);
+    pathOf(ctx, [g.outer, ...g.holes], q => [X(q[0]), Y(q[1])]);
+    ctx.fillStyle = `hsl(${e.part.hue} 42% 78%)`; ctx.fill('evenodd');
+    ctx.lineWidth = e.mir ? 2 : 1; ctx.strokeStyle = e.mir ? '#e8590c' : '#1b1f23'; ctx.stroke();
+  }
+  ctx.fillStyle = getComputedStyle(document.body).color; ctx.font = '12px Barlow, sans-serif';
+  ctx.textAlign = 'center'; ctx.fillText(`${fmt(S.L)}${u()}`, X(S.L / 2), pad - 7);
+  ctx.save(); ctx.translate(pad - 8, Y(S.W / 2)); ctx.rotate(-Math.PI / 2); ctx.fillText(`${fmt(S.W)}${u()}`, 0, 0); ctx.restore();
+  cv._map = { X, Y, s, pad, S, sh };
+}
+$('sheets').addEventListener('pointermove', e => {
+  const cv = e.target.closest('canvas'); const tips = document.querySelectorAll('.tip'); tips.forEach(t => t.style.display = 'none');
+  if (!cv || !cv._map) return;
+  const r = cv.getBoundingClientRect(), mp = cv._map, x = (e.clientX - r.left - mp.pad) / mp.s, y = mp.S.W - (e.clientY - r.top - mp.pad) / mp.s;
+  for (const e of mp.sh._ex || []) {
+    const g = geomOf(e);
+    if (x < g.bb[0] || x > g.bb[2] || y < g.bb[1] || y > g.bb[3]) continue;
+    if (pip(x, y, g.outer) && !g.holes.some(h => pip(x, y, h))) {
+      const tip = cv.parentElement.querySelector('.tip');
+      const ang = Math.round(((Math.atan2(e.M[1], e.M[0]) * 180 / Math.PI) % 360 + 360) % 360);
+      tip.textContent = `${e.part.name} · ${ang}°${e.mir ? ' · mirrored' : ''}${e.paired ? ' · paired' : ''}`;
+      tip.style.left = (e.clientX - r.left) + 'px'; tip.style.top = (e.clientY - r.top) + 'px'; tip.style.display = 'block'; return;
+    }
+  }
+});
+$('sheets').addEventListener('pointerleave', () => document.querySelectorAll('.tip').forEach(t => t.style.display = 'none'));
+let rw = 0; const ro = new ResizeObserver(() => { const w = $('sheets').clientWidth; if (Math.abs(w - rw) > 4 && best) { rw = w; $('sheets').querySelectorAll('canvas').forEach(cv => drawSheet(cv, best.sheets[+cv.dataset.i], bestS)); } });
+ro.observe($('sheets'));
+
+// ---------- export ----------
+let inHost = false; try { inHost = window.self !== window.top; } catch (e) { inHost = true; }
+async function getDL() { try { return window.claude && typeof window.claude.use === 'function' ? await window.claude.use('downloads') : null; } catch (e) { return null; } }
+function stamp() { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; }
+function sheetText(i) { const sh = best.sheets[i]; return dxfWrite(sh._ex || expandSheet(sh, sh.cell || bestS.cell), bestS, st.units, st.outline); }
+async function deliver(filename, data, zipName) {
+  if (inHost || window.claude) {
+    const dl = await getDL();
+    if (!dl) { $('status').textContent = 'Downloads are not available in this view. Open the page in a browser on a computer.'; return; }
+    try { await dl.save({ filename: zipName, data: makeZip(data) }); $('status').textContent = `Saved ${zipName}.`; }
+    catch (e) { $('status').textContent = e && e.code === 'declined' ? 'Download cancelled.' : `Could not save the file (${e && e.code || 'error'}).`; }
+    return;
+  }
+  // standalone file: plain downloads
+  const blob = data.length === 1 && filename ? new Blob([data[0].text], { type: 'application/dxf' }) : new Blob([makeZip(data)], { type: 'application/zip' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = data.length === 1 && filename ? filename : zipName;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+$('exportAll').addEventListener('click', () => { if (!best) return; const files = best.sheets.map((_, i) => ({ name: `Nest ${stamp()} sheet ${i + 1}.dxf`, text: sheetText(i) })); deliver(null, files, `Nest ${stamp()}.zip`); });
+$('sheets').addEventListener('click', e => { const b = e.target.closest('[data-sheet]'); if (!b) return; const i = +b.dataset.sheet; const name = `Nest ${stamp()} sheet ${i + 1}.dxf`; deliver(name, [{ name, text: sheetText(i) }], `Nest ${stamp()} sheet ${i + 1}.zip`); });
+
+// ---------- sample parts ----------
+function sampleDXF() {
+  const E = [], L = (a, b, c, d) => E.push('0', 'LINE', '8', '0', '10', a, '20', b, '11', c, '21', d);
+  const C = (x, y, r) => E.push('0', 'CIRCLE', '8', '0', '10', x, '20', y, '40', r);
+  const LW = (pts) => E.push('0', 'LWPOLYLINE', '8', '0', '90', pts.length, '70', 1, ...pts.flatMap(p => ['10', p[0], '20', p[1], ...(p[2] ? ['42', p[2]] : [])]));
+  const A = (x, y, r, a0, a1) => E.push('0', 'ARC', '8', '0', '10', x, '20', y, '40', r, '50', a0, '51', a1);
+  const wrap = () => { const t = ['0', 'SECTION', '2', 'HEADER', '9', '$INSUNITS', '70', '1', '0', 'ENDSEC', '0', 'SECTION', '2', 'ENTITIES', ...E, '0', 'ENDSEC', '0', 'EOF'].join('\n'); E.length = 0; return t; };
+  const out = [];
+  L(0, 0, 10, 0); L(10, 0, 10, 2); L(10, 2, 2, 2); L(2, 2, 2, 6); L(2, 6, 0, 6); L(0, 6, 0, 0); C(1, 1, 0.28); C(8.5, 1, 0.28); C(1, 4.5, 0.28); out.push(['Angle bracket', wrap(), 12]);
+  LW([[0, 0], [9, 0], [0, 9]]); C(1.5, 1.5, 0.28); out.push(['Gusset', wrap(), 30]);
+  C(0, 0, 5); C(0, 0, 3); C(0, 4, 0.28); C(0, -4, 0.28); out.push(['Flange ring', wrap(), 6]);
+  LW([[0, 0], [12, 0, 1], [12, 4], [0, 4, 1]]); LW([[3, 1.6], [9, 1.6, 1], [9, 2.4], [3, 2.4, 1]]); out.push(['Slotted strap', wrap(), 8]);
+  A(0, 0, 4, 0, 180); L(-4, 0, 4, 0); C(0, 1.5, 0.5); out.push(['Half-moon tab', wrap(), 10]);
+  LW([[0, 0], [30, 0], [30, 20], [0, 20]]); LW([[5, 5], [25, 5], [25, 15], [5, 15]]); out.push(['Frame with window', wrap(), 1]);
+  LW([[0, 0], [3, 0], [3, 2], [0, 2]]); C(1.5, 1, 0.4); out.push(['Small tab', wrap(), 24]);
+  return out;
+}
+function loadSample() {
+  const keep = st.dxfu; st.dxfu = 'auto';
+  for (const [name, txt, q] of sampleDXF()) { importText(name + '.dxf', txt); parts[parts.length - 1].qty = q; }
+  st.dxfu = keep;
+  isSample = true;
+}
+syncUI();
+loadSample();
+renderParts();
+runNest();
+}
+</script>
+<div class="app" id="vStruct" hidden>
+<style>
+.tabs{display:flex;gap:4px;padding:0 max(2vw,16px);border-bottom:1px solid var(--line);background:var(--bg);overflow-x:auto}
+.tabs a{padding:12px 16px;min-height:44px;color:var(--mute);text-decoration:none;font-weight:600;border-bottom:3px solid transparent;white-space:nowrap}
+.tabs a[aria-current=page]{color:var(--ink);border-color:var(--acc)}
+.shp{display:grid;grid-template-columns:minmax(0,1fr) 70px 36px;gap:6px;align-items:end;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;margin-bottom:8px}
+.shp .full{grid-column:1/3}
+.shp input{width:100%;min-height:40px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--panel);font-size:16px}
+.shp small{display:block;font-size:12px;color:var(--mute)}
+.shp .x,.cl .x{border:0;background:none;color:var(--mute);cursor:pointer;font-size:20px;min-width:36px;min-height:36px}
+.cl-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+table.cl{border-collapse:collapse;width:100%;min-width:760px;font-size:15px}
+.cl th{text-align:left;font-size:13px;color:var(--mute);font-weight:600;padding:8px 6px;border-bottom:1px solid var(--line);white-space:nowrap}
+.cl td{padding:4px 6px;border-bottom:1px solid var(--line)}
+.cl input,.cl select{width:100%;min-height:38px;padding:4px 6px;border:1px solid transparent;border-radius:6px;background:transparent;font-size:16px}
+.cl input:hover,.cl select:hover{border-color:var(--line)}
+.cl input:focus,.cl select:focus{border-color:var(--acc);background:var(--bg)}
+.cl .num{text-align:right}
+.cl tr.err td{background:light-dark(#fff0e6,#2a1c13)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.bars{display:flex;flex-direction:column;gap:12px}
+.barc{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.barc canvas{display:block;width:100%;height:64px}
+.seq{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}
+.seq th{text-align:left;color:var(--mute);font-weight:600;font-size:13px;padding:4px 6px;border-bottom:1px solid var(--line)}
+.seq td{padding:4px 6px;border-bottom:1px solid var(--line)}
+.seq td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.seq .ang{font-weight:700;white-space:nowrap}
+.order{background:var(--steel2);color:#fff;border-radius:10px;padding:10px 14px;margin:6px 0 10px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline}
+.order b{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-size:22px}
+details.seqd summary{cursor:pointer;color:var(--acc2);font-weight:600;min-height:36px;padding-top:8px}
+</style>
+<aside class="side">
+  <section>
+    <h2>Saw</h2>
+    <div class="grid2">
+      <label class="f">Units<select id="sUnits"><option value="in">Inches</option><option value="mm">Millimetres</option></select></label>
+      <label class="f">Blade kerf<input id="sKerf" type="text" inputmode="decimal"></label>
+      <label class="f">Trim each mill end<input id="sTrim" type="text" inputmode="decimal"></label>
+      <label class="f">Bill whole bar if drop under<input id="sDrop" type="text" inputmode="decimal"></label>
+    </div>
+    <label class="f" style="margin-top:10px">Priority<select id="sPrio"><option value="0">Least material</option><option value="1">Fewer saw angle changes (one change counts as 1 ft / 300 mm of stock)</option></select></label>
+    <p class="note" style="margin-top:8px">Same rules as the price book quote: a drop under 24" is scrap and the whole bar is charged; longer drops are kept and not charged. Kerf is measured across the blade, so a 45° cut eats about 1.41× the kerf along the bar. Inches can be typed as 62.5, 62 1/2, 62-1/2 or 5'2-1/2".</p>
+  </section>
+  <section>
+    <h2>Shapes</h2>
+    <div id="shapes"></div>
+    <button class="btn" id="addShape">Add shape</button>
+    <p class="note" style="margin-top:8px"><b>Depth</b> is the member's size across the mitre (e.g. 3 for HSS 3×3, or the flange width if the mitre crosses the flange). <b>Stock</b> is the lengths you can buy, e.g. 24', 40'. It picks the shortest bar each layout fits.</p>
+  </section>
+</aside>
+<main class="main">
+  <section>
+    <h2 style="font-size:24px">Cut list</h2>
+    <p class="note" id="sSampleNote">Sample frame job loaded. Paste rows straight from Google Sheets or Excel into the table (Mark, Shape, Length, Qty, End 1°, End 2°, Long points), or import a CSV.</p>
+    <p class="note">Quote from the price book: import the .xlsx (it reads the Quote tab), or copy the material rows and paste them into the table. Lengths (66) come here as square cuts, one shape per size, with the stock length from the book; sheet pieces (66x33) go to Sheet nesting. Importing a quote again replaces the rows from the last one.</p>
+    <div class="tools">
+      <button class="btn" id="addRow">Add row</button>
+      <button class="btn" id="importCsv">Import CSV or price book</button><input type="file" id="csvFile" accept=".csv,.txt,.tsv,.xlsx" hidden>
+      <button class="btn" id="clearRows">Clear list</button>
+      <span class="note" id="sMsg"></span>
+    </div>
+    <div class="cl-wrap"><table class="cl" id="clTable"><thead><tr><th style="width:9%">Mark</th><th style="width:20%">Shape</th><th style="width:15%">Length (long point)</th><th style="width:8%">Qty</th><th style="width:10%">End 1 angle</th><th style="width:10%">End 2 angle</th><th style="width:20%">Long points</th><th style="width:44px"></th></tr></thead><tbody id="clBody"></tbody></table></div>
+    <p class="note" style="margin-top:6px">Angles are degrees off square (0 = square cut). Long points on the <b>same edge</b> is a frame piece (trapezoid); <b>opposite edges</b> is a brace with parallel ends.</p>
+  </section>
+  <div class="bar">
+    <button class="btn pri" id="sOpt">Optimize (search longer)</button>
+    <label class="note" style="display:flex;align-items:center;gap:6px;font-size:14px">for<select id="sOptFor" style="min-height:44px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-size:15px"><option value="20">20 sec</option><option value="60" selected>1 min</option><option value="300">5 min</option><option value="900">15 min</option><option value="0">until I stop it</option></select></label>
+    <span class="sp"></span>
+    <button class="btn" id="sCsv">Download cut list (.csv)</button>
+    <button class="btn" id="sCopy">Copy cut list</button>
+  </div>
+  <div class="stats" id="sStats"></div>
+  <div class="status" id="sStatus" aria-live="polite"></div>
+  <div id="sOut"></div>
+</main>
+</div>
+<script id="structEngine">
+// ===== STRUCTURAL CUT-LIST ENGINE: 1D nesting of mitred pieces in stock bars, kerf-aware, shared cuts =====
+const SX = (() => {
+  // Side view of a bar: x along the length, y across the depth (0..d) in the mitre plane.
+  // A piece's ends are lines x = a + t*y; t = tan(angle) with sign giving lean ("/" for t>0, "\" for t<0).
+  const kx = (k, t) => k * Math.sqrt(1 + t * t); // kerf measured across the blade, along the bar
+  const EPS = 1e-9;
+
+  // base slopes from the cut list: angle at end 1 (left), end 2 (right), long points on the same edge or opposite
+  function baseSlopes(p) {
+    const tA = Math.tan(p.angA * Math.PI / 180), tB = Math.tan(p.angB * Math.PI / 180);
+    return [tA, p.opposite ? tB : -tB];
+  }
+  // the four ways a piece can sit in the bar (all are rigid turns of the same piece)
+  function orients(p, d) {
+    const [tA, tB] = baseSlopes(p), out = [];
+    for (const [tL, tR, roll, rev] of [[tA, tB, 0, 0], [-tA, -tB, 1, 0], [-tB, -tA, 0, 1], [tB, tA, 1, 1]]) {
+      if (out.some(o => Math.abs(o.tL - tL) < EPS && Math.abs(o.tR - tR) < EPS)) continue;
+      out.push({ tL, tR, roll, rev, core: p.L - Math.max(0, (tR - tL) * d) });
+    }
+    return out;
+  }
+  function place(bar, o, d, k, start) {
+    const last = bar.items[bar.items.length - 1];
+    let a, shared = false;
+    if (!last) a = Math.max(start, start - o.tL * d);
+    else {
+      const r0 = last.a + last.o.core, r1 = r0 + last.o.tR * d;
+      shared = Math.abs(last.o.tR - o.tL) < 1e-7;
+      const G = shared ? kx(k, o.tL) : Math.max(kx(k, last.o.tR), kx(k, o.tL));
+      a = Math.max(r0 + G, r1 + G - o.tL * d);
+    }
+    const end = Math.max(a + o.core, a + o.core + o.tR * d);
+    return { a, end, shared };
+  }
+  // usable bar end: the last cut's kerf and the far mill-end trim must fit
+  const fits = (end, o, cap, k, trim) => end + kx(k, o.tR) <= cap - trim + 1e-9;
+
+  // decode one recipe for one shape into bars
+  function decode(g, inst, shape, S) {
+    const d = shape.depth, k = S.kerf, trim = S.trim, start = trim > 0 ? trim + k : 0;
+    const lens = shape.lengths, maxCap = lens[lens.length - 1];
+    const bars = [], unplaced = [];
+    for (const idx of g.order) {
+      const p = inst[idx];
+      let best = null;
+      const consider = (bar, bi) => {
+        const last = bar.items[bar.items.length - 1];
+        for (const o of p.or) {
+          const r = place(bar, o, d, k, start);
+          if (!fits(r.end, o, bar.cap, k, trim)) continue;
+          const prevAng = last ? Math.abs(last.o.tR) : -1;
+          // material first, then a shared cut, then keeping the same saw angle
+          const sc = (r.end - bar.end) - (r.shared ? 1e-4 : 0) - (Math.abs(Math.abs(o.tL) - prevAng) < 1e-7 ? 5e-5 : 0);
+          const key = g.fit === 'best' ? [bar.cap - r.end, sc] : [bi, sc];
+          if (!best || key[0] < best.key[0] - 1e-9 || (Math.abs(key[0] - best.key[0]) <= 1e-9 && key[1] < best.key[1])) best = { bar, o, r, key };
+        }
+      };
+      bars.forEach(consider);
+      if (!best || (g.fit === 'first' && false)) {
+        if (!best) {
+          const ci = g.caps[bars.length] != null ? Math.min(g.caps[bars.length], lens.length - 1) : lens.length - 1;
+          let bar = { cap: lens[ci], items: [], end: 0 };
+          consider(bar, bars.length);
+          if (!best && ci !== lens.length - 1) { bar = { cap: maxCap, items: [], end: 0 }; consider(bar, bars.length); }
+          if (!best) { unplaced.push(p); continue; }
+          bars.push(best.bar);
+        }
+      }
+      best.bar.items.push({ p, o: best.o, a: best.r.a, shared: best.r.shared });
+      best.bar.end = best.r.end;
+    }
+    // buy the shortest stock length each bar fits in
+    for (const b of bars) {
+      const lo = b.items[b.items.length - 1].o;
+      b.stock = lens.find(L => fits(b.end, lo, L, k, trim)) || b.cap;
+      b.drop = Math.max(0, b.stock - trim - b.end - kx(k, lo.tR));
+    }
+    return { bars, unplaced };
+  }
+
+  // saw cuts for one bar, left to right: {x0 (mark on the near edge y=0), ang (deg), lean, joins:[...]}
+  function cuts(bar, S, d) {
+    const out = [], k = S.kerf;
+    const deg = t => Math.round(Math.atan(Math.abs(t)) * 180 / Math.PI * 100) / 100;
+    const lean = t => Math.abs(t) < 1e-9 ? '' : t > 0 ? '/' : '\\';
+    if (S.trim > 0) out.push({ x0: S.trim, ang: 0, lean: '', what: 'trim', t: 0 });
+    bar.items.forEach((it, i) => {
+      const o = it.o;
+      if (i === 0) { if (!(S.trim > 0 && Math.abs(o.tL) < 1e-9 && it.a <= S.trim + k + 1e-6)) out.push({ x0: it.a, ang: deg(o.tL), lean: lean(o.tL), what: 'start', t: o.tL, b: it }); }
+      else if (!it.shared) out.push({ x0: it.a, ang: deg(o.tL), lean: lean(o.tL), what: 'start', t: o.tL, b: it });
+      const re = it.a + o.core;
+      const nx = bar.items[i + 1];
+      out.push({ x0: re, ang: deg(o.tR), lean: lean(o.tR), what: nx && nx.shared ? 'shared' : 'end', t: o.tR, a: it, b: nx && nx.shared ? nx : null });
+    });
+    // order the cuts the way the saw sees them (by where the cut line is on the bar)
+    out.sort((p, q) => (p.x0 + Math.max(0, p.t * d) / 2) - (q.x0 + Math.max(0, q.t * d) / 2));
+    return out;
+  }
+  function setups(cutList, prevAng) {
+    let n = 0, cur = prevAng;
+    for (const c of cutList) { if (cur == null || Math.abs(c.ang - cur) > 1e-6) { if (cur != null) n++; cur = c.ang; } }
+    return { n, last: cur };
+  }
+  // put bars in a saw-friendly order: longest stock first, then chain matching angles
+  function orderBars(bars, S, d) {
+    const left = bars.map(b => ({ b, c: cuts(b, S, d) }));
+    const out = []; let cur = null;
+    while (left.length) {
+      let bi = 0, bs = Infinity;
+      left.forEach((x, i) => { const s = setups(x.c, cur).n * 1000 - x.b.stock * 1e-3; if (s < bs) { bs = s; bi = i; } });
+      const [x] = left.splice(bi, 1); out.push(x.b); x.b.cutList = x.c; cur = setups(x.c, cur).last;
+    }
+    return out;
+  }
+  function evaluate(res, S, d) {
+    const bars = orderBars(res.bars, S, d);
+    let material = 0, nCuts = 0, nSet = 0, cur = null, drops2 = 0, used = 0;
+    for (const b of bars) {
+      material += b.stock; nCuts += b.cutList.length;
+      const s = setups(b.cutList, cur); nSet += s.n; cur = s.last;
+      if (b.drop >= S.minDrop) drops2 += b.drop * b.drop;
+      for (const it of b.items) used += it.o.core + (it.o.tR - it.o.tL) * d / 2;
+    }
+    res.bars = bars;
+    res.material = material; res.cuts = nCuts; res.setups = nSet; res.used = used;
+    res.score = [res.unplaced.length, +(material + nSet * S.setupValue).toFixed(6), nSet, nCuts, -drops2];
+    return res;
+  }
+  function better(a, b) { for (let i = 0; i < a.length; i++) { if (a[i] < b[i] - 1e-9) return true; if (a[i] > b[i] + 1e-9) return false; } return false; }
+
+  // ---------- search: recipes = piece order + fit rule + stock length per new bar ----------
+  function angleKey(p) { const a = [p.angA, p.angB].map(v => Math.round(v * 100)).sort((x, y) => x - y); return a.join('/'); }
+  function baseRecipes(inst, nLens) {
+    const idx = inst.map((_, i) => i), out = [];
+    const byLen = idx.slice().sort((a, b) => inst[b].L - inst[a].L);
+    const byAng = idx.slice().sort((a, b) => angleKey(inst[a]).localeCompare(angleKey(inst[b])) || inst[b].L - inst[a].L);
+    const byMark = idx.slice().sort((a, b) => inst[a].mark.localeCompare(inst[b].mark) || inst[b].L - inst[a].L);
+    // big pieces first, but keep each angle group together
+    const groups = new Map(); for (const i of idx) { const k = angleKey(inst[i]); if (!groups.has(k)) groups.set(k, []); groups.get(k).push(i); }
+    const grpLen = [...groups.values()].map(g => g.sort((a, b) => inst[b].L - inst[a].L)).sort((x, y) => inst[y[0]].L - inst[x[0]].L).flat();
+    for (const order of [byLen, byAng, grpLen, byMark]) for (const fit of ['best', 'first']) out.push({ order: order.slice(), fit, caps: [] });
+    if (nLens > 1) for (let c = 0; c < nLens - 1; c++) out.push({ order: byLen.slice(), fit: 'best', caps: Array(inst.length).fill(c) });
+    return out;
+  }
+  function randomRecipe(inst, nLens) {
+    const order = inst.map((p, i) => [i, p.L * (1 + 0.5 * (Math.random() - 0.5))]).sort((a, b) => b[1] - a[1]).map(a => a[0]);
+    return { order, fit: Math.random() < 0.6 ? 'best' : 'first', caps: nLens > 1 ? inst.map(() => Math.floor(Math.random() * nLens)) : [] };
+  }
+  function mutate(g, inst, nLens) {
+    const n = g.order.length, o = g.order.slice(), caps = g.caps.slice();
+    let fit = g.fit;
+    const ops = 1 + Math.floor(Math.random() * 3);
+    for (let z = 0; z < ops; z++) {
+      const r = Math.random();
+      if (n > 1 && r < 0.35) { const i = Math.floor(Math.random() * n), j = Math.floor(Math.random() * n); [o[i], o[j]] = [o[j], o[i]]; }
+      else if (n > 2 && r < 0.6) { const i = Math.floor(Math.random() * n), len = 1 + Math.floor(Math.random() * Math.min(6, n - i)); const blk = o.splice(i, len); const j = Math.floor(Math.random() * (o.length + 1)); o.splice(j, 0, ...blk); }
+      else if (n > 2 && r < 0.75) { let i = Math.floor(Math.random() * n), j = Math.floor(Math.random() * n); if (i > j) [i, j] = [j, i]; const seg = o.slice(i, j + 1).reverse(); o.splice(i, seg.length, ...seg); }
+      else if (r < 0.85) fit = fit === 'best' ? 'first' : 'best';
+      else if (nLens > 1) { const i = Math.floor(Math.random() * Math.max(1, Math.min(n, 12))); caps[i] = Math.floor(Math.random() * nLens); }
+    }
+    return { order: o, fit, caps };
+  }
+  // expand the cut list rows for one shape into piece instances
+  function instances(rows, shape) {
+    const inst = [];
+    for (const r of rows) for (let q = 0; q < r.qty; q++) inst.push({ mark: r.mark || '', L: r.L, angA: r.angA, angB: r.angB, opposite: !!r.opposite, row: r, or: orients(r, shape.depth) });
+    return inst;
+  }
+  // run a search for one shape; returns a generator so the page can stay responsive
+  function* searchGen(rows, shape, S, maxMs, maxTries, seeds) {
+    const inst = instances(rows, shape), nL = shape.lengths.length;
+    const elite = [], t0 = Date.now();
+    let best = null, tries = 0, found = 0;
+    const consider = g => {
+      const r = evaluate(decode(g, inst, shape, S), S, shape.depth); tries++;
+      if (!best || better(r.score, best.score)) { best = r; best.g = g; found++; }
+      elite.push({ g, s: r.score }); elite.sort((a, b) => better(a.s, b.s) ? -1 : better(b.s, a.s) ? 1 : 0); if (elite.length > 10) elite.length = 10;
+    };
+    if (!inst.length) return { best: null, tries, found };
+    for (const g of baseRecipes(inst, nL)) consider(g);
+    // the best recipe from the last run on the same pieces: Optimize carries on from it instead of starting over
+    for (const g of seeds || []) if (g && g.order && g.order.length === inst.length) consider({ order: g.order.slice(), fit: g.fit, caps: g.caps.slice() });
+    yield { tries, best };
+    let tl = Date.now();
+    while (tries < maxTries && Date.now() - t0 < maxMs && !SX.stop) {
+      const g = Math.random() < 0.12 || !elite.length ? randomRecipe(inst, nL) : mutate(elite[Math.floor(Math.random() ** 2 * elite.length)].g, inst, nL);
+      consider(g);
+      if (Date.now() - tl > 30) { tl = Date.now(); yield { tries, best }; }
+    }
+    return { best, tries, found };
+  }
+  return { orients, place, decode, evaluate, cuts, searchGen, instances, kx, better, stop: false };
+})();
+if (typeof module !== 'undefined') module.exports = SX;
+
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const DEFS = { in: { kerf: 0.125, trim: 0.25, drop: 24 }, mm: { kerf: 3, trim: 6, drop: 600 } };
+let ss = {
+  units: 'in', kerf: 0.125, trim: 0.25, drop: 24, prio: '0', rulesV: 1,
+  shapes: [{ id: 's1', name: 'HSS 2x2x1/8', depth: 2, lengths: [288, 480] }, { id: 's2', name: 'L 2x2x1/4', depth: 2, lengths: [240] }],
+  rows: [
+    { mark: 'T1', shape: 's1', L: 48, qty: 4, angA: 45, angB: 45, opp: false },
+    { mark: 'S1', shape: 's1', L: 36, qty: 4, angA: 45, angB: 45, opp: false },
+    { mark: 'P1', shape: 's1', L: 30, qty: 6, angA: 0, angB: 0, opp: false },
+    { mark: 'B1', shape: 's1', L: 40.5, qty: 6, angA: 30, angB: 30, opp: true },
+    { mark: 'K1', shape: 's1', L: 22, qty: 5, angA: 45, angB: 0, opp: false },
+    { mark: 'A1', shape: 's2', L: 30.5, qty: 8, angA: 45, angB: 45, opp: true },
+    { mark: 'A2', shape: 's2', L: 18, qty: 10, angA: 0, angB: 0, opp: false }
+  ], sample: true
+};
+try {
+  const sv = JSON.parse(localStorage.getItem('nester-struct') || 'null');
+  if (sv && sv.shapes) {
+    // settings saved before the scrap rule matched the price book: move the old 12" / 300 mm default to 24" / 600 mm
+    if (!sv.rulesV) { if (sv.units === 'mm') { if (sv.drop === 300) sv.drop = 600; } else if (sv.drop === 12) sv.drop = 24; sv.rulesV = 1; }
+    ss = Object.assign(ss, sv);
+  }
+} catch (e) {}
+const save = () => { try { localStorage.setItem('nester-struct', JSON.stringify(ss)); } catch (e) {} };
+let sid = 100;
+
+// ---------- lengths ----------
+function fracIn(v) {
+  const neg = v < 0; v = Math.abs(v);
+  let whole = Math.floor(v), n = Math.round((v - whole) * 16);
+  if (n === 16) { whole++; n = 0; }
+  let d = 16; while (n && n % 2 === 0) { n /= 2; d /= 2; }
+  return (neg ? '-' : '') + (n ? (whole ? `${whole}-${n}/${d}` : `${n}/${d}`) : `${whole}`) + '"';
+}
+const fmtL = v => ss.units === 'mm' ? `${(Math.round(v * 10) / 10).toLocaleString()} mm` : fracIn(v);
+const fmtStock = v => ss.units === 'mm' ? `${Math.round(v).toLocaleString()} mm` : (Math.abs(v / 12 - Math.round(v / 12)) < 1e-6 ? `${Math.round(v / 12)}'` : `${Math.floor(v / 12)}'-${fracIn(v - Math.floor(v / 12) * 12)}`);
+function parseIn(s) {
+  s = String(s).trim().replace(/[″”]/g, '"').replace(/[′’]/g, "'");
+  if (!s) return NaN;
+  let ft = 0, m = s.match(/^(-?\d+(?:\.\d+)?)\s*'\s*-?\s*(.*)$/);
+  if (m) { ft = +m[1]; s = m[2].trim(); if (!s) return ft * 12; }
+  s = s.replace(/"$/, '').trim();
+  let inch;
+  if ((m = s.match(/^(\d+)[\s-]+(\d+)\/(\d+)$/))) inch = +m[1] + m[2] / m[3];
+  else if ((m = s.match(/^(\d+)\/(\d+)$/))) inch = m[1] / m[2];
+  else inch = parseFloat(s);
+  return isFinite(inch) ? ft * 12 + inch : NaN;
+}
+const parseL = s => ss.units === 'mm' ? parseFloat(String(s).replace(/mm/i, '')) : parseIn(s);
+function parseStock(s) {
+  return String(s).split(/[,;]+/).map(x => {
+    x = x.trim(); if (!x) return NaN;
+    if (ss.units === 'mm') return parseFloat(x);
+    const v = parseIn(x);
+    return /['"]/.test(x) ? v : (v <= 60 ? v * 12 : v); // plain numbers up to 60 are feet
+  }).filter(v => v > 0).sort((a, b) => a - b);
+}
+
+// ---------- settings + shapes ----------
+function syncSettings() {
+  $('sUnits').value = ss.units; $('sPrio').value = ss.prio;
+  $('sKerf').value = fmtIn(ss.kerf); $('sTrim').value = fmtIn(ss.trim); $('sDrop').value = fmtIn(ss.drop);
+}
+const fmtIn = v => ss.units === 'mm' ? String(v) : fracIn(v).replace(/"$/, '');
+for (const [id, k] of [['sKerf', 'kerf'], ['sTrim', 'trim'], ['sDrop', 'drop']]) $(id).addEventListener('change', () => { const v = parseL($(id).value); if (v >= 0) { ss[k] = v; save(); go(); } syncSettings(); });
+$('sPrio').addEventListener('change', () => { ss.prio = $('sPrio').value; save(); go(); });
+$('sUnits').addEventListener('change', () => {
+  const nu = $('sUnits').value; if (nu === ss.units) return;
+  const k = nu === 'mm' ? 25.4 : 1 / 25.4;
+  for (const r of ss.rows) r.L *= k;
+  for (const sh of ss.shapes) { sh.depth *= k; sh.lengths = sh.lengths.map(v => v * k); }
+  ss.units = nu; Object.assign(ss, DEFS[nu]); save(); syncSettings(); renderShapes(); renderRows(); go();
+});
+function renderShapes() {
+  $('shapes').innerHTML = ss.shapes.map((sh, i) => `<div class="shp" data-i="${i}">
+    <label class="f full">Shape name<input data-k="name" value="${esc(sh.name)}" aria-label="Shape name"></label><button class="x" data-k="del" aria-label="Remove shape ${esc(sh.name)}">×</button>
+    <label class="f">Stock lengths<input data-k="lengths" value="${esc(sh.lengths.map(fmtStock).join(', '))}"></label>
+    <label class="f">Depth<input data-k="depth" value="${sh.depth ? esc(fmtIn(sh.depth)) : ''}" inputmode="decimal" placeholder="?"></label></div>`).join('');
+  renderRows();
+}
+$('shapes').addEventListener('change', e => {
+  const box = e.target.closest('.shp'); if (!box) return; const sh = ss.shapes[+box.dataset.i], k = e.target.dataset.k;
+  if (k === 'name') sh.name = e.target.value.trim() || sh.name;
+  if (k === 'depth') { const v = parseL(e.target.value); sh.depth = v > 0 ? v : 0; }
+  if (k === 'lengths') { const v = parseStock(e.target.value); if (v.length) sh.lengths = v; }
+  save(); renderShapes(); go();
+});
+$('shapes').addEventListener('click', e => {
+  if (!e.target.closest('[data-k=del]')) return; const i = +e.target.closest('.shp').dataset.i;
+  const id = ss.shapes[i].id; ss.shapes.splice(i, 1); ss.rows.forEach(r => { if (r.shape === id) r.shape = ss.shapes[0] ? ss.shapes[0].id : ''; });
+  save(); renderShapes(); go();
+});
+$('addShape').addEventListener('click', () => { ss.shapes.push({ id: 's' + (sid++) + Date.now() % 1000, name: 'New shape', depth: 0, lengths: ss.units === 'mm' ? [6000] : [240] }); save(); renderShapes(); });
+
+// ---------- cut list ----------
+function rowHtml(r, i) {
+  return `<tr data-i="${i}"><td><input data-k="mark" value="${esc(r.mark)}" aria-label="Mark"></td>
+  <td><select data-k="shape" aria-label="Shape">${ss.shapes.map(sh => `<option value="${esc(sh.id)}" ${sh.id === r.shape ? 'selected' : ''}>${esc(sh.name)}</option>`).join('')}</select></td>
+  <td><input data-k="L" class="num" value="${r.L ? esc(fmtL(r.L)) : ''}" aria-label="Length long point"></td>
+  <td><input data-k="qty" class="num" type="number" min="0" step="1" value="${r.qty}" aria-label="Quantity"></td>
+  <td><input data-k="angA" class="num" type="number" min="0" max="75" step="any" value="${r.angA}" aria-label="End 1 angle"></td>
+  <td><input data-k="angB" class="num" type="number" min="0" max="75" step="any" value="${r.angB}" aria-label="End 2 angle"></td>
+  <td><select data-k="opp" aria-label="Long points"><option value="0" ${!r.opp ? 'selected' : ''}>Same edge (frame)</option><option value="1" ${r.opp ? 'selected' : ''}>Opposite (brace)</option></select></td>
+  <td><button class="x" data-k="del" aria-label="Remove row">×</button></td></tr>`;
+}
+function renderRows() { $('clBody').innerHTML = ss.rows.map(rowHtml).join(''); $('sSampleNote').hidden = !ss.sample; }
+function unsample() { if (ss.sample) { ss.sample = false; $('sSampleNote').hidden = true; } }
+$('clBody').addEventListener('change', e => {
+  const tr = e.target.closest('tr'); if (!tr) return; const r = ss.rows[+tr.dataset.i], k = e.target.dataset.k, v = e.target.value;
+  if (k === 'mark') r.mark = v.trim();
+  else if (k === 'shape') r.shape = v;
+  else if (k === 'L') { const x = parseL(v); if (x > 0) r.L = x; e.target.value = r.L ? fmtL(r.L) : ''; }
+  else if (k === 'qty') r.qty = Math.max(0, Math.floor(+v || 0));
+  else if (k === 'angA' || k === 'angB') r[k] = Math.min(75, Math.max(0, +v || 0));
+  else if (k === 'opp') r.opp = v === '1';
+  unsample(); save(); go();
+});
+$('clBody').addEventListener('click', e => { const b = e.target.closest('[data-k=del]'); if (!b) return; ss.rows.splice(+b.closest('tr').dataset.i, 1); unsample(); save(); renderRows(); go(); });
+$('addRow').addEventListener('click', () => { const last = ss.rows[ss.rows.length - 1]; ss.rows.push({ mark: '', shape: last ? last.shape : (ss.shapes[0] || {}).id, L: 0, qty: 1, angA: 0, angB: 0, opp: false }); unsample(); save(); renderRows(); const ins = $('clBody').querySelectorAll('tr:last-child input'); if (ins[0]) ins[0].focus(); });
+$('clearRows').addEventListener('click', () => { ss.rows = []; unsample(); save(); renderRows(); go(); });
+
+// paste / CSV import
+function splitLine(line, sep) {
+  if (sep === '\t') return line.split('\t');
+  const out = []; let cur = '', q = false;
+  for (const ch of line) { if (ch === '"') q = !q; else if (ch === sep && !q) { out.push(cur); cur = ''; } else cur += ch; }
+  out.push(cur); return out;
+}
+function importRows(text) {
+  const lines = text.replace(/\r/g, '').split('\n').filter(l => l.trim());
+  if (!lines.length) return 0;
+  const sep = lines[0].includes('\t') ? '\t' : lines[0].includes(',') ? ',' : '\t';
+  let cols = { mark: 0, shape: 1, L: 2, qty: 3, angA: 4, angB: 5, opp: 6 }, start = 0;
+  const head = splitLine(lines[0], sep).map(h => h.trim().toLowerCase());
+  if (head.some(h => /length|qty|quantity|shape|mark/.test(h))) {
+    start = 1; cols = {};
+    head.forEach((h, i) => {
+      if (/mark|piece|part|tag/.test(h) && cols.mark == null) cols.mark = i;
+      else if (/shape|member|size|section|material|profile/.test(h) && cols.shape == null) cols.shape = i;
+      else if (/len/.test(h) && cols.L == null) cols.L = i;
+      else if (/qty|quant|count|no\.?$|pcs/.test(h) && cols.qty == null) cols.qty = i;
+      else if (/(1|a|left|start)\b|angle$|ang$/.test(h) && /ang|end|mitre|miter/.test(h) && cols.angA == null) cols.angA = i;
+      else if (/(2|b|right)\b/.test(h) && /ang|end|mitre|miter/.test(h) && cols.angB == null) cols.angB = i;
+      else if (/long|lp|point|opp|parallel/.test(h) && cols.opp == null) cols.opp = i;
+    });
+  }
+  let n = 0;
+  for (let li = start; li < lines.length; li++) {
+    const c = splitLine(lines[li], sep).map(x => x.trim().replace(/^"|"$/g, ''));
+    const get = k => cols[k] != null ? (c[cols[k]] || '') : '';
+    const L = parseL(get('L')); if (!(L > 0)) continue;
+    const shName = get('shape') || (ss.shapes[0] ? ss.shapes[0].name : 'Shape');
+    let sh = ss.shapes.find(s => s.name.toLowerCase() === shName.toLowerCase());
+    if (!sh) { sh = { id: 's' + (sid++) + Date.now() % 1000, name: shName, depth: 0, lengths: ss.units === 'mm' ? [6000] : [240] }; ss.shapes.push(sh); }
+    const oppS = get('opp').toLowerCase();
+    ss.rows.push({ mark: get('mark'), shape: sh.id, L, qty: Math.max(1, parseInt(get('qty'), 10) || 1), angA: Math.min(75, Math.abs(parseFloat(get('angA'))) || 0), angB: Math.min(75, Math.abs(parseFloat(get('angB'))) || 0), opp: /opp|par|brace|^p$|^o$|yes|true|^1$/.test(oppS) });
+    n++;
+  }
+  return n;
+}
+function afterImport(n) {
+  if (ss.sample && n) { /* keep only imported rows */ }
+  $('sMsg').textContent = n ? `Added ${n} row${n > 1 ? 's' : ''}.${ss.shapes.some(s => !s.depth) ? ' Enter the depth for any new shape on the left.' : ''}` : 'No rows with a length were found.';
+  save(); renderShapes(); go();
+}
+function clearSample() { if (ss.sample) { ss.rows = []; ss.shapes = []; ss.sample = false; } }
+$('clTable').addEventListener('paste', e => {
+  const t = (e.clipboardData || window.clipboardData).getData('text');
+  if (!/[\t\n]/.test(t.trim())) return; // ordinary single-cell paste
+  e.preventDefault();
+  const q = QT.fromText(t); if (q) { QT.send(q); return; } // rows from the price book Calc tab
+  clearSample(); afterImport(importRows(t));
+});
+$('importCsv').addEventListener('click', () => $('csvFile').click());
+$('csvFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return; e.target.value = '';
+  try { const q = await QT.readFile(f); if (q) { QT.send(q); return; } }
+  catch (er) { $('sMsg').textContent = `${f.name}: ${er.message}.`; return; }
+  clearSample(); afterImport(importRows(await f.text()));
+});
+
+// price book quote: saw lengths become square-cut rows, one shape per category + size.
+// Rows from the last quote are replaced; hand-entered rows stay.
+window.addEventListener('shop-quote', e => {
+  const q = e.detail.q, k = ss.units === 'mm' ? 25.4 : 1;
+  if (q.lengths.length) clearSample();
+  ss.rows = ss.rows.filter(r => !r.q);
+  ss.shapes = ss.shapes.filter(sh => !sh.q || ss.rows.some(r => r.shape === sh.id));
+  let n = 0;
+  for (const it of q.lengths) {
+    const name = `${it.cat} ${it.size}`;
+    let sh = ss.shapes.find(s => s.name.toLowerCase() === name.toLowerCase());
+    if (!sh) { sh = { id: 's' + (sid++) + Date.now() % 1000, name, depth: QT.depthGuess(it.cat, it.size) * k, lengths: [it.stock ? it.stock * k : (ss.units === 'mm' ? 6000 : 240)], q: true }; ss.shapes.push(sh); }
+    ss.rows.push({ mark: `Q${++n}`, shape: sh.id, L: it.L * k, qty: it.qty, angA: 0, angB: 0, opp: false, q: true });
+  }
+  $('sMsg').textContent = QT.summary(q).join(' ');
+  save(); renderShapes(); go();
+});
+
+// ---------- run ----------
+let result = null, timer = null, runId = 0, optimizing = false;
+const prevBest = new Map(); // best recipe + score per shape's piece list, so each run builds on the last
+function go() { clearTimeout(timer); timer = setTimeout(() => run(1500), 300); }
+const tick = () => new Promise(r => setTimeout(r, 0));
+async function run(budget) {
+  const my = ++runId; SX.stop = false;
+  const S = { kerf: ss.kerf, trim: ss.trim, minDrop: ss.drop, setupValue: ss.prio === '1' ? (ss.units === 'mm' ? 300 : 12) : 0 };
+  const jobs = [], warn = [];
+  ss.rows.forEach((r, i) => { const tr = $('clBody').children[i]; if (tr) tr.classList.remove('err'); });
+  for (const sh of ss.shapes) {
+    const rows = ss.rows.filter(r => r.shape === sh.id && r.qty > 0 && r.L > 0).map(r => ({ mark: r.mark || '?', L: r.L, qty: r.qty, angA: r.angA, angB: r.angB, opposite: r.opp }));
+    if (!rows.length) continue;
+    if (!sh.depth && rows.some(r => r.angA || r.angB)) { warn.push(`${sh.name}: enter its depth to nest angled cuts.`); continue; }
+    jobs.push({ sh, rows });
+  }
+  const per = budget / Math.max(1, jobs.length), out = [];
+  let tries = 0, improved = 0;
+  for (const j of jobs) {
+    const key = JSON.stringify([j.rows, j.sh.depth || 0, j.sh.lengths, S]), pb = prevBest.get(key);
+    const g = SX.searchGen(j.rows, { depth: j.sh.depth || 0, lengths: j.sh.lengths }, S, per, Infinity, pb ? [pb.g] : []);
+    let r;
+    for (;;) { const s = g.next(); if (s.done) { r = s.value; break; } $('sStatus').textContent = `${optimizing ? 'Optimizing' : 'Nesting'} ${j.sh.name}: ${(tries + s.value.tries).toLocaleString()} layouts tried…`; await tick(); if (my !== runId) return; }
+    tries += r.tries;
+    if (r.best && (!pb || SX.better(r.best.score, pb.score))) { if (pb) improved++; prevBest.set(key, { g: r.best.g, score: r.best.score }); }
+    out.push({ sh: j.sh, S, res: r.best });
+  }
+  result = { out, warn, S };
+  render();
+  $('sStatus').textContent = jobs.length ? `${tries.toLocaleString()} layouts tried. ${optimizing ? (improved ? 'Found a better layout this run.' : 'No better layout turned up this run: this is likely as good as it gets for these pieces.') : 'Press Optimize to search longer.'}` : '';
+}
+$('sOpt').addEventListener('click', async () => {
+  if (optimizing) { SX.stop = true; return; }
+  optimizing = true; $('sOpt').textContent = 'Stop';
+  const secs = +$('sOptFor').value;
+  await run(secs > 0 ? secs * 1000 : 1e12);
+  optimizing = false; $('sOpt').textContent = 'Optimize (search longer)';
+});
+
+// ---------- render ----------
+const HUES = [205, 28, 140, 265, 350, 90, 180, 315, 50, 230, 0, 160];
+const hue = m => { const marks = [...new Set(ss.rows.map(r => r.mark || '?'))]; const i = marks.indexOf(m); return HUES[(i < 0 ? 0 : i) % HUES.length] + Math.floor((i < 0 ? 0 : i) / HUES.length) * 17; };
+function render() {
+  const el = $('sOut');
+  if (!result || !result.out.length) { $('sStats').innerHTML = ''; el.innerHTML = (result && result.warn.length ? result.warn.map(w => `<p class="warn">${esc(w)}</p>`).join('') : '') + '<div class="empty">Add pieces to the cut list to see the bars.</div>'; return; }
+  let bars = 0, mat = 0, used = 0, cuts = 0, setups = 0, drops = 0, unpl = 0;
+  for (const o of result.out) { const r = o.res; bars += r.bars.length; mat += r.material; used += r.used; cuts += r.cuts; setups += r.setups; drops += r.bars.filter(b => b.drop >= result.S.minDrop).length; unpl += r.unplaced.length; }
+  const lenTot = ss.units === 'mm' ? `${(mat / 1000).toFixed(1)} m` : `${Math.round(mat / 12).toLocaleString()} ft`;
+  // billing, same rule as the price book quote: whole bar if the drop is under the scrap size, else the length used
+  let bill = 0; for (const o of result.out) for (const b of o.res.bars) bill += b.drop < result.S.minDrop ? b.stock : b.stock - b.drop;
+  const billTxt = ss.units === 'mm' ? `${(bill / 1000).toFixed(2)} m` : `${(bill / 12).toFixed(2)} ft`;
+  $('sStats').innerHTML = [['hi', bars, `bar${bars === 1 ? '' : 's'} of stock (${lenTot})`], ['', `${(used / mat * 100).toFixed(1)}%`, 'of the stock ends up in parts'], ['', cuts, 'saw cuts'], ['', setups, 'saw angle changes'], ['', drops, `drops worth keeping (${fmtL(result.S.minDrop)} or more)`], ['', billTxt, `to bill (whole bar when the drop is under ${fmtL(result.S.minDrop)})`]]
+    .map(([k, b, s]) => `<div class="stat ${k}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+  let html = result.warn.map(w => `<p class="warn">${esc(w)}</p>`).join('');
+  if (unpl) html += `<p class="warn">${unpl} piece${unpl > 1 ? 's are' : ' is'} longer than the longest stock length and could not be placed.</p>`;
+  for (const o of result.out) {
+    const r = o.res, buy = {};
+    for (const b of r.bars) buy[b.stock] = (buy[b.stock] || 0) + 1;
+    html += `<section style="margin-top:18px"><h2 style="font-size:24px">${esc(o.sh.name)}</h2>
+      <div class="order"><b>Order: ${Object.entries(buy).sort((a, b) => b[0] - a[0]).map(([L, n]) => `${n} × ${fmtStock(+L)}`).join(' + ')}</b><span>${r.bars.reduce((s, b) => s + b.items.length, 0)} pieces · ${(r.used / r.material * 100).toFixed(1)}% used · ${r.cuts} cuts · ${r.setups} angle changes</span></div>
+      ${r.unplaced.length ? `<p class="warn">Too long for any stock length: ${esc([...new Set(r.unplaced.map(p => p.mark))].join(', '))}</p>` : ''}
+      <div class="bars">${r.bars.map((b, bi) => barHtml(o, b, bi)).join('')}</div></section>`;
+  }
+  el.innerHTML = html;
+  el.querySelectorAll('canvas[data-o]').forEach(cv => drawBar(cv, result.out[+cv.dataset.o], result.out[+cv.dataset.o].res.bars[+cv.dataset.b]));
+}
+function cutWhat(c) {
+  if (c.what === 'trim') return 'Square the mill end';
+  if (c.what === 'start') return `Start ${esc(c.b.p.mark)}`;
+  if (c.what === 'shared') return `Finish ${esc(c.a.p.mark)} and start ${esc(c.b.p.mark)} <span class="note">(one shared cut)</span>`;
+  return `Finish ${esc(c.a.p.mark)} <span class="note">(${fmtL(c.a.p.L)})</span>`;
+}
+function barHtml(o, b, bi) {
+  const oi = result.out.indexOf(o), keep = b.drop >= result.S.minDrop;
+  return `<div class="barc"><div class="shh"><h3>Bar ${bi + 1}: ${fmtStock(b.stock)}</h3><span>${b.items.map(it => esc(it.p.mark)).join(' · ')}</span><span>Drop ${fmtL(b.drop)} ${keep ? '(keep, not billed)' : '(scrap, billed with the bar)'}</span></div>
+    <canvas data-o="${oi}" data-b="${bi}" aria-label="Bar ${bi + 1} layout"></canvas>
+    <details class="seqd"><summary>Cut sequence (${b.cutList.length} cuts)</summary>
+    <table class="seq"><thead><tr><th>#</th><th>Saw</th><th>Mark at (near edge, from left end)</th><th>Cut</th></tr></thead><tbody>
+    ${b.cutList.map((c, i) => `<tr><td>${i + 1}</td><td class="ang">${c.ang ? `${c.ang}° ${c.lean}` : 'Square'}</td><td class="n">${fmtL(c.x0)}</td><td>${cutWhat(c)}</td></tr>`).join('')}
+    </tbody></table></details></div>`;
+}
+function drawBar(cv, o, b) {
+  const w = cv.parentElement.clientWidth - 24 || 800, h = 64, dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  const ctx = cv.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const longest = Math.max(...o.res.bars.map(x => x.stock)), s = (w - 2) / longest, top = 8, H = h - 16, d = o.sh.depth || 1;
+  const X = x => 1 + x * s, Y = y => top + H - y / d * H; // depth drawn exaggerated
+  ctx.fillStyle = '#3b4248'; ctx.fillRect(X(0), top, b.stock * s, H);
+  ctx.fillStyle = 'rgba(232,89,12,.35)'; const dEnd = b.stock - b.drop; ctx.fillRect(X(dEnd), top, b.drop * s, H);
+  ctx.font = '600 12px Barlow, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const it of b.items) {
+    const oo = it.o, dd = o.sh.depth || 0;
+    const pts = [[it.a, 0], [it.a + oo.core, 0], [it.a + oo.core + oo.tR * dd, dd], [it.a + oo.tL * dd, dd]];
+    ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(X(p[0]), Y(p[1])) : ctx.moveTo(X(p[0]), Y(p[1]))); ctx.closePath();
+    ctx.fillStyle = `hsl(${hue(it.p.mark)} 45% 78%)`; ctx.fill(); ctx.strokeStyle = '#15171a'; ctx.lineWidth = 1; ctx.stroke();
+    const mid = X(it.a + oo.core / 2 + (oo.tL + oo.tR) * dd / 4), wpx = oo.core * s;
+    ctx.fillStyle = '#15171a';
+    if (wpx > 70) ctx.fillText(`${it.p.mark} ${fmtL(it.p.L)}`, mid, top + H / 2); else if (wpx > 22) ctx.fillText(it.p.mark, mid, top + H / 2);
+  }
+}
+let rw = 0; new ResizeObserver(() => { const w = $('sOut').clientWidth; if (result && Math.abs(w - rw) > 4) { rw = w; render(); } }).observe($('sOut'));
+
+// ---------- export ----------
+function csvText() {
+  const q = v => /[",\n]/.test(String(v)) ? `"${String(v).replace(/"/g, '""')}"` : String(v);
+  const lines = [['Shape', 'Bar', 'Stock length', 'Cut #', 'Saw angle', 'Lean', 'Mark at (near edge from left end)', 'Cut', 'Piece', 'Piece length (LP)', 'Drop'].join(',')];
+  for (const o of result.out) o.res.bars.forEach((b, bi) => {
+    b.cutList.forEach((c, i) => {
+      const what = c.what === 'trim' ? 'Square mill end' : c.what === 'start' ? `Start ${c.b.p.mark}` : c.what === 'shared' ? `Finish ${c.a.p.mark} + start ${c.b.p.mark} (shared)` : `Finish ${c.a.p.mark}`;
+      const pc = c.what === 'end' || c.what === 'shared' ? c.a.p : null;
+      lines.push([o.sh.name, bi + 1, fmtStock(b.stock), i + 1, c.ang, c.lean === '\\' ? 'back' : c.lean === '/' ? 'forward' : '', fmtL(c.x0), what, pc ? pc.mark : '', pc ? fmtL(pc.L) : '', i === b.cutList.length - 1 ? fmtL(b.drop) : ''].map(q).join(','));
+    });
+  });
+  return lines.join('\n') + '\n';
+}
+function stamp() { const d = new Date(), p = n => String(n).padStart(2, '0'); return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`; }
+let inHost = false; try { inHost = window.self !== window.top; } catch (e) { inHost = true; }
+$('sCsv').addEventListener('click', async () => {
+  if (!result || !result.out.length) return;
+  const name = `Cut list ${stamp()}.csv`, text = csvText();
+  if (inHost || window.claude) {
+    let dl = null; try { dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null; } catch (e) {}
+    if (!dl) { $('sStatus').textContent = 'Downloads are not available in this view. Use Copy cut list instead.'; return; }
+    try { await dl.save({ filename: name, data: text }); $('sStatus').textContent = `Saved ${name}.`; } catch (e) { $('sStatus').textContent = e && e.code === 'declined' ? 'Download cancelled.' : 'Could not save the file.'; }
+    return;
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv' })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+});
+$('sCopy').addEventListener('click', async () => {
+  if (!result) return;
+  try { await navigator.clipboard.writeText(csvText().replace(/,/g, '\t')); $('sStatus').textContent = 'Copied. Paste it into Google Sheets.'; } catch (e) { $('sStatus').textContent = 'Copy was blocked here; use Download instead.'; }
+});
+
+// ---------- tabs ----------
+function route() {
+  const v = location.hash === '#structural' ? 'struct' : 'sheet';
+  $('vStruct').hidden = v !== 'struct'; document.getElementById('vSheet').hidden = v !== 'sheet';
+  document.querySelectorAll('.tabs a').forEach(a => a.setAttribute('aria-current', a.dataset.v === v ? 'page' : 'false'));
+  document.title = v === 'struct' ? 'Structural Cut List Nester' : 'True-Shape DXF Nester';
+  $('hTitle').textContent = v === 'struct' ? 'Structural Cut List' : 'True-Shape DXF Nester';
+  $('hSub').textContent = v === 'struct' ? 'Nests mitred pieces into stock lengths. Turns pieces so matching angles share one cut, allows for kerf, and groups angles to save saw setups.' : 'Nests parts by their real outline, not a box. Rotates, mirrors and drops small parts into cutouts, keeping your spacing.';
+  if (v === 'struct' && result) render();
+}
+document.querySelectorAll('.tabs a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); try { history.replaceState(null, '', a.getAttribute('href')); } catch (er) { location.hash = a.getAttribute('href'); } route(); }));
+window.addEventListener('hashchange', route);
+syncSettings(); renderShapes(); route(); go();
+}
+</script>
+
+</body>
+</html>

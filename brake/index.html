@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#141618">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex">
 <title>KRJ Brake Calc</title>
 <meta name="claude:search" content="A press brake calculator for sheet metal. Pick material, thickness and V die, enter flange sizes and bend angles or sketch the shape, and it gives the blank size, bend deductions, backgauge numbers and a step-by-step bend sequence drawn against the punch and die. Dark, touch-friendly tool for a shop tablet; also called a bend allowance or flat pattern calculator.">
 <style>
@@ -121,6 +121,20 @@ dialog td:first-child,dialog th:first-child{text-align:left}
 .manual .field{font-size:22px;min-height:56px;flex-direction:column;align-items:flex-start;justify-content:center;padding:4px 10px}
 .manual .field span.l{font-size:12px;color:var(--mute);font-weight:600;text-transform:uppercase}
 #seq .setups{background:var(--card,rgba(127,127,127,.08));border-radius:10px;padding:10px 12px;margin:8px 0 12px;line-height:1.7}
+.wrap>aside{display:none}
+.refm{margin:4px 0 10px}.refm summary{cursor:pointer;list-style-position:inside;color:var(--acc2);font-weight:700;font-size:15px;min-height:40px;display:flex;align-items:center}
+.refm svg.prof{margin-top:6px}
+.refm summary::before{content:"▸ ";margin-right:4px}.refm[open] summary::before{content:"▾ "}
+@media (min-width:1150px){
+  .wrap{display:grid;grid-template-columns:minmax(0,760px) minmax(340px,460px);gap:16px;justify-content:center;padding:0 12px}
+  .wrap>main{margin:0;padding:12px 0}
+  .wrap>aside{display:block;position:sticky;top:76px;align-self:start;margin-top:12px;max-height:calc(100vh - 90px);overflow:auto}
+  .refm{display:none}
+}
+#ref section{margin:0}
+#ref .rl{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:4px 10px;font-size:15px;margin-top:4px}
+#ref .rl b{color:var(--acc2)}
+#ref .rb{font-size:14px;color:var(--mute);margin-top:8px;line-height:1.6}
 </style>
 </head>
 <body>
@@ -129,6 +143,7 @@ dialog td:first-child,dialog th:first-child{text-align:left}
   <span id="badge" class="badge">built-in data</span>
   <button class="iconbtn" id="setBtn" aria-label="Settings">⚙</button>
 </header>
+<div class="wrap">
 <main>
   <section>
     <h2>Material</h2>
@@ -161,6 +176,8 @@ dialog td:first-child,dialog th:first-child{text-align:left}
   <section class="result" id="result"></section>
   <section id="seq" hidden></section>
 </main>
+<aside id="ref"></aside>
+</div>
 
 <div id="pad" aria-hidden="true">
   <div class="disp"><span id="padLbl">Flange A</span><b id="padVal"></b></div>
@@ -668,7 +685,7 @@ if (typeof module !== 'undefined') module.exports = SEQ;
 <script>
 'use strict';
 // Built-in copy of the Bend Tests tab (fallback when offline and nothing cached).
-var BUILTIN_CSV = "Material,Thickness T (in),V-Die (in),V-Die #,Inside R (in),Strip Length L (in),Leg A (in),Leg B (in),BD (in),½ BD (in),BA (in),K-Factor,Date,Notes\nSteel,0.048,0.5,1,0.12,6.005,3.015,3.108,0.118,0.059,0.218,0.3913147995,,\nSteel,0.06,0.5,1,0.1,5.965,2.983,3.11,0.128,0.064,0.192,0.3705166049,,\nSteel,0.06,1.0,2,0.1,5.96,3.13,2.95,0.12,0.06,0.2,0.4553992412,,\nSteel,0.075,0.5,1,0.1,5.973,3.114,3.0,0.141,0.0705,0.209,0.4407137657,,\nSteel,0.075,1.0,2,0.15,5.97,3.126,3.008,0.164,0.082,0.286,0.4276433986,2026-12-01,\nSteel,0.105,1.0,2,0.11,5.995,3.05,3.133,0.188,0.094,0.242,0.4196379516,,\nSteel,0.135,1.0,2,0.11,5.99,3.08,3.14,0.23,0.115,0.26,0.4112677097,,\nSteel,0.1875,1.5,3,0.188,6.0,3.217,3.127,0.344,0.172,0.407,0.3792226526,,\nSteel,0.25,2.0,4,0.219,6.0,3.25,3.19,0.44,0.22,0.498,0.3921465866,,\nSCP,0.125,1.0,2,0.09,5.99,3.045,3.158,0.213,0.1065,0.217,0.3851719248,,\nSCP,0.188,1.5,3,0.188,6.01,3.177,3.155,0.322,0.161,0.43,0.4560984155,,\nSCP,0.25,2.0,4,0.218,6.015,3.263,3.175,0.423,0.2115,0.513,0.4343437729,,\nAluminum,0.06,0.5,1,0.06,5.982,3.1,2.99,0.108,0.054,0.132,0.4005634992,,\nAluminum,0.08,0.5,1,0.05,5.99,3.002,3.11,0.122,0.061,0.138,0.4731691073,,\nAluminum,0.08,1.0,2,0.066,5.99,3.02,3.1,0.13,0.065,0.162,0.464155039,,\nAluminum,0.125,1.0,2,0.1,5.995,3.15,3.05,0.205,0.1025,0.245,0.4477747538,,\nAluminum,0.1875,1.5,3,0.15,5.996,3.11,3.2,0.314,0.157,0.361,0.4257052684,,\nAluminum,0.25,2.0,4,0.188,6.032,3.26,3.18,0.408,0.204,0.468,0.4397522139,,\nACP,0.06,0.5,1,0.06,5.99,3.004,3.098,0.112,0.056,0.128,0.3581221811,,\nACP,0.08,1.0,2,0.07,5.99,3.13,3.006,0.146,0.073,0.154,0.3504930618,,\nACP,0.125,1.0,2,0.07,5.992,3.061,3.125,0.194,0.097,0.196,0.4382198031,,\nACP,0.1875,1.5,3,0.17,6.01,3.21,3.1,0.3,0.15,0.415,0.5023850962,,\nACP,0.25,2.0,4,0.25,6.015,3.175,3.271,0.431,0.2155,0.569,0.4489466019,,\n";
+var BUILTIN_CSV = "Material,Thickness T (in),V-Die (in),V-Die #,Inside R (in),Strip Length L (in),Leg A (in),Leg B (in),BD (in),½ BD (in),BA (in),K-Factor,Date,Notes\r\nSTEEL,,,,,,,,,,,,,\r\nSteel,0.048,0.5,1,0.12,6.005,3.015,3.108,0.118,0.059,0.218,0.3913147995,,\r\nSteel,0.06,0.5,1,0.1,5.965,2.983,3.11,0.128,0.064,0.192,0.3705166049,,\r\nSteel,0.06,1.0,2,0.1,5.96,3.13,2.95,0.12,0.06,0.2,0.4553992412,,\r\nSteel,0.075,0.5,1,0.1,5.973,3.114,3.0,0.141,0.0705,0.209,0.4407137657,,\r\nSteel,0.075,1.0,2,0.15,5.97,3.126,3.008,0.164,0.082,0.286,0.4276433986,2026-12-01,\r\nSteel,0.105,1.0,2,0.11,5.995,3.05,3.133,0.188,0.094,0.242,0.4196379516,,\r\nSteel,0.135,1.0,2,0.11,5.99,3.08,3.14,0.23,0.115,0.26,0.4112677097,,\r\nSteel,0.1875,1.5,3,0.188,6.0,3.217,3.127,0.344,0.172,0.407,0.3792226526,,\r\nSteel,0.25,2.0,4,0.219,6.0,3.25,3.19,0.44,0.22,0.498,0.3921465866,,\r\nSteel,,,,,,,,,,,,,\r\nSteel,,,,,,,,,,,,,\r\nSteel,,,,,,,,,,,,,\r\nSteel,,,,,,,,,,,,,\r\nSteel,,,,,,,,,,,,,\r\n,,,,,,,,,,,,,\r\n,,,,,,,,,,,,,\r\nSTEEL CHECKER PLATE (SCP),,,,,,,,,,,,,\r\nSCP,0.125,1.0,2,0.09,5.99,3.045,3.158,0.213,0.1065,0.217,0.3851719248,,\r\nSCP,0.188,1.5,3,0.188,6.01,3.177,3.155,0.322,0.161,0.43,0.4560984155,,\r\nSCP,0.25,2.0,4,0.218,6.015,3.263,3.175,0.423,0.2115,0.513,0.4343437729,,\r\nSCP,,,,,,,,,,,,,\r\nSCP,,,,,,,,,,,,,\r\nSCP,,,,,,,,,,,,,\r\nSCP,,,,,,,,,,,,,\r\nSCP,,,,,,,,,,,,,\r\n,,,,,,,,,,,,,\r\n,,,,,,,,,,,,,\r\nALUMINUM,,,,,,,,,,,,,\r\nAluminum,0.06,0.5,1,0.06,5.982,3.1,2.99,0.108,0.054,0.132,0.4005634992,,\r\nAluminum,0.08,0.5,1,0.05,5.99,3.002,3.11,0.122,0.061,0.138,0.4731691073,,\r\nAluminum,0.08,1.0,2,0.066,5.99,3.02,3.1,0.13,0.065,0.162,0.464155039,,\r\nAluminum,0.125,1.0,2,0.1,5.995,3.15,3.05,0.205,0.1025,0.245,0.4477747538,,\r\nAluminum,0.1875,1.5,3,0.15,5.996,3.11,3.2,0.314,0.157,0.361,0.4257052684,,\r\nAluminum,0.25,2.0,4,0.188,6.032,3.26,3.18,0.408,0.204,0.468,0.4397522139,,\r\nAluminum,,,,,,,,,,,,,\r\nAluminum,,,,,,,,,,,,,\r\nAluminum,,,,,,,,,,,,,\r\nAluminum,,,,,,,,,,,,,\r\nAluminum,,,,,,,,,,,,,\r\n,,,,,,,,,,,,,\r\n,,,,,,,,,,,,,\r\nALUMINUM CHECKER PLATE (ACP),,,,,,,,,,,,,\r\nACP,0.06,0.5,1,0.06,5.99,3.004,3.098,0.112,0.056,0.128,0.3581221811,,\r\nACP,0.08,1.0,2,0.07,5.99,3.13,3.006,0.146,0.073,0.154,0.3504930618,,\r\nACP,0.125,1.0,2,0.07,5.992,3.061,3.125,0.194,0.097,0.196,0.4382198031,,\r\nACP,0.1875,1.5,3,0.17,6.01,3.21,3.1,0.3,0.15,0.415,0.5023850962,,\r\nACP,0.25,2.0,4,0.25,6.015,3.175,3.271,0.431,0.2155,0.569,0.4489466019,,\r\nACP,,,,,,,,,,,,,\r\nACP,,,,,,,,,,,,,\r\nACP,,,,,,,,,,,,,\r\nACP,,,,,,,,,,,,,\r\nACP,,,,,,,,,,,,,\r\n";
 var BUILTIN_DATE = "12/9/2026";
 // Optional: bake the published CSV link in here so every device gets it without setup.
 var DEFAULT_CSV_URL = '';
@@ -761,7 +778,20 @@ function tool() {
 
 // ---------- render ----------
 function chip(label, sub, on, attrs) { return '<button class="chip' + (on ? ' on' : '') + '" ' + attrs + '>' + esc(label) + (sub ? '<small>' + esc(sub) + '</small>' : '') + '</button>'; }
-function renderAll() { pickDefaults(); renderTool(); renderFlanges(); renderResult(); renderSeq(); saveState(); }
+function renderAll() { pickDefaults(); renderTool(); renderFlanges(); renderResult(); renderSeq(); renderRef(); saveState(); }
+// Part shape reference: beside the charts on a wide screen, a tap-to-open copy above them on a phone
+function refSvgHtml() { return S.flanges.length >= 2 ? profileSvg(true) : ''; }
+var refOpen = false;
+document.addEventListener('toggle', function (e) { if (e.target.classList && e.target.classList.contains('refm')) refOpen = e.target.open; }, true);
+function refMini() { return S.flanges.length >= 2 ? '<details class="refm"' + (refOpen ? ' open' : '') + '><summary>Part shape (flange letters, bend numbers)</summary>' + profileSvg(true) + '</details>' : ''; }
+function renderRef() {
+  var el = $('ref'); if (!el) return;
+  if (S.flanges.length < 2) { el.innerHTML = ''; return; }
+  var fl = curFlanges();
+  el.innerHTML = '<section><h2>Part shape</h2>' + profileSvg(true) +
+    '<div class="rl">' + S.flanges.map(function (f, i) { return '<span><b>' + letter(i) + '</b> ' + (fl[i] > 0 ? f3(fl[i]) + '"' : '–') + '</span>'; }).join('') + '</div>' +
+    '<div class="rb">' + S.angles.map(function (a, i) { return 'Bend ' + (i + 1) + ': ' + a + '° ' + updn(i); }).join(' · ') + '</div></section>';
+}
 
 function renderTool() {
   $('mats').innerHTML = mats().map(function (m) {
@@ -851,6 +881,7 @@ function renderResult() {
   var R = BC.calc(fl, ang, T, S.inside);
   var h = '<h2>Blank size (flat)</h2><div class="blank"><span class="v">' + f3(R.blank) + '"</span><span class="f">≈ ' + fr(R.blank) + '"</span></div>';
   h += shortWarn();
+  h += refMini();
   h += '<div class="note">Flanges ' + f3(R.sum) + ' − total deduction ' + f3(R.totalBD) + '</div>';
   h += flatSvg(R);
   h += '<h2 style="margin-top:14px">Gauging off a flat edge</h2><table class="gtable"><tr><th>Bend</th><th>Deduction</th><th>Gauge from ' + letter(0) + ' edge</th><th>Gauge from ' + letter(fl.length - 1) + ' edge</th></tr>';
@@ -881,7 +912,7 @@ function renderResult() {
 }
 
 // Side view of the part, drawn from the flanges, angles and up/down.
-function profileSvg() {
+function profileSvg(ref) {
   var sh = S.shape && S.shape.rel && S.shape.rel.length === S.flanges.length ? S.shape : null;
   var n = S.flanges.length, pts = [[0, 0]], dir = (S.shape ? S.shape.h0 : 0) * Math.PI / 180, x = 0, y = 0, lens = [], known = [], i;
   for (i = 0; i < n; i++) {
@@ -897,8 +928,14 @@ function profileSvg() {
     for (i = 0; i < n; i++) if (known[i]) { num += lens[i]; den += sh.rel[i]; }
     scale = den ? num / den : n / sh.rel.reduce(function (a, b) { return a + b; }, 0);
   }
+  var draw = [], maxL = 0;
+  for (i = 0; i < n; i++) { draw.push(lens[i] || (sh ? sh.rel[i] * scale : avg)); maxL = Math.max(maxL, draw[i]); }
+  // tiny flanges (box lips next to a 24" tub) are drawn bigger so they can be seen
+  var grown = false;
+  var minL = Math.min.apply(null, draw);
+  if (maxL > minL * 4) { grown = true; for (i = 0; i < n; i++) draw[i] = maxL * Math.pow(draw[i] / maxL, 0.65); }
   for (i = 0; i < n; i++) {
-    var L = lens[i] || (sh ? sh.rel[i] * scale : avg);
+    var L = draw[i];
     x += L * Math.cos(dir); y += L * Math.sin(dir); pts.push([x, y]);
     if (i < n - 1) {
       var aon = active && active.kind === 'a' && active.i === i;
@@ -909,27 +946,38 @@ function profileSvg() {
   var minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
   pts.forEach(function (p) { minX = Math.min(minX, p[0]); maxX = Math.max(maxX, p[0]); minY = Math.min(minY, p[1]); maxY = Math.max(maxY, p[1]); });
   var w = Math.max(maxX - minX, 1e-6), hh = Math.max(maxY - minY, 1e-6);
-  var W = 700, pad = 46, padX = 100, H = Math.round(Math.min(380, Math.max(180, pad * 2 + (W - padX * 2) * hh / w)));
+  var W = ref ? 480 : 700, pad = 46, padX = ref ? 50 : 100, H = Math.round(Math.min(ref ? 420 : 380, Math.max(180, pad * 2 + (W - padX * 2) * hh / w)));
   var sc = Math.min((W - 2 * padX) / w, (H - 2 * pad) / hh);
   var ox = (W - w * sc) / 2 - minX * sc, oy = (H + hh * sc) / 2 + minY * sc;
   function P(p) { return [ox + p[0] * sc, oy - p[1] * sc]; }
-  var s = '<svg class="prof" viewBox="0 0 ' + W + ' ' + H + '" aria-label="Part profile">';
+  var s = '<svg class="prof' + (ref ? ' ref' : '') + '" viewBox="0 0 ' + W + ' ' + H + '" aria-label="Part profile">';
   var cx = 0, cy = 0; pts.forEach(function (p) { cx += p[0]; cy += p[1]; }); cx /= pts.length; cy /= pts.length;
   for (i = 0; i < n; i++) {
-    var a0 = P(pts[i]), a1 = P(pts[i + 1]), onF = active && active.kind === 'f' && active.i === i;
+    var a0 = P(pts[i]), a1 = P(pts[i + 1]), onF = !ref && active && active.kind === 'f' && active.i === i;
     s += '<line x1="' + a0[0] + '" y1="' + a0[1] + '" x2="' + a1[0] + '" y2="' + a1[1] + '" stroke="' + (onF ? '#e8590c' : 'currentColor') + '" stroke-width="' + (onF ? 7 : 5) + '" stroke-linecap="round"' + (known[i] ? '' : ' stroke-dasharray="10 9" opacity=".5"') + '/>';
     // label pushed away from the part's centre
     var mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2;
     var dx = pts[i + 1][0] - pts[i][0], dy = pts[i + 1][1] - pts[i][1], dl = Math.hypot(dx, dy) || 1;
-    var nx = -dy / dl, ny = dx / dl; if ((mx - cx) * nx + (my - cy) * ny < 0) { nx = -nx; ny = -ny; }
+    var nx = -dy / dl, ny = dx / dl, wx = 0, wy = 0;
+    [i - 1, i + 1].forEach(function (j) { if (j >= 0 && j < n) { wx += (pts[j][0] + pts[j + 1][0]) / 2 - mx; wy += (pts[j][1] + pts[j + 1][1]) / 2 - my; } });
+    var side = wx * nx + wy * ny, cside = (mx - cx) * nx + (my - cy) * ny;
+    if (Math.abs(side) > 1e-6 * maxL ? side > 0 : cside < 0) { nx = -nx; ny = -ny; }
     var lp = P([mx, my]), tx = lp[0] + nx * 14, ty = lp[1] - ny * 22 + 7;
     var anc = nx > 0.4 ? 'start' : nx < -0.4 ? 'end' : 'middle';
-    s += '<text x="' + tx + '" y="' + ty + '" text-anchor="' + anc + '" font-size="20" font-weight="700" fill="currentColor">' + letter(i) + (known[i] ? ' ' + f3(lens[i]) : '') + '</text>';
+    s += '<text x="' + tx + '" y="' + ty + '" text-anchor="' + anc + '" font-size="20" font-weight="700" fill="currentColor">' + letter(i) + (known[i] && !ref ? ' ' + f3(lens[i]) : '') + '</text>';
   }
+  // bend numbers: a small dot on the corner, the number set off to the outside of the bend
   for (i = 1; i < n; i++) {
-    var c = P(pts[i]);
-    s += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="13" fill="#e8590c"/><text x="' + c[0] + '" y="' + (c[1] + 5) + '" text-anchor="middle" font-size="15" font-weight="800" fill="#fff">' + i + '</text>';
+    var c = P(pts[i]), p0 = P(pts[i - 1]), p1 = P(pts[i + 1]);
+    var ux = p0[0] - c[0], uy = p0[1] - c[1], ul = Math.hypot(ux, uy) || 1, vx = p1[0] - c[0], vy = p1[1] - c[1], vl = Math.hypot(vx, vy) || 1;
+    var bx = ux / ul + vx / vl, by = uy / ul + vy / vl, bl = Math.hypot(bx, by);
+    if (bl < 1e-3) { bx = -uy / ul; by = ux / ul; bl = 1; }
+    var lx = c[0] - bx / bl * 21, ly = c[1] - by / bl * 21;
+    s += '<circle cx="' + c[0] + '" cy="' + c[1] + '" r="3.5" fill="#e8590c"/>' +
+      '<circle cx="' + lx.toFixed(1) + '" cy="' + ly.toFixed(1) + '" r="9.5" fill="none" stroke="#e8590c" stroke-width="2"/>' +
+      '<text x="' + lx.toFixed(1) + '" y="' + (ly + 4.5).toFixed(1) + '" text-anchor="middle" font-size="13" font-weight="800" fill="#ff8a4a">' + i + '</text>';
   }
+  if (grown) s += '<text x="' + (W - 8) + '" y="' + (H - 8) + '" text-anchor="end" font-size="13" fill="currentColor" opacity=".55">not to scale</text>';
   return s + '</svg>';
 }
 
@@ -958,11 +1006,23 @@ function flatSvg(R) {
     s += '<line x1="' + l.mid + '" y1="' + (below ? y + hgt : y) + '" x2="' + l.mid + '" y2="' + (below ? ty - 15 : ty + 5) + '" stroke="currentColor" stroke-width="1" opacity=".35"/>' +
       '<text x="' + l.left + '" y="' + ty + '" font-size="17" fill="currentColor"><tspan font-weight="800">' + letter(l.i) + '</tspan> ' + f3(R.flats[l.i]) + '</text>';
   });
+  // bend lines, then their labels (1▲ / 2▼) spread apart so close bends don't pile up
+  var bx = R.bends.map(function (b) { return pad + b.fromLeft * sc; }), lx = bx.slice();
+  var gw = function (i) { return i + 1 >= 10 ? 40 : 30; };
+  for (var it = 0; it < 80; it++) {
+    for (var k = 1; k < lx.length; k++) {
+      var need = (gw(k - 1) + gw(k)) / 2 + 2, gap = lx[k] - lx[k - 1];
+      if (gap < need) { var d = (need - gap) / 2; lx[k - 1] -= d; lx[k] += d; }
+    }
+    for (k = 0; k < lx.length; k++) lx[k] = Math.max(pad + gw(k) / 2, Math.min(W - pad - gw(k) / 2, lx[k]));
+  }
   R.bends.forEach(function (b, i) {
-    var x = pad + b.fromLeft * sc, up = S.dirs[i] !== 'down';
-    s += '<line x1="' + x + '" y1="' + (y - 4) + '" x2="' + x + '" y2="' + (y + hgt + 4) + '" stroke="#e8590c" stroke-width="3" stroke-dasharray="6 4"/>' +
-      '<text x="' + x + '" y="' + (y + hgt / 2 + 6) + '" text-anchor="middle" font-size="15" font-weight="800" fill="#e8590c" paint-order="stroke" stroke="var(--panel)" stroke-width="5">' + (i + 1) + (up ? '▲' : '▼') + '</text>' +
-      '<text x="' + x + '" y="' + (y - 8) + '" text-anchor="middle" font-size="12" font-weight="700" fill="#e8590c">' + (up ? 'UP' : 'DN') + '</text>';
+    s += '<line x1="' + bx[i] + '" y1="' + (y - 4) + '" x2="' + bx[i] + '" y2="' + (y + hgt + 4) + '" stroke="#e8590c" stroke-width="3" stroke-dasharray="6 4"/>';
+  });
+  R.bends.forEach(function (b, i) {
+    var up = S.dirs[i] !== 'down', cy = y + hgt / 2;
+    if (Math.abs(lx[i] - bx[i]) > 3) s += '<line x1="' + bx[i] + '" y1="' + (y + 3) + '" x2="' + lx[i].toFixed(1) + '" y2="' + (cy - 7) + '" stroke="#e8590c" stroke-width="1.2"/>';
+    s += '<text x="' + lx[i].toFixed(1) + '" y="' + (cy + 6) + '" text-anchor="middle" font-size="15" font-weight="800" fill="#e8590c" paint-order="stroke" stroke="var(--panel)" stroke-width="5">' + (i + 1) + (up ? '▲' : '▼') + '</text>';
   });
   return s + '</svg><div class="note">▲ UP = flange comes up toward you, ▼ DN = goes down, with the blank lying as drawn (A on the left).</div>';
 }
@@ -983,7 +1043,7 @@ function openPad(a) {
       var cls = k === 'Next ›' || k === 'Done' ? 'go' : (k.length > 1 && k !== '⌫' ? 'fn' : '');
       return k ? '<button class="' + cls + '" data-k="' + k + '">' + (k === 'space' ? '␣ space' : k) + '</button>' : '<span></span>';
     }).join('');
-  updPad(); renderTool(); renderFlanges(); renderResult();
+  updPad(); renderTool(); renderFlanges(); renderResult(); renderRef();
 }
 function updPad() { $('padVal').textContent = padBuf + (active && active.kind === 'a' ? '°' : (active && active.kind === 'f' ? '"' : '')); }
 function commit() {
@@ -1007,7 +1067,7 @@ function key(k) {
     }
     closePad(); return;
   } else padBuf += k;
-  updPad(); renderFlanges(); renderResult();
+  updPad(); renderFlanges(); renderResult(); renderRef();
   if (active && active.kind === 'm') renderTool();
 }
 $('keys').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) key(b.dataset.k); });
@@ -1071,9 +1131,9 @@ function openSettingsTable() { var m = $('msg').textContent; openSettings(); $('
 // ---------- saved parts + shop shapes ----------
 // Shapes are drawn as segment directions (degrees, 0 = right, 90 = up) and rough lengths for the preview.
 var TEMPLATES = [
-  // From Kody's sketch 2026-12-08. A=K, B=J, C=I, E=G always match.
+  // From Kody's sketch 2026-12-08. A=K, B=J, C=I, E=G always match; D=H added 2026-12-09.
   { name: 'Toolbox – return lip', h: [-90, 180, 90, 180, -90, 0, 90, 180, -90, 180, 90], L: [0.4, 0.75, 0.95, 1.05, 3.3, 6.3, 3.3, 1.05, 0.95, 0.75, 0.4],
-    links: [[0, 10], [1, 9], [2, 8], [4, 6]] },
+    links: [[0, 10], [1, 9], [2, 8], [3, 7], [4, 6]] },
   // From Kody's sketch 2026-12-08. A=I, B=H, D=F always match.
   { name: 'Toolbox – standard lip', h: [180, 90, 180, -90, 0, 90, 180, -90, 180], L: [0.6, 0.9, 1.25, 4, 7.1, 4, 1.25, 0.9, 0.6],
     links: [[0, 8], [1, 7], [3, 5]] },
@@ -1265,7 +1325,7 @@ function renderSeq() {
   el.hidden = false;
   var r = SEQ.plan(inp.fl, inp.angles, inp.dirs, inp.tool, inp.tooling, inp.inside), fl = inp.fl, last = fl.length - 1;
   var R = BC.calc(inp.fl, inp.angles, inp.tool, inp.inside);
-  var h = '<h2>Bend sequence: outside in, same-size bends together</h2>';
+  var h = '<h2>Bend sequence: outside in, same-size bends together</h2>' + refMini();
   h += '<p class="note" style="margin-top:0">' + (r.ok ? 'Every step clears the punch and die and has something to gauge off.' :
     'Steps marked ⚠ need a look: they may hit, or there\'s nothing square to gauge off.') + ' Face UP = the blank as drawn above (top face up).</p>';
   // backgauge setups: lips first, same-size bends together, so the gauge moves as little as possible

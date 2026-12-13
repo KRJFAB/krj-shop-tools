@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>KRJ Sign Prep</title>
+<style>
+:root{--bg:#141618;--panel:#1d2023;--panel2:#262a2e;--ink:#f1eee8;--mute:#9da2a8;--line:#353a3f;--acc:#e8590c;--acc2:#ff8a4a;--ok:#4caf6a;--warn:#f0b429;--blue:#4aa3ff;--red:#ff4d4d}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,select,input{font:inherit;color:inherit}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--panel);border-bottom:3px solid var(--acc);position:sticky;top:0;z-index:5}
+header h1{font-size:20px;margin:0;font-weight:800;flex:1}header h1 span{color:var(--acc)}
+.badge{font-size:12px;padding:5px 10px;border-radius:20px;background:var(--panel2);border:1px solid var(--line);color:var(--warn);white-space:nowrap}
+main{padding:12px}
+.cols{display:grid;grid-template-columns:minmax(300px,370px) 1fr;gap:12px;align-items:start}
+@media (max-width:860px){.cols{grid-template-columns:1fr}}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:0 0 8px;font-weight:700}
+.seg{display:flex;border:2px solid var(--line);border-radius:12px;overflow:hidden;margin:4px 0 8px}
+.seg button{flex:1;min-height:40px;border:0;background:var(--panel2);font-weight:700;cursor:pointer;font-size:14px;padding:4px 6px}
+.seg button.on{background:var(--acc);color:#fff}
+.row{display:flex;align-items:center;gap:8px;margin:5px 0}
+.row label{flex:1;font-size:14px}.row label small{display:block;color:var(--mute);font-size:12px}
+.row input,.row select{width:110px;min-height:38px;border-radius:10px;border:2px solid var(--line);background:var(--bg);padding:3px 8px;font-size:17px;font-weight:700}
+.row input[type=range]{width:150px;padding:0;border:0;background:none}
+.row input[type=checkbox]{width:24px;min-height:24px}
+.row select{font-size:14px;width:150px}
+.row input:focus{border-color:var(--acc);outline:0}
+.row input:disabled{opacity:.55}
+.note{color:var(--mute);font-size:12.5px;margin:6px 0}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:42px;padding:5px 14px;border-radius:12px;border:2px solid var(--line);background:var(--panel2);font-weight:700;cursor:pointer;font-size:14px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.sm{min-height:34px;padding:3px 10px;font-size:13px}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:14px;text-align:center;cursor:pointer;color:var(--mute);font-size:14px}
+.drop:hover,.drop.hot{border-color:var(--acc);color:var(--ink)}
+.drop b{color:var(--ink)}
+#thumb{max-width:100%;max-height:110px;display:none;margin:8px auto 0;background:#fff;border-radius:6px}
+.viewer{position:sticky;top:64px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.toolbar .seg{margin:0;flex:0 1 auto}
+.toolbar .seg button{min-width:78px}
+#cv{width:100%;height:min(68vh,760px);display:block;background:#0d0f10;border-radius:10px;border:1px solid var(--line);touch-action:none;cursor:grab}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:8px}
+.stats div{background:var(--panel2);border-radius:10px;padding:6px 8px}
+.stats b{display:block;font-size:18px}.stats span{font-size:12px;color:var(--mute)}
+.stats .good b{color:var(--ok)}.stats .bad b{color:var(--red)}
+.warnbox{margin:8px 0;padding:8px 10px;border-radius:10px;background:rgba(240,180,41,.13);border:1px solid var(--warn);font-size:13.5px}
+.warnbox ul{margin:0;padding-left:18px}
+.okbox{margin:8px 0;padding:8px 10px;border-radius:10px;background:rgba(76,175,106,.13);border:1px solid var(--ok);font-size:13.5px}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-2px}
+.txt{border:1px solid var(--line);border-radius:10px;padding:6px 8px;margin:6px 0;background:var(--panel2)}
+.txt input.t{width:100%;min-height:36px;border-radius:8px;border:2px solid var(--line);background:var(--bg);padding:3px 8px;font-size:16px;font-weight:700}
+.txt .g{display:grid;grid-template-columns:1fr 70px 70px 70px 34px;gap:5px;margin-top:5px;align-items:center}
+.txt .g input,.txt .g select{min-height:32px;border-radius:8px;border:2px solid var(--line);background:var(--bg);padding:2px 5px;font-size:14px;width:100%}
+.txt .g small{display:block;font-size:10.5px;color:var(--mute)}
+.busy{position:absolute;right:14px;top:10px;font-size:12px;color:var(--warn);display:none}
+details summary{cursor:pointer;color:var(--mute);font-size:13px;margin:4px 0}
+</style>
+</head>
+<body>
+<header><h1>KRJ <span>Sign</span> Prep</h1><span class="badge">Image → one-piece plasma DXF · check before cutting</span></header>
+<main>
+<div class="cols">
+<div>
+  <section>
+    <h2>1 · Image</h2>
+    <div class="drop" id="drop"><b>Drop, paste (Ctrl+V) or click</b><br>PNG, JPG, SVG or DXF<br><small>Black = metal that stays</small></div>
+    <input type="file" id="file" accept="image/*,.svg,.dxf,.json" hidden>
+    <img id="thumb" alt="">
+    <div class="row"><label>Metal is</label><select id="mode"><option value="auto">Auto</option><option value="dark">Dark parts</option><option value="light">Light parts</option><option value="alpha">Opaque parts (transparent PNG)</option></select></div>
+    <div class="row"><label>Threshold<small id="thrV">128</small></label><input type="range" id="thr" min="10" max="245" value="128"></div>
+    <div class="row"><label>Smooth edges<small>blur before tracing (rough / jpeg images)</small></label><input type="range" id="blur" min="0" max="6" step="0.5" value="0"></div>
+    <div class="row"><label>Trim white space</label><input type="checkbox" id="trim" checked></div>
+  </section>
+
+  <section>
+    <h2>2 · Size + style</h2>
+    <div class="seg" id="styleSeg"><button data-v="silhouette">Metal silhouette</button><button data-v="plate">Cut out of a plate</button></div>
+    <div class="row"><label>Sign width (in)</label><input id="W" inputmode="decimal" value="24"></div>
+    <div class="row"><label>Sign height (in)</label><input id="H" inputmode="decimal" value="18"></div>
+    <div class="row"><label>Height follows the image</label><input type="checkbox" id="lock" checked></div>
+    <div class="row"><label>Design scale %</label><input id="scale" inputmode="decimal" value="100"></div>
+    <div class="row"><label>Design offset X / Y (in)<small>+X right, +Y down</small></label><input id="offX" inputmode="decimal" value="0" style="width:62px"><input id="offY" inputmode="decimal" value="0" style="width:62px"></div>
+    <div class="row" id="marginRow"><label>Plate margin (in)<small>edge of plate to the design</small></label><input id="margin" inputmode="decimal" value="0.5"></div>
+    <p class="note">Table: 5' x 10'. Sizes are the finished outside of the cut part.</p>
+  </section>
+
+  <section>
+    <h2>3 · Outline</h2>
+    <button class="btn pri sm" id="olTool">Outline a part…</button> <span class="note" id="olCount"></span>
+    <p class="note">Turns on the <b>Outline</b> tool: hover a part (it tints orange) and click it. A ring goes around it and bridges tie it in. Click a <b>solid part</b> to ring its outside, or click a <b>cut-out area</b> to ring the inside of that cut. Click the same part again to take the outline off.</p>
+    <div class="row"><label>Gap (in)<small>cut between the part and the ring; 0 = just thicken</small></label><input id="olGap" inputmode="decimal" value="0.2"></div>
+    <div class="row"><label>Ring width (in)</label><input id="olThick" inputmode="decimal" value="0.2"></div>
+    <div class="row"><label>Also ring the whole design<small>one outline around everything</small></label><input type="checkbox" id="olAll"></div>
+    <button class="btn sm" id="olClear">Remove all outlines</button>
+  </section>
+
+  <section>
+    <h2>4 · Bridges</h2>
+    <div class="row"><label>Bridge width (in)</label><input id="bw" inputmode="decimal" value="0.2"></div>
+    <div class="row"><label>Bridges per joint</label><select id="two"><option value="1">1 (shortest)</option><option value="2">2 (sturdier)</option></select></div>
+    <div class="row"><label>Re-bridge when the design changes</label><input type="checkbox" id="autoOn" checked></div>
+    <div class="btns"><button class="btn pri sm" id="reAuto">Redo auto bridges</button><button class="btn sm" id="fixFloat">Add bridges for floating only</button><button class="btn sm" id="clrBr">Clear all bridges</button></div>
+    <p class="note">Bridges redo themselves whenever the design or outlines change. Edit in the preview: <b>Move</b> drags a bridge or its ends, <b>Add</b> drags a new bridge, <b>Delete</b> clicks one off. Red = still floating.</p>
+  </section>
+
+  <section>
+    <h2>5 · Border + holes</h2>
+    <div class="row"><label>Border</label><select id="border"><option value="none">None</option><option value="rect">Rectangle</option><option value="round">Rounded rectangle</option><option value="oval">Oval</option></select></div>
+    <div class="row"><label>Border width (in)</label><input id="bThick" inputmode="decimal" value="0.5"></div>
+    <div class="row"><label>Corner radius (in)</label><input id="bRad" inputmode="decimal" value="2"></div>
+    <div class="row"><label>Gap border to design (in)</label><input id="bGap" inputmode="decimal" value="0.25"></div>
+    <div class="row"><label>Mounting holes</label><select id="hCount"><option value="0">None</option><option value="1">1 top center</option><option value="2">2 top corners</option><option value="4">4 corners</option></select></div>
+    <div class="row"><label>Hole dia (in)</label><input id="hDia" inputmode="decimal" value="0.25"></div>
+    <div class="row"><label>Hole center from edge (in)<small>with a border: centered in the border</small></label><input id="hIn" inputmode="decimal" value="0.5"></div>
+    <p class="note">Drag holes with <b>Move</b> to put them on solid metal.</p>
+  </section>
+
+  <section>
+    <h2>6 · Text</h2>
+    <div id="texts"></div>
+    <button class="btn sm" id="addText">+ Add text</button>
+    <p class="note">Letter height = capital height. Drag text with <b>Move</b>. Fonts come from this computer. Letter counters (O, A, R) get bridged automatically in plate mode.</p>
+  </section>
+
+  <section>
+    <h2>7 · Export</h2>
+    <div class="row"><label>Warn if metal thinner than (in)</label><input id="minFeat" inputmode="decimal" value="0.15"></div>
+    <div class="row"><label>Drop specks under (sq in)</label><input id="speck" inputmode="decimal" value="0.01"></div>
+    <div class="row"><label>Fill pin holes under (sq in)</label><input id="pin" inputmode="decimal" value="0.01"></div>
+    <div class="row"><label>Curve accuracy (in)<small>bigger = fewer nodes</small></label><input id="tol" inputmode="decimal" value="0.005"></div>
+    <div class="row"><label>Detail</label><select id="detail"><option value="4000000">Normal</option><option value="9000000">High (slower)</option><option value="1500000">Fast</option></select></div>
+    <div class="row"><label>DXF entities<small>try LINE if Cut EZG won't read polylines</small></label><select id="dxfMode"><option value="poly">Closed polylines</option><option value="lines">LINE segments</option></select></div>
+    <div class="btns"><button class="btn pri" id="dlDxf">Download DXF</button><button class="btn" id="dlSvg">SVG</button><button class="btn" id="dlPng">Preview PNG</button></div>
+    <div class="btns" style="margin-top:8px"><button class="btn sm" id="saveProj">Save project</button><button class="btn sm" id="openProj">Open project</button></div>
+    <p class="note">DXF: R12, inches, origin at the bottom-left corner, layer CUT. Holes are listed first and the outside perimeter last. No kerf offset (let Cut EZG do it).</p>
+  </section>
+</div>
+
+<div class="viewer">
+  <section style="position:relative">
+    <div class="toolbar">
+      <div class="seg" id="toolSeg"><button data-v="move">Move</button><button data-v="add">Add bridge</button><button data-v="del">Delete</button><button data-v="pick">Outline</button></div>
+      <button class="btn sm" id="undo" title="Ctrl+Z">Undo</button>
+      <button class="btn sm" id="fit">Fit</button>
+      <label class="note" style="margin:0"><input type="checkbox" id="showCut" checked> cut lines</label>
+      <label class="note" style="margin:0"><input type="checkbox" id="showOrig"> original</label>
+    </div>
+    <span class="busy" id="busy">working…</span>
+    <canvas id="cv"></canvas>
+    <div class="legend"><span><i style="background:#b8bec4"></i>metal</span><span><i style="background:#6fd3a8"></i>outline</span><span><i style="background:var(--blue)"></i>bridge</span><span><i style="background:var(--red)"></i>floating</span><span><i style="background:var(--warn)"></i>too thin</span><span><i style="background:var(--acc2)"></i>cut line</span><span>Wheel = zoom, drag empty space = pan</span></div>
+    <div class="stats" id="stats"></div>
+    <div id="warn"></div>
+  </section>
+</div>
+</div>
+</main>
+<script>
+/* KRJ Sign Prep engine: bitmap -> one-piece plasma cut paths.
+   Works on a raster "mask" (Uint8Array, 1 = metal that stays, 0 = cut away), w x h pixels, ppi pixels per inch.
+   Pure functions, no DOM, so node tests can run them. */
+var SP = (function () {
+  'use strict';
+  var INF = 1e20;
+
+  // ---- Euclidean distance transform (Felzenszwalb). Squared distance (px^2) from every pixel to the
+  // nearest pixel where mask == val, plus that pixel's index (-1 if none).
+  function edt(mask, w, h, val) {
+    var N = w * h, colD = new Float64Array(N), colY = new Int32Array(N);
+    var x, y, i, last, next;
+    for (x = 0; x < w; x++) {
+      last = -1;
+      for (y = 0; y < h; y++) { i = y * w + x; if (mask[i] === val) last = y; colY[i] = last; }
+      next = -1;
+      for (y = h - 1; y >= 0; y--) {
+        i = y * w + x; if (mask[i] === val) next = y;
+        if (next >= 0 && (colY[i] < 0 || next - y < y - colY[i])) colY[i] = next;
+        colD[i] = colY[i] < 0 ? INF : (y - colY[i]) * (y - colY[i]);
+      }
+    }
+    var D = new Float32Array(N), I = new Int32Array(N);
+    var f = new Float64Array(w), v = new Int32Array(w), z = new Float64Array(w + 1), k, q, s, r;
+    for (y = 0; y < h; y++) {
+      r = y * w;
+      for (q = 0; q < w; q++) f[q] = colD[r + q];
+      k = 0; v[0] = 0; z[0] = -INF; z[1] = INF;
+      for (q = 1; q < w; q++) {
+        s = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]);
+        while (s <= z[k]) { k--; s = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]); }
+        k++; v[k] = q; z[k] = s; z[k + 1] = INF;
+      }
+      k = 0;
+      for (q = 0; q < w; q++) {
+        while (z[k + 1] < q) k++;
+        var fv = f[v[k]];
+        if (fv >= INF / 2) { D[r + q] = INF; I[r + q] = -1; }
+        else { D[r + q] = (q - v[k]) * (q - v[k]) + fv; I[r + q] = colY[r + v[k]] * w + v[k]; }
+      }
+    }
+    return { D: D, I: I };
+  }
+
+  // ---- connected components. Metal uses 4-connectivity (a corner touch is not a real connection on the
+  // table), background 8-connectivity (the dual). Returns lab (0 = not val, 1..n), n, area[], edge[] (touches border).
+  function label(mask, w, h, val, conn8) {
+    var lab = new Int32Array(w * h), area = [0], edge = [false], n = 0, stack = new Int32Array(w * h), sp, i, p, x, y;
+    for (i = 0; i < w * h; i++) {
+      if (mask[i] !== val || lab[i]) continue;
+      n++; var a = 0, e = false; sp = 0; stack[sp++] = i; lab[i] = n;
+      while (sp) {
+        p = stack[--sp]; a++; x = p % w; y = (p - x) / w;
+        if (x === 0 || y === 0 || x === w - 1 || y === h - 1) e = true;
+        for (var dy = -1; dy <= 1; dy++) for (var dx = -1; dx <= 1; dx++) {
+          if (!dx && !dy) continue; if (!conn8 && dx && dy) continue;
+          var nx = x + dx, ny = y + dy; if (nx < 0 || ny < 0 || nx >= w || ny >= h) continue;
+          var nq = ny * w + nx; if (mask[nq] === val && !lab[nq]) { lab[nq] = n; stack[sp++] = nq; }
+        }
+      }
+      area.push(a); edge.push(e);
+    }
+    return { lab: lab, n: n, area: area, edge: edge };
+  }
+
+  // drop metal specks smaller than minMetal px and fill pin holes smaller than minHole px (in place)
+  function despeckle(mask, w, h, minMetal, minHole) {
+    var i, L;
+    if (minMetal > 0) { L = label(mask, w, h, 1, false); for (i = 0; i < w * h; i++) if (L.lab[i] && L.area[L.lab[i]] < minMetal) mask[i] = 0; }
+    if (minHole > 0) { L = label(mask, w, h, 0, true); for (i = 0; i < w * h; i++) if (L.lab[i] && !L.edge[L.lab[i]] && L.area[L.lab[i]] < minHole) mask[i] = 1; }
+    return mask;
+  }
+
+  // copy of mask with every enclosed hole filled (solid silhouette)
+  function fillHoles(mask, w, h) {
+    var out = new Uint8Array(mask), L = label(mask, w, h, 0, true);
+    for (var i = 0; i < w * h; i++) if (L.lab[i] && !L.edge[L.lab[i]]) out[i] = 1;
+    return out;
+  }
+
+  // Outline ring around the OUTSIDE perimeter of mask (holes inside are ignored): metal band from gap to gap+thick px out.
+  function outlineRing(mask, w, h, gap, thick) {
+    var F = fillHoles(mask, w, h), E = edt(F, w, h, 1), out = new Uint8Array(w * h), g2 = gap * gap, t2 = (gap + thick) * (gap + thick);
+    for (var i = 0; i < w * h; i++) { var d = E.D[i]; if (d > g2 && d <= t2) out[i] = 1; }
+    return out;
+  }
+
+  // Ring INSIDE a cut-out area (region = 1 for the cut's pixels): band from gap to gap+thick px in from the cut's
+  // outer edge. Islands inside the cut are ignored for the distance (the cut is filled first).
+  function innerRing(region, w, h, gap, thick) {
+    var F = fillHoles(region, w, h), E = edt(F, w, h, 0), out = new Uint8Array(w * h), g2 = (gap + 0.5) * (gap + 0.5), t2 = (gap + thick + 0.5) * (gap + thick + 0.5);
+    for (var i = 0; i < w * h; i++) { if (!F[i]) continue; var d = E.D[i]; if (d > g2 && d <= t2) out[i] = 1; }
+    return out;
+  }
+
+  // pixels of metal narrower than 2*r px (morphological opening with a disk of radius r)
+  function thinAreas(mask, w, h, r) {
+    var Ein = edt(mask, w, h, 0), core = new Uint8Array(w * h), i, r2 = r * r;
+    for (i = 0; i < w * h; i++) core[i] = Ein.D[i] > r2 ? 1 : 0;
+    var Eo = edt(core, w, h, 1), thin = new Uint8Array(w * h), n = 0, R2 = (r + 0.75) * (r + 0.75);
+    for (i = 0; i < w * h; i++) if (mask[i] && !(Eo.D[i] <= R2)) { thin[i] = 1; n++; }
+    return { thin: thin, count: n };
+  }
+
+  // draw a capsule (thick line with round ends) of radius r px between (ax,ay)-(bx,by) px
+  function capsule(mask, w, h, ax, ay, bx, by, r, val) {
+    var x0 = Math.max(0, Math.floor(Math.min(ax, bx) - r - 1)), x1 = Math.min(w - 1, Math.ceil(Math.max(ax, bx) + r + 1));
+    var y0 = Math.max(0, Math.floor(Math.min(ay, by) - r - 1)), y1 = Math.min(h - 1, Math.ceil(Math.max(ay, by) + r + 1));
+    var dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy, r2 = r * r;
+    for (var y = y0; y <= y1; y++) for (var x = x0; x <= x1; x++) {
+      var px = x + 0.5 - ax, py = y + 0.5 - ay, t = L2 ? Math.max(0, Math.min(1, (px * dx + py * dy) / L2)) : 0;
+      var ex = px - t * dx, ey = py - t * dy;
+      if (ex * ex + ey * ey <= r2) mask[y * w + x] = val;
+    }
+  }
+
+  // ---- auto bridges: connect every separate metal piece into one with the shortest set of bridges (MST over
+  // nearest gaps, found with the distance transform's nearest-pixel map). opts.two: add a 2nd bridge per joint,
+  // at least opts.minSep px from the first. Returns [{a:[x,y], b:[x,y], len}] in px (pixel centers).
+  function autoBridges(mask, w, h, opts) {
+    opts = opts || {};
+    var L = label(mask, w, h, 1, false), n = L.n;
+    if (n <= 1) return [];
+    var E = edt(mask, w, h, 1), D = E.D, I = E.I, lab = L.lab, best = new Map(), x, y, p, q;
+    function consider(p, q, store, pick) {
+      var ip = I[p], iq = I[q]; if (ip < 0 || iq < 0) return;
+      var la = lab[ip], lb = lab[iq]; if (la === lb) return;
+      var c = Math.sqrt(D[p]) + Math.sqrt(D[q]) + 1, key, a, b;
+      if (la < lb) { key = la * (n + 1) + lb; a = ip; b = iq; } else { key = lb * (n + 1) + la; a = iq; b = ip; }
+      if (pick && !pick(key, a, b, c)) return;
+      var cur = store.get(key); if (!cur || c < cur.c) store.set(key, { c: c, a: a, b: b });
+    }
+    function scan(store, pick) {
+      for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
+        p = y * w + x;
+        if (x + 1 < w) consider(p, p + 1, store, pick);
+        if (y + 1 < h) consider(p, p + w, store, pick);
+      }
+    }
+    scan(best);
+    var edges = []; best.forEach(function (v, key) { edges.push({ key: key, c: v.c, a: v.a, b: v.b, la: Math.floor(key / (n + 1)), lb: key % (n + 1) }); });
+    edges.sort(function (e1, e2) { return e1.c - e2.c; });
+    var par = []; for (var i = 0; i <= n; i++) par[i] = i;
+    function find(i) { while (par[i] !== i) { par[i] = par[par[i]]; i = par[i]; } return i; }
+    var chosen = [];
+    edges.forEach(function (e) { var r1 = find(e.la), r2 = find(e.lb); if (r1 !== r2) { par[r1] = r2; chosen.push(e); } });
+    function xy(i) { return [i % w + 0.5, Math.floor(i / w) + 0.5]; }
+    function d2(i, j) { var a = xy(i), b = xy(j); return (a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1]); }
+    var out = chosen.map(function (e) { var a = xy(e.a), b = xy(e.b); return { a: a, b: b, len: Math.hypot(b[0] - a[0], b[1] - a[1]), pieces: [e.la, e.lb] }; });
+    if (opts.two) {
+      // 2nd bridge per joint: as far from the first as possible (other side of an island), within a sane length
+      var want = new Map(); chosen.forEach(function (e) { want.set(e.key, e); });
+      var minSep = opts.minSep || 20, second = new Map();
+      for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
+        p = y * w + x;
+        if (x + 1 < w) cand(p, p + 1); if (y + 1 < h) cand(p, p + w);
+      }
+      second.forEach(function (v, key) { var a = xy(v.a), b = xy(v.b), e = want.get(key); out.push({ a: a, b: b, len: Math.hypot(b[0] - a[0], b[1] - a[1]), pieces: [e.la, e.lb], second: true }); });
+    }
+    function cand(p, q) {
+      var ip = I[p], iq = I[q]; if (ip < 0 || iq < 0) return;
+      var la = lab[ip], lb = lab[iq]; if (la === lb) return;
+      var key, a, b; if (la < lb) { key = la * (n + 1) + lb; a = ip; b = iq; } else { key = lb * (n + 1) + la; a = iq; b = ip; }
+      var e = want.get(key); if (!e) return;
+      var c = Math.sqrt(D[p]) + Math.sqrt(D[q]) + 1;
+      if (c > Math.max(2 * e.c, e.c + 4 * minSep)) return;
+      var sep = Math.sqrt(Math.min(d2(a, e.a), d2(b, e.b))); if (sep < minSep) return;
+      var score = sep - 1.5 * c, cur = second.get(key);
+      if (!cur || score > cur.s) second.set(key, { s: score, a: a, b: b });
+    }
+    return out;
+  }
+
+  // ---- contour tracing: marching squares on a smoothed field (0..1), iso 0.5, gives sub-pixel smooth loops.
+  // Loops come back in px coordinates (pixel centers at x+0.5), each {pts, area (signed), hole}.
+  function smoothField(mask, w, h, passes) {
+    var a = new Float32Array(w * h), b = new Float32Array(w * h), i, x, y;
+    for (i = 0; i < w * h; i++) a[i] = mask[i];
+    for (var p = 0; p < passes; p++) {
+      for (y = 0; y < h; y++) for (x = 0; x < w; x++) { // horizontal 3-tap (edges clamp to 0 = outside)
+        var s = a[y * w + x] * 2 + (x > 0 ? a[y * w + x - 1] : 0) + (x < w - 1 ? a[y * w + x + 1] : 0); b[y * w + x] = s / 4;
+      }
+      for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
+        var t = b[y * w + x] * 2 + (y > 0 ? b[(y - 1) * w + x] : 0) + (y < h - 1 ? b[(y + 1) * w + x] : 0); a[y * w + x] = t / 4;
+      }
+    }
+    return a;
+  }
+
+  function trace(field, w, h, iso) {
+    iso = iso == null ? 0.5 : iso;
+    var W2 = w + 2;
+    function P(i, j) { var x = i - 1, y = j - 1; return (x < 0 || y < 0 || x >= w || y >= h) ? 0 : field[y * w + x]; }
+    var ptX = new Map(), ptY = new Map(), next = new Map();
+    function hid(i, j) { return (j * W2 + i) * 2; } function vid(i, j) { return (j * W2 + i) * 2 + 1; }
+    function cross(id, x1, y1, v1, x2, y2, v2) {
+      if (!ptX.has(id)) { var t = (iso - v1) / (v2 - v1); ptX.set(id, x1 + (x2 - x1) * t - 0.5); ptY.set(id, y1 + (y2 - y1) * t - 0.5); }
+      return id;
+    }
+    for (var j = 0; j <= h; j++) for (var i = 0; i <= w; i++) {
+      var a = P(i, j), b = P(i + 1, j), c = P(i + 1, j + 1), d = P(i, j + 1);
+      var A = a >= iso, B = b >= iso, C = c >= iso, Dd = d >= iso;
+      if (A === B && B === C && C === Dd) continue;
+      // walk the cell edges TL->TR->BR->BL->TL, list crossings with direction
+      var cs = [];
+      if (A !== B) cs.push({ id: cross(hid(i, j), i, j, a, i + 1, j, b), inn: B });
+      if (B !== C) cs.push({ id: cross(vid(i + 1, j), i + 1, j, b, i + 1, j + 1, c), inn: C });
+      if (C !== Dd) cs.push({ id: cross(hid(i, j + 1), i + 1, j + 1, c, i, j + 1, d), inn: Dd });
+      if (Dd !== A) cs.push({ id: cross(vid(i, j), i, j + 1, d, i, j, a), inn: A });
+      if (cs.length === 2) {
+        // segment runs from the out->in crossing to the in->out crossing
+        if (cs[0].inn) next.set(cs[0].id, cs[1].id); else next.set(cs[1].id, cs[0].id);
+      } else { // saddle: 4 crossings; rotate so cs[0] is out->in
+        while (!cs[0].inn) cs.push(cs.shift());
+        var center = (a + b + c + d) / 4 >= iso;
+        if (center) { next.set(cs[0].id, cs[3].id); next.set(cs[2].id, cs[1].id); }
+        else { next.set(cs[0].id, cs[1].id); next.set(cs[2].id, cs[3].id); }
+      }
+    }
+    var loops = [];
+    next.forEach(function (_, start) {
+      if (!next.has(start)) return;
+      var pts = [], id = start, guard = 0;
+      while (next.has(id) && guard++ < 1e8) { pts.push([ptX.get(id), ptY.get(id)]); var nx = next.get(id); next.delete(id); id = nx; }
+      if (pts.length >= 3) loops.push(pts);
+    });
+    return loops.map(function (pts) { var A = signedArea(pts); return { pts: pts, area: A, hole: A > 0 }; });
+    // with y down and this walk, outer (metal inside) loops come out with negative area
+  }
+
+  function signedArea(pts) { var s = 0; for (var i = 0, n = pts.length; i < n; i++) { var p = pts[i], q = pts[(i + 1) % n]; s += p[0] * q[1] - q[0] * p[1]; } return s / 2; }
+
+  // Douglas-Peucker for a closed loop
+  function simplifyClosed(pts, tol) {
+    if (pts.length < 8 || tol <= 0) return pts.slice();
+    var n = pts.length, far = 0, fd = -1;
+    for (var i = 1; i < n; i++) { var dd = (pts[i][0] - pts[0][0]) * (pts[i][0] - pts[0][0]) + (pts[i][1] - pts[0][1]) * (pts[i][1] - pts[0][1]); if (dd > fd) { fd = dd; far = i; } }
+    var a = dp(pts.slice(0, far + 1), tol), b = dp(pts.slice(far).concat([pts[0]]), tol);
+    var out = a.slice(0, -1).concat(b.slice(0, -1));
+    return out.length >= 3 ? out : pts.slice();
+  }
+  function dp(pts, tol) {
+    var n = pts.length; if (n < 3) return pts.slice();
+    var keep = new Uint8Array(n); keep[0] = keep[n - 1] = 1;
+    var stack = [[0, n - 1]], t2 = tol * tol;
+    while (stack.length) {
+      var s = stack.pop(), i0 = s[0], i1 = s[1], ax = pts[i0][0], ay = pts[i0][1], dx = pts[i1][0] - ax, dy = pts[i1][1] - ay, L2 = dx * dx + dy * dy, md = -1, mi = -1;
+      for (var i = i0 + 1; i < i1; i++) {
+        var px = pts[i][0] - ax, py = pts[i][1] - ay, d;
+        if (L2 === 0) d = px * px + py * py; else { var c = px * dy - py * dx; d = c * c / L2; }
+        if (d > md) { md = d; mi = i; }
+      }
+      if (md > t2) { keep[mi] = 1; stack.push([i0, mi], [mi, i1]); }
+    }
+    var out = []; for (var k = 0; k < n; k++) if (keep[k]) out.push(pts[k]); return out;
+  }
+
+  // mask -> cut loops in inches (y up, origin bottom-left of the sign). Holes first, outside perimeter last.
+  function cutPaths(mask, w, h, ppi, opts) {
+    opts = opts || {};
+    var field = smoothField(mask, w, h, opts.smooth == null ? 1 : opts.smooth);
+    var loops = trace(field, w, h, 0.5), minA = (opts.minArea || 0) * ppi * ppi, tol = (opts.tol == null ? 0.005 : opts.tol) * ppi;
+    var out = [];
+    loops.forEach(function (l) {
+      if (Math.abs(l.area) < Math.max(minA, 1)) return;
+      var pts = simplifyClosed(l.pts, tol).map(function (p) { return [p[0] / ppi, (h - p[1]) / ppi]; });
+      var bb = bbox(pts);
+      out.push({ pts: pts, hole: l.hole, area: Math.abs(l.area) / (ppi * ppi), len: perim(pts), bb: bb });
+    });
+    out.sort(function (a, b) { return (b.hole - a.hole) || (a.area - b.area); });
+    return out;
+  }
+  function bbox(pts) { var b = [1e9, 1e9, -1e9, -1e9]; pts.forEach(function (p) { b[0] = Math.min(b[0], p[0]); b[1] = Math.min(b[1], p[1]); b[2] = Math.max(b[2], p[0]); b[3] = Math.max(b[3], p[1]); }); return b; }
+  function perim(pts) { var s = 0; for (var i = 0; i < pts.length; i++) { var p = pts[i], q = pts[(i + 1) % pts.length]; s += Math.hypot(q[0] - p[0], q[1] - p[1]); } return s; }
+
+  // ---- DXF R12, inches. Closed POLYLINE per cut (or plain LINEs for picky CAM). Layer CUT.
+  function dxf(paths, Win, Hin, opts) {
+    opts = opts || {};
+    var o = [];
+    function w(c, v) { o.push(String(c), String(v)); }
+    function f(x) { return (Math.round(x * 1e5) / 1e5).toString(); }
+    w(0, 'SECTION'); w(2, 'HEADER'); w(9, '$ACADVER'); w(1, 'AC1009'); w(9, '$INSUNITS'); w(70, 1);
+    w(9, '$EXTMIN'); w(10, 0); w(20, 0); w(30, 0); w(9, '$EXTMAX'); w(10, f(Win)); w(20, f(Hin)); w(30, 0); w(0, 'ENDSEC');
+    w(0, 'SECTION'); w(2, 'TABLES');
+    w(0, 'TABLE'); w(2, 'LTYPE'); w(70, 1); w(0, 'LTYPE'); w(2, 'CONTINUOUS'); w(70, 0); w(3, 'Solid line'); w(72, 65); w(73, 0); w(40, 0); w(0, 'ENDTAB');
+    w(0, 'TABLE'); w(2, 'LAYER'); w(70, 1); w(0, 'LAYER'); w(2, 'CUT'); w(70, 0); w(62, 7); w(6, 'CONTINUOUS'); w(0, 'ENDTAB');
+    w(0, 'ENDSEC');
+    w(0, 'SECTION'); w(2, 'ENTITIES');
+    paths.forEach(function (p) {
+      var pts = p.pts;
+      if (opts.lines) {
+        for (var i = 0; i < pts.length; i++) {
+          var a = pts[i], b = pts[(i + 1) % pts.length];
+          w(0, 'LINE'); w(8, 'CUT'); w(10, f(a[0])); w(20, f(a[1])); w(30, 0); w(11, f(b[0])); w(21, f(b[1])); w(31, 0);
+        }
+      } else {
+        w(0, 'POLYLINE'); w(8, 'CUT'); w(66, 1); w(70, 1); w(10, 0); w(20, 0); w(30, 0);
+        pts.forEach(function (q) { w(0, 'VERTEX'); w(8, 'CUT'); w(10, f(q[0])); w(20, f(q[1])); w(30, 0); });
+        w(0, 'SEQEND'); w(8, 'CUT');
+      }
+    });
+    w(0, 'ENDSEC'); w(0, 'EOF');
+    return o.join('\r\n') + '\r\n';
+  }
+
+  // SVG (inches), even-odd fill so holes show
+  function svg(paths, Win, Hin) {
+    var d = paths.map(function (p) { return 'M' + p.pts.map(function (q) { return q[0].toFixed(4) + ' ' + (Hin - q[1]).toFixed(4); }).join('L') + 'Z'; }).join('');
+    return '<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="' + Win + 'in" height="' + Hin + 'in" viewBox="0 0 ' + Win + ' ' + Hin + '">' +
+      '<path fill="#000" fill-rule="evenodd" d="' + d + '"/></svg>\n';
+  }
+
+  // ---- DXF import: LINE, LWPOLYLINE, POLYLINE (bulges), ARC, CIRCLE, ELLIPSE, SPLINE -> closed loops (drawing units, y up).
+  // Open pieces are chained end to end. Returns {loops, bb, units ($INSUNITS), warn[]}.
+  function parseDxf(text) {
+    var L = text.split(/\r?\n/), pairs = [], i, warn = [];
+    for (i = 0; i + 1 < L.length; i += 2) pairs.push([parseInt(L[i], 10), L[i + 1].trim()]);
+    var units = 0, ents = [], sec = null, cur = null, inBlock = false;
+    for (i = 0; i < pairs.length; i++) {
+      var c = pairs[i][0], v = pairs[i][1];
+      if (c === 9 && v === '$INSUNITS' && pairs[i + 1]) units = parseInt(pairs[i + 1][1], 10) || 0;
+      if (c === 0) {
+        if (v === 'SECTION') { sec = pairs[i + 1] && pairs[i + 1][1]; cur = null; continue; }
+        if (v === 'ENDSEC') { sec = null; cur = null; continue; }
+        if (sec !== 'ENTITIES') { cur = null; continue; }
+        cur = { type: v, g: [] }; ents.push(cur); continue;
+      }
+      if (cur) cur.g.push([c, v]);
+    }
+    function get(e, code) { for (var k = 0; k < e.g.length; k++) if (e.g[k][0] === code) return parseFloat(e.g[k][1]); return null; }
+    function all(e, code) { return e.g.filter(function (x) { return x[0] === code; }).map(function (x) { return parseFloat(x[1]); }); }
+    var open = [], closed = [], skipped = {};
+    function arcPts(cx, cy, r, a0, a1, ccw) { // radians
+      var sweep = a1 - a0; if (ccw) { while (sweep <= 0) sweep += 2 * Math.PI; } else { while (sweep >= 0) sweep -= 2 * Math.PI; }
+      var n = Math.max(8, Math.ceil(Math.abs(sweep) / (2 * Math.PI) * 96)), out = [];
+      for (var k = 0; k <= n; k++) { var a = a0 + sweep * k / n; out.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); }
+      return out;
+    }
+    function bulgeSeg(p1, p2, b, out) {
+      if (!b) { out.push(p2); return; }
+      var dx = p2[0] - p1[0], dy = p2[1] - p1[1], d = Math.hypot(dx, dy); if (!d) return;
+      var th = 4 * Math.atan(b), mx = (p1[0] + p2[0]) / 2, my = (p1[1] + p2[1]) / 2, k = (d / 2) / Math.tan(th / 2);
+      var cx = mx - dy / d * k, cy = my + dx / d * k, r = Math.hypot(p1[0] - cx, p1[1] - cy);
+      var a0 = Math.atan2(p1[1] - cy, p1[0] - cx), n = Math.max(4, Math.ceil(Math.abs(th) / (2 * Math.PI) * 96));
+      for (var j = 1; j <= n; j++) { var a = a0 + th * j / n; out.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); }
+    }
+    function polyFromVerts(vs, isClosed) { // vs: [{x,y,b}]
+      if (vs.length < 2) return;
+      var pts = [[vs[0].x, vs[0].y]];
+      for (var j = 0; j < vs.length - 1; j++) bulgeSeg([vs[j].x, vs[j].y], [vs[j + 1].x, vs[j + 1].y], vs[j].b, pts);
+      if (isClosed) { bulgeSeg([vs[vs.length - 1].x, vs[vs.length - 1].y], [vs[0].x, vs[0].y], vs[vs.length - 1].b, pts); pts.pop(); closed.push(pts); }
+      else open.push(pts);
+    }
+    for (i = 0; i < ents.length; i++) {
+      var e = ents[i], t = e.type;
+      if (t === 'LINE') open.push([[get(e, 10), get(e, 20)], [get(e, 11), get(e, 21)]]);
+      else if (t === 'CIRCLE') { var cp = arcPts(get(e, 10), get(e, 20), get(e, 40), 0, 2 * Math.PI, true); cp.pop(); closed.push(cp); }
+      else if (t === 'ARC') open.push(arcPts(get(e, 10), get(e, 20), get(e, 40), get(e, 50) * Math.PI / 180, get(e, 51) * Math.PI / 180, true));
+      else if (t === 'LWPOLYLINE') {
+        var vs = [], fl = get(e, 70) || 0;
+        e.g.forEach(function (g) { if (g[0] === 10) vs.push({ x: parseFloat(g[1]), y: 0, b: 0 }); else if (g[0] === 20 && vs.length) vs[vs.length - 1].y = parseFloat(g[1]); else if (g[0] === 42 && vs.length) vs[vs.length - 1].b = parseFloat(g[1]); });
+        polyFromVerts(vs, fl & 1);
+      } else if (t === 'POLYLINE') {
+        var fl2 = get(e, 70) || 0, vv = [];
+        for (var j = i + 1; j < ents.length && ents[j].type === 'VERTEX'; j++) vv.push({ x: get(ents[j], 10), y: get(ents[j], 20), b: get(ents[j], 42) || 0 });
+        i = j; polyFromVerts(vv, fl2 & 1);
+      } else if (t === 'ELLIPSE') {
+        var ex = get(e, 10), ey = get(e, 20), mx = get(e, 11), my = get(e, 21), ra = get(e, 40), p0 = get(e, 41) || 0, p1 = get(e, 42); if (p1 == null) p1 = 2 * Math.PI;
+        var R = Math.hypot(mx, my), ang = Math.atan2(my, mx), sw = p1 - p0; while (sw <= 0) sw += 2 * Math.PI;
+        var n = Math.max(16, Math.ceil(sw / (2 * Math.PI) * 120)), ep = [];
+        for (var k = 0; k <= n; k++) { var u = p0 + sw * k / n, lx = R * Math.cos(u), ly = R * ra * Math.sin(u); ep.push([ex + lx * Math.cos(ang) - ly * Math.sin(ang), ey + lx * Math.sin(ang) + ly * Math.cos(ang)]); }
+        if (Math.abs(sw - 2 * Math.PI) < 1e-6) { ep.pop(); closed.push(ep); } else open.push(ep);
+      } else if (t === 'SPLINE') {
+        var sp = spline(e, all), sfl = get(e, 70) || 0;
+        if (sp.length > 1) { if (sfl & 1) closed.push(sp); else open.push(sp); }
+      } else if (t !== 'VERTEX' && t !== 'SEQEND' && t !== 'TEXT' && t !== 'MTEXT' && t !== 'POINT' && t !== 'DIMENSION' && t !== 'HATCH') skipped[t] = (skipped[t] || 0) + 1;
+    }
+    Object.keys(skipped).forEach(function (k) { warn.push(skipped[k] + ' ' + k + (k === 'INSERT' ? ' (blocks: explode them in CAD first)' : '') + ' skipped'); });
+    // chain open pieces
+    var all2 = open.concat(closed), bb = [1e18, 1e18, -1e18, -1e18];
+    all2.forEach(function (pl) { pl.forEach(function (q) { bb[0] = Math.min(bb[0], q[0]); bb[1] = Math.min(bb[1], q[1]); bb[2] = Math.max(bb[2], q[0]); bb[3] = Math.max(bb[3], q[1]); }); });
+    var tol = Math.max(1e-6, Math.hypot(bb[2] - bb[0], bb[3] - bb[1]) * 2e-4), tol2 = tol * tol;
+    function near(a, b) { var dx = a[0] - b[0], dy = a[1] - b[1]; return dx * dx + dy * dy <= tol2; }
+    var loops = closed.slice(), used = new Uint8Array(open.length), gaps = 0;
+    for (i = 0; i < open.length; i++) {
+      if (used[i]) continue; used[i] = 1; var chain = open[i].slice(), grew = true;
+      while (grew && !near(chain[0], chain[chain.length - 1]) || (grew && chain.length < 3)) {
+        grew = false;
+        for (var m = 0; m < open.length; m++) {
+          if (used[m]) continue; var o = open[m], end = chain[chain.length - 1], st = chain[0];
+          if (near(end, o[0])) chain = chain.concat(o.slice(1));
+          else if (near(end, o[o.length - 1])) chain = chain.concat(o.slice(0, -1).reverse());
+          else if (near(st, o[o.length - 1])) chain = o.slice(0, -1).concat(chain);
+          else if (near(st, o[0])) chain = o.slice(1).reverse().concat(chain);
+          else continue;
+          used[m] = 1; grew = true; break;
+        }
+      }
+      if (!near(chain[0], chain[chain.length - 1])) gaps++; else chain.pop();
+      if (chain.length >= 3) loops.push(chain);
+    }
+    if (gaps) warn.push(gaps + ' shape' + (gaps > 1 ? 's were' : ' was') + ' not closed in the DXF and got closed with a straight line');
+    return { loops: loops, bb: bb, units: units, warn: warn };
+  }
+  // B-spline (non-rational) by de Boor; fit points used when there are no control points
+  function spline(e, all) {
+    var xs = all(e, 10), ys = all(e, 20), kn = all(e, 40), deg = 3;
+    e.g.forEach(function (g) { if (g[0] === 71) deg = parseInt(g[1], 10); });
+    if (xs.length < 2) { var fx = all(e, 11), fy = all(e, 21); return fx.map(function (x, k) { return [x, fy[k]]; }); }
+    var P = xs.map(function (x, k) { return [x, ys[k]]; }), n = P.length;
+    if (kn.length !== n + deg + 1) { kn = []; for (var k = 0; k < n + deg + 1; k++) kn.push(k < deg + 1 ? 0 : k > n - 1 ? n - deg : k - deg); }
+    var lo = kn[deg], hi = kn[n], N = Math.max(24, n * 12), out = [];
+    for (var s = 0; s <= N; s++) {
+      var u = lo + (hi - lo) * s / N, kk = deg; while (kk < n - 1 && u >= kn[kk + 1]) kk++;
+      var d = []; for (var j = 0; j <= deg; j++) d.push(P[kk - deg + j].slice());
+      for (var r = 1; r <= deg; r++) for (var j2 = deg; j2 >= r; j2--) {
+        var i0 = kk - deg + j2, den = kn[i0 + deg - r + 1] - kn[i0], a = den ? (u - kn[i0]) / den : 0;
+        d[j2] = [(1 - a) * d[j2 - 1][0] + a * d[j2][0], (1 - a) * d[j2 - 1][1] + a * d[j2][1]];
+      }
+      out.push(d[deg]);
+    }
+    return out;
+  }
+
+  return { parseDxf: parseDxf, innerRing: innerRing, edt: edt, label: label, despeckle: despeckle, fillHoles: fillHoles, outlineRing: outlineRing, thinAreas: thinAreas,
+    capsule: capsule, autoBridges: autoBridges, smoothField: smoothField, trace: trace, signedArea: signedArea,
+    simplifyClosed: simplifyClosed, cutPaths: cutPaths, dxf: dxf, svg: svg };
+})();
+if (typeof module !== 'undefined') module.exports = SP;
+
+(function () {
+'use strict';
+function $(id) { return document.getElementById(id); }
+function num(v, d) { if (typeof v === 'number') return v; v = String(v).trim(); var m = v.match(/^(-?\d+)\s+(\d+)\/(\d+)$/); if (m) return (+m[1]) + (m[1][0] === '-' ? -1 : 1) * m[2] / m[3]; m = v.match(/^(-?\d+)\/(\d+)$/); if (m) return m[1] / m[2]; var x = parseFloat(v); return isFinite(x) ? x : d; }
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+var FONTS = ['Arial Black', 'Impact', 'Arial', 'Georgia', 'Times New Roman', 'Verdana', 'Trebuchet MS', 'Courier New', 'Stencil', 'Cooper Black', 'Rockwell Extra Bold', 'Segoe Script', 'Brush Script MT', 'Old English Text MT'];
+
+// ---------- state ----------
+var S = {
+  mode: 'auto', thr: 128, blur: 0, trim: true, style: 'silhouette', W: 24, H: 18, lock: true, scale: 100, offX: 0, offY: 0, margin: 0.5,
+  olAll: false, olGap: 0.2, olThick: 0.2, picks: [], bw: 0.2, two: 1, autoOn: true, bridges: [],
+  border: 'none', bThick: 0.5, bRad: 2, bGap: 0.25, hCount: 0, hDia: 0.25, hIn: 0.5, holes: [],
+  texts: [], minFeat: 0.15, speck: 0.01, pin: 0.01, tol: 0.005, detail: 4000000, dxfMode: 'poly'
+};
+var IMG = null, IMGNAME = 'sign', IMGURL = null, CROP = null, AUTOMODE = 'dark';
+var R = null;            // last compute result
+var tool = 'move', undoStack = [], needAuto = true;
+
+function snap() { return JSON.stringify(S); }
+function pushUndo() { undoStack.push(snap()); if (undoStack.length > 60) undoStack.shift(); }
+function undo() { if (!undoStack.length) return; S = JSON.parse(undoStack.pop()); toInputs(); needAuto = false; schedule(); }
+
+// ---------- inputs ----------
+var NUMS = ['W', 'H', 'scale', 'offX', 'offY', 'margin', 'olGap', 'olThick', 'bw', 'bThick', 'bRad', 'bGap', 'hDia', 'hIn', 'minFeat', 'speck', 'pin', 'tol'];
+var SELS = ['mode', 'border', 'detail', 'dxfMode'];
+// settings that change the design -> auto bridges are redone (if enabled)
+var DESIGN = { mode: 1, thr: 1, blur: 1, trim: 1, style: 1, W: 1, H: 1, lock: 1, scale: 1, offX: 1, offY: 1, margin: 1, olAll: 1, olGap: 1, olThick: 1, picks: 1, bw: 1, two: 1, border: 1, bThick: 1, bRad: 1, bGap: 1, hCount: 1, hDia: 1, hIn: 1, texts: 1, speck: 1, pin: 1, detail: 1 };
+function set(k, v) { pushUndo(); S[k] = v; if (/^(hCount|hIn|W|H|lock|border|bThick|bRad|style)$/.test(k)) S.holes = []; if (DESIGN[k] && S.autoOn) needAuto = true; schedule(); }
+NUMS.forEach(function (k) { $(k).addEventListener('change', function () { var v = num(this.value, S[k]); if (k !== 'offX' && k !== 'offY' && v < 0) v = 0; set(k, v); toInputs(); }); });
+SELS.forEach(function (k) { $(k).addEventListener('change', function () { set(k, k === 'detail' ? +this.value : this.value); }); });
+$('hCount').onchange = function () { set('hCount', +this.value); };
+$('two').onchange = function () { set('two', +this.value); };
+$('thr').oninput = function () { $('thrV').textContent = this.value; };
+$('thr').onchange = function () { set('thr', +this.value); };
+$('blur').onchange = function () { set('blur', +this.value); };
+$('trim').onchange = function () { set('trim', this.checked); };
+$('lock').onchange = function () { set('lock', this.checked); toInputs(); };
+$('autoOn').onchange = function () { S.autoOn = this.checked; };
+segWire('styleSeg', 'style');
+$('olAll').onchange = function () { set('olAll', this.checked); toInputs(); };
+$('olClear').onclick = function () { set('picks', []); S.olAll = false; toInputs(); };
+function segWire(id, k) { $(id).onclick = function (e) { var b = e.target.closest('button'); if (!b) return; set(k, b.dataset.v); toInputs(); }; }
+$('olTool').onclick = function () { tool = 'pick'; toInputs(); draw(); $('cv').scrollIntoView({ block: 'nearest', behavior: 'smooth' }); };
+$('toolSeg').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; tool = b.dataset.v; toInputs(); draw(); };
+
+function toInputs() {
+  NUMS.forEach(function (k) { if (document.activeElement !== $(k)) $(k).value = +(+S[k]).toFixed(4); });
+  SELS.forEach(function (k) { $(k).value = String(S[k]); });
+  $('hCount').value = String(S.hCount); $('two').value = String(S.two);
+  $('thr').value = S.thr; $('thrV').textContent = S.thr; $('blur').value = S.blur; $('trim').checked = S.trim; $('lock').checked = S.lock; $('autoOn').checked = S.autoOn; $('olAll').checked = S.olAll; $('olCount').textContent = S.picks.length ? S.picks.length + ' part' + (S.picks.length > 1 ? 's' : '') + ' outlined' : 'nothing picked yet';
+  $('H').disabled = S.lock && !!IMG;
+  [['styleSeg', S.style], ['toolSeg', tool]].forEach(function (p) { [].forEach.call($(p[0]).children, function (b) { b.classList.toggle('on', b.dataset.v === p[1]); }); });
+  $('marginRow').style.display = S.style === 'plate' ? '' : 'none';
+  $('cv').style.cursor = tool === 'add' ? 'crosshair' : tool === 'move' ? 'grab' : 'pointer';
+  renderTexts();
+}
+
+// ---------- text rows ----------
+function renderTexts() {
+  var box = $('texts'); if (box.contains(document.activeElement)) return;
+  box.innerHTML = S.texts.map(function (t, i) {
+    return '<div class="txt" data-i="' + i + '"><input class="t" data-k="t" value="' + esc(t.t) + '">' +
+      '<div class="g"><div><small>font</small><input data-k="font" list="fontList" value="' + esc(t.font) + '"></div>' +
+      '<div><small>height in</small><input data-k="size" inputmode="decimal" value="' + t.size + '"></div>' +
+      '<div><small>center X</small><input data-k="x" inputmode="decimal" value="' + (+t.x.toFixed(3)) + '"></div>' +
+      '<div><small>center Y</small><input data-k="y" inputmode="decimal" value="' + (+t.y.toFixed(3)) + '"></div>' +
+      '<button class="btn sm" data-del="' + i + '" title="Remove">✕</button></div></div>';
+  }).join('') + '<datalist id="fontList">' + FONTS.map(function (f) { return '<option value="' + f + '">'; }).join('') + '</datalist>';
+}
+$('texts').addEventListener('change', function (e) {
+  var row = e.target.closest('.txt'), k = e.target.dataset.k; if (!row || !k) return;
+  pushUndo(); var t = S.texts[+row.dataset.i]; t[k] = (k === 't' || k === 'font') ? e.target.value : num(e.target.value, t[k]);
+  if (S.autoOn) needAuto = true; schedule();
+});
+$('texts').addEventListener('click', function (e) { var d = e.target.dataset.del; if (d == null) return; pushUndo(); S.texts.splice(+d, 1); if (S.autoOn) needAuto = true; toInputs(); schedule(); });
+$('addText').onclick = function () { pushUndo(); S.texts.push({ t: 'KRJ', font: 'Arial Black', size: Math.max(1, Math.round(S.H / 6 * 4) / 4), x: S.W / 2, y: S.H / 2 }); if (S.autoOn) needAuto = true; toInputs(); schedule(); };
+
+// ---------- image loading ----------
+$('drop').onclick = function () { $('file').click(); };
+$('file').onchange = function () { if (this.files[0]) loadFile(this.files[0]); this.value = ''; };
+['dragover', 'dragenter'].forEach(function (ev) { document.addEventListener(ev, function (e) { e.preventDefault(); $('drop').classList.add('hot'); }); });
+['dragleave', 'drop'].forEach(function (ev) { document.addEventListener(ev, function (e) { e.preventDefault(); $('drop').classList.remove('hot'); }); });
+document.addEventListener('drop', function (e) { var f = e.dataTransfer.files[0]; if (f) loadFile(f); });
+document.addEventListener('paste', function (e) {
+  var items = (e.clipboardData || {}).items || []; for (var i = 0; i < items.length; i++) if (items[i].type.indexOf('image') === 0) { loadFile(items[i].getAsFile(), 'pasted'); e.preventDefault(); return; }
+});
+function loadFile(f, name) {
+  if (/\.json$/i.test(f.name || '')) { f.text().then(openProject); return; }
+  if (/\.dxf$/i.test(f.name || '')) { IMGNAME = f.name.replace(/\.[^.]+$/, ''); f.text().then(loadDxf); return; }
+  IMGNAME = (name || f.name || 'sign').replace(/\.[^.]+$/, '');
+  if (/svg/.test(f.type) || /\.svg$/i.test(f.name || '')) {
+    f.text().then(function (txt) { loadUrl('data:image/svg+xml;charset=utf-8,' + encodeURIComponent(fixSvg(txt)), true); });
+  } else { var rd = new FileReader(); rd.onload = function () { loadUrl(rd.result, true); }; rd.readAsDataURL(f); }
+}
+// DXF -> filled black-on-white picture (even-odd, so holes and detail inside detail come out right), real size kept
+var DXFSIZE = null, NOTE = '', FIXCROP = null; // FIXCROP: exact crop for DXF pictures (drop the 2 px pad)
+function loadDxf(txt) {
+  var P; try { P = SP.parseDxf(txt); } catch (e) { alertBox('Could not read that DXF: ' + e.message); return; }
+  if (!P.loops.length) { alertBox('No closed shapes found in that DXF.' + (P.warn.length ? ' ' + P.warn.join('; ') : '')); return; }
+  var bw = P.bb[2] - P.bb[0], bh = P.bb[3] - P.bb[1], k = { 1: 1, 2: 12, 4: 1 / 25.4, 5: 1 / 2.54, 6: 39.37 }[P.units], warn = P.warn.slice();
+  if (!k) { k = 1; if (Math.max(bw, bh) > 130) { k = 1 / 25.4; warn.push('No units in the file and it is ' + Math.round(Math.max(bw, bh)) + ' wide, so I read it as millimetres'); } }
+  var px = 4000 / Math.max(bw, bh), pad = 2, c = document.createElement('canvas');
+  c.width = Math.ceil(bw * px) + 2 * pad; c.height = Math.ceil(bh * px) + 2 * pad;
+  var x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.fillStyle = '#000'; x.beginPath();
+  P.loops.forEach(function (l) { l.forEach(function (q, i) { var X = pad + (q[0] - P.bb[0]) * px, Y = pad + (P.bb[3] - q[1]) * px; if (i) x.lineTo(X, Y); else x.moveTo(X, Y); }); x.closePath(); });
+  x.fill('evenodd');
+  DXFSIZE = [bw * k, bh * k]; var fc = [pad, pad, bw * px, bh * px];
+  NOTE = 'DXF loaded: ' + (+(bw * k).toFixed(2)) + ' x ' + (+(bh * k).toFixed(2)) + ' in, ' + P.loops.length + ' shapes. Sign width set to match.' + (warn.length ? ' Note: ' + warn.join('; ') + '.' : '');
+  S.mode = 'dark'; S.thr = 128; S.trim = false; S.blur = 0; S.lock = true;
+  loadUrl(c.toDataURL('image/png'), true, false, fc);
+}
+// give an SVG explicit width/height so every browser rasterizes it at a usable size
+function fixSvg(txt) {
+  try {
+    var doc = new DOMParser().parseFromString(txt, 'image/svg+xml'), el = doc.documentElement, vb = (el.getAttribute('viewBox') || '').split(/[\s,]+/).map(Number);
+    var w = parseFloat(el.getAttribute('width')), h = parseFloat(el.getAttribute('height'));
+    if (vb.length === 4 && vb[2] > 0) { var k = 2000 / Math.max(vb[2], vb[3]); el.setAttribute('width', vb[2] * k); el.setAttribute('height', vb[3] * k); }
+    else if (w && h) { var k2 = 2000 / Math.max(w, h); el.setAttribute('viewBox', '0 0 ' + w + ' ' + h); el.setAttribute('width', w * k2); el.setAttribute('height', h * k2); }
+    return new XMLSerializer().serializeToString(doc);
+  } catch (e) { return txt; }
+}
+function loadUrl(url, fresh, keep, crop) {
+  var im = new Image();
+  im.onload = function () {
+    pushUndo(); IMG = im; IMGURL = url; FIXCROP = crop || null; $('thumb').src = url; $('thumb').style.display = 'block';
+    detectMode(); if (DXFSIZE) { S.mode = 'dark'; S.W = +(DXFSIZE[0] + 2 * inset()).toFixed(3); DXFSIZE = null; } else NOTE = '';
+    if (fresh) { S.picks = []; S.bridges = []; S.holes = []; S.offX = 0; S.offY = 0; S.scale = 100; }
+    needAuto = !keep; toInputs(); schedule(true);
+  };
+  im.onerror = function () { alertBox('Could not read that image.'); };
+  im.src = url;
+}
+// guess what "metal" is: transparent PNG -> opaque parts; dark border -> light parts; else dark parts
+function detectMode() {
+  var s = 300 / Math.max(IMG.naturalWidth, IMG.naturalHeight), w = Math.max(1, Math.round(IMG.naturalWidth * s)), h = Math.max(1, Math.round(IMG.naturalHeight * s));
+  var c = document.createElement('canvas'); c.width = w; c.height = h; var x = c.getContext('2d'); x.drawImage(IMG, 0, 0, w, h);
+  var d = x.getImageData(0, 0, w, h).data, transp = 0, edge = 0, en = 0;
+  for (var i = 0; i < w * h; i++) {
+    if (d[i * 4 + 3] < 128) transp++;
+    var px = i % w, py = (i / w) | 0;
+    if (px === 0 || py === 0 || px === w - 1 || py === h - 1) { en++; edge += d[i * 4 + 3] < 128 ? 255 : lum(d, i * 4); }
+  }
+  AUTOMODE = transp > w * h * 0.03 ? 'alpha' : (edge / en < 110 ? 'light' : 'dark');
+}
+function lum(d, j) { var a = d[j + 3] / 255; return (0.299 * d[j] + 0.587 * d[j + 1] + 0.114 * d[j + 2]) * a + 255 * (1 - a); }
+function isMetal(d, j, mode, thr) {
+  if (mode === 'alpha') return d[j + 3] >= 128;
+  var L = lum(d, j); return mode === 'light' ? L >= thr : L < thr;
+}
+function curMode() { return S.mode === 'auto' ? AUTOMODE : S.mode; }
+// crop rectangle around the metal (source px), from a small analysis copy
+function computeCrop() {
+  var nw = IMG.naturalWidth, nh = IMG.naturalHeight;
+  if (FIXCROP) return FIXCROP;
+  if (!S.trim) return [0, 0, nw, nh];
+  var s = Math.min(1, 900 / Math.max(nw, nh)), w = Math.max(1, Math.round(nw * s)), h = Math.max(1, Math.round(nh * s));
+  var c = document.createElement('canvas'); c.width = w; c.height = h; var x = c.getContext('2d'); x.drawImage(IMG, 0, 0, w, h);
+  var d = x.getImageData(0, 0, w, h).data, m = curMode(), x0 = w, y0 = h, x1 = -1, y1 = -1;
+  for (var y = 0; y < h; y++) for (var xx = 0; xx < w; xx++) if (isMetal(d, (y * w + xx) * 4, m, S.thr)) { if (xx < x0) x0 = xx; if (xx > x1) x1 = xx; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  if (x1 < 0) return [0, 0, nw, nh];
+  return [Math.max(0, (x0 - 1) / s), Math.max(0, (y0 - 1) / s), Math.min(nw, (x1 + 2) / s) - Math.max(0, (x0 - 1) / s), Math.min(nh, (y1 + 2) / s) - Math.max(0, (y0 - 1) / s)];
+}
+
+// ---------- geometry helpers ----------
+function inset() {
+  var i = 0;
+  if (S.style === 'plate') i = S.margin;
+  else { if (S.border !== 'none') i = S.bThick + S.bGap; if (S.olAll) i += S.olGap + S.olThick; }
+  return i;
+}
+function designRect() {
+  if (!IMG) return null;
+  var c = CROP, asp = c[2] / c[3], i = inset(), aw = Math.max(0.1, S.W - 2 * i), ah = Math.max(0.1, S.H - 2 * i);
+  var dw = Math.min(aw, ah * asp) * S.scale / 100, dh = dw / asp;
+  return { x: (S.W - dw) / 2 + S.offX, y: (S.H - dh) / 2 + S.offY, w: dw, h: dh };
+}
+// is (x,y) inches inside the sign outline shrunk by d
+function inShape(x, y, d) {
+  var W = S.W, H = S.H, kind = S.border === 'none' && S.style === 'silhouette' ? 'rect' : S.border === 'none' ? 'rect' : S.border;
+  if (x < d || y < d || x > W - d || y > H - d) return false;
+  if (kind === 'oval') { var a = W / 2 - d, b = H / 2 - d, u = (x - W / 2) / a, v = (y - H / 2) / b; return u * u + v * v <= 1; }
+  if (kind === 'round') {
+    var r = Math.max(0, Math.min(S.bRad, W / 2, H / 2) - d); if (r <= 0) return true;
+    var cx = Math.min(Math.max(x, d + r), W - d - r), cy = Math.min(Math.max(y, d + r), H - d - r);
+    return (x - cx) * (x - cx) + (y - cy) * (y - cy) <= r * r;
+  }
+  return true;
+}
+function defaultHoles() {
+  // on a border the holes sit in the middle of the border band; corners follow rounded/oval shapes
+  var W = S.W, H = S.H, bord = S.style === 'silhouette' && S.border !== 'none', c = bord ? S.bThick / 2 : S.hIn;
+  var kind = S.border === 'none' ? 'rect' : S.border, corner;
+  if (kind === 'oval') { var a = W / 2 - c, b = H / 2 - c, k = Math.SQRT1_2; corner = [W / 2 - a * k, H / 2 - b * k]; }
+  else if (kind === 'round') { var r = Math.min(S.bRad, W / 2, H / 2), q = r > c ? r - (r - c) * Math.SQRT1_2 : c; corner = [q, q]; }
+  else corner = [c, c];
+  var x = corner[0], y = corner[1];
+  if (S.hCount === 1) return [{ x: W / 2, y: c }];
+  if (S.hCount === 2) return [{ x: x, y: y }, { x: W - x, y: y }];
+  if (S.hCount === 4) return [{ x: x, y: y }, { x: W - x, y: y }, { x: x, y: H - y }, { x: W - x, y: H - y }];
+  return [];
+}
+// ---------- compute ----------
+var timer = null;
+function schedule(fit) { $('busy').style.display = 'block'; clearTimeout(timer); timer = setTimeout(function () { try { compute(); } catch (e) { console.error(e); alertBox('Error: ' + e.message); } $('busy').style.display = 'none'; if (fit) fitView(); draw(); }, 60); }
+
+function compute() {
+  if (IMG) {
+    CROP = computeCrop();
+    if (S.lock) { var i = inset(), asp = CROP[2] / CROP[3]; S.H = +((S.W - 2 * i) / asp + 2 * i).toFixed(3); }
+    $('H').value = +S.H.toFixed(3);
+  }
+  if (!S.holes.length && S.hCount) S.holes = defaultHoles();
+  var Win = Math.max(0.5, S.W), Hin = Math.max(0.5, S.H);
+  var ppi = Math.max(20, Math.min(200, Math.sqrt(S.detail / (Win * Hin))));
+  var w = Math.max(8, Math.round(Win * ppi)), h = Math.max(8, Math.round(Hin * ppi)), N = w * h;
+  ppi = w / Win;
+  // design + text mask
+  var D = new Uint8Array(N), dr = designRect(), cv, ctx, d, j;
+  if (IMG) {
+    cv = document.createElement('canvas'); cv.width = w; cv.height = h; ctx = cv.getContext('2d');
+    var m = curMode();
+    if (m !== 'alpha') { ctx.fillStyle = m === 'light' ? '#000' : '#fff'; ctx.fillRect(0, 0, w, h); }
+    if (S.blur > 0) ctx.filter = 'blur(' + (S.blur * Math.max(1, ppi / 60)) + 'px)';
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(IMG, CROP[0], CROP[1], CROP[2], CROP[3], dr.x * ppi, dr.y * ppi, dr.w * ppi, dr.h * ppi);
+    d = ctx.getImageData(0, 0, w, h).data;
+    for (j = 0; j < N; j++) D[j] = isMetal(d, j * 4, m, S.thr) ? 1 : 0;
+  }
+  var textBoxes = [];
+  if (S.texts.length) {
+    cv = document.createElement('canvas'); cv.width = w; cv.height = h; ctx = cv.getContext('2d'); ctx.fillStyle = '#000'; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    S.texts.forEach(function (t) {
+      if (!t.t) { textBoxes.push(null); return; }
+      ctx.font = '100px "' + t.font + '"'; var capH = ctx.measureText('H').actualBoundingBoxAscent || 72;
+      var px = t.size * ppi * 100 / capH; ctx.font = px + 'px "' + t.font + '"';
+      var mt = ctx.measureText(t.t), asc = mt.actualBoundingBoxAscent || px * 0.72, desc = mt.actualBoundingBoxDescent || 0;
+      var base = t.y * ppi + t.size * ppi / 2; ctx.fillText(t.t, t.x * ppi, base);
+      textBoxes.push({ x0: t.x - mt.width / 2 / ppi, x1: t.x + mt.width / 2 / ppi, y0: (base - asc) / ppi, y1: (base + desc) / ppi });
+    });
+    d = ctx.getImageData(0, 0, w, h).data; for (j = 0; j < N; j++) if (d[j * 4 + 3] >= 128) D[j] = 1;
+  }
+  SP.despeckle(D, w, h, S.speck * ppi * ppi, S.pin * ppi * ppi);
+  var labD = SP.label(D, w, h, 1, false);
+
+  // shape masks
+  var shape = new Uint8Array(N), inner = null, bt = S.border !== 'none' && S.style === 'silhouette' ? S.bThick : 0, x, y;
+  if (bt) inner = new Uint8Array(N);
+  for (y = 0; y < h; y++) for (x = 0; x < w; x++) {
+    var X = (x + 0.5) / ppi, Y = (y + 0.5) / ppi; j = y * w + x;
+    if (inShape(X, Y, 0)) { shape[j] = 1; if (bt && !inShape(X, Y, bt)) inner[j] = 1; }
+  }
+  // metal before outlines + bridges
+  var M = new Uint8Array(N);
+  if (S.style === 'plate') { for (j = 0; j < N; j++) M[j] = shape[j] && !D[j] ? 1 : 0; }
+  else { for (j = 0; j < N; j++) M[j] = D[j]; if (bt) for (j = 0; j < N; j++) if (inner[j]) M[j] = 1; for (j = 0; j < N; j++) if (!shape[j]) M[j] = 0; }
+  // regions you can click with the Outline tool: metal pieces (4-conn) and cut-out areas (8-conn)
+  var M0 = new Uint8Array(M), labM = SP.label(M, w, h, 1, false), labB = SP.label(M, w, h, 0, true);
+  var ringAll = new Uint8Array(N), gp = S.olGap * ppi, tk = S.olThick * ppi;
+  if (tk > 0) {
+    if (S.olAll && S.style === 'silhouette') { var rA = SP.outlineRing(D, w, h, gp, tk); for (j = 0; j < N; j++) if (rA[j]) ringAll[j] = 1; }
+    var wantM = {}, wantB = {};
+    S.picks.forEach(function (p) { var reg = regionAt(p, w, h, ppi, M, labM, labB); if (reg) (reg.metal ? wantM : wantB)[reg.l] = 1; });
+    Object.keys(wantM).forEach(function (l) { var src = new Uint8Array(N); l = +l; for (j = 0; j < N; j++) if (labM.lab[j] === l) src[j] = 1; var rr = SP.outlineRing(src, w, h, gp, tk); for (j = 0; j < N; j++) if (rr[j]) ringAll[j] = 1; });
+    Object.keys(wantB).forEach(function (l) { var src = new Uint8Array(N); l = +l; for (j = 0; j < N; j++) if (labB.lab[j] === l) src[j] = 1; var rr = SP.innerRing(src, w, h, gp, tk); for (j = 0; j < N; j++) if (rr[j]) ringAll[j] = 1; });
+    for (j = 0; j < N; j++) if (ringAll[j] && shape[j]) M[j] = 1;
+  }
+  var base = new Uint8Array(M);
+  var preRing = new Uint8Array(N); for (j = 0; j < N; j++) preRing[j] = ringAll[j] && !(labM.lab[j]) ? 1 : 0;
+  var r = S.bw / 2 * ppi;
+  function holesOut(mask) { S.holes.forEach(function (hh) { SP.capsule(mask, w, h, hh.x * ppi, hh.y * ppi, hh.x * ppi, hh.y * ppi, S.hDia / 2 * ppi, 0); }); }
+  function drawBridges(mask, list) { list.forEach(function (b) { SP.capsule(mask, w, h, b.a[0] * ppi, b.a[1] * ppi, b.b[0] * ppi, b.b[1] * ppi, (b.w || S.bw) / 2 * ppi, 1); }); }
+  if (needAuto) {
+    S.bridges = S.bridges.filter(function (b) { return !b.auto; });
+    var T = new Uint8Array(M); drawBridges(T, S.bridges); holesOut(T);
+    addAuto(T, w, h, ppi);
+    needAuto = false;
+  }
+  drawBridges(M, S.bridges); holesOut(M);
+  // clip bridges to the sign outline
+  for (j = 0; j < N; j++) if (!shape[j]) M[j] = 0;
+
+  var L = SP.label(M, w, h, 1, false), big = 0; for (j = 1; j <= L.n; j++) if (L.area[j] > L.area[big] || !big) big = j;
+  var thin = S.minFeat > 0 ? SP.thinAreas(M, w, h, S.minFeat / 2 * ppi) : { thin: new Uint8Array(N), count: 0 };
+  var paths = SP.cutPaths(M, w, h, ppi, { tol: S.tol, minArea: 0.0005 });
+  R = { w: w, h: h, ppi: ppi, M: M, base: base, L: L, big: big, thin: thin, paths: paths, M0: M0, labD: labD, labM: labM, labB: labB, ring: preRing, textBoxes: textBoxes, D: D };
+  hover = null; renderBitmap(); stats();
+}
+// which clickable region is at p (inches): {metal, l} or null (outside the sign counts as nothing)
+function regionAt(p, w, h, ppi, M, labM, labB) {
+  var px = Math.floor(p[0] * ppi), py = Math.floor(p[1] * ppi); if (px < 0 || py < 0 || px >= w || py >= h) return null;
+  var j = py * w + px;
+  if (M[j]) return { metal: true, l: labM.lab[j] };
+  var l = labB.lab[j]; if (!l || labB.edge[l]) return null; return { metal: false, l: l };
+}
+// auto bridges on mask T (already holds manual bridges); adds to S.bridges in inches
+function addAuto(T, w, h, ppi) {
+  var B = SP.autoBridges(T, w, h, { two: S.two === 2, minSep: Math.max(0.3, 2 * S.bw) * ppi });
+  B.forEach(function (b) { S.bridges.push({ a: [b.a[0] / ppi, b.a[1] / ppi], b: [b.b[0] / ppi, b.b[1] / ppi], w: S.bw, auto: true }); });
+}
+
+// ---------- rendering ----------
+var off = document.createElement('canvas'), origOff = null;
+function renderBitmap() {
+  var w = R.w, h = R.h; off.width = w; off.height = h;
+  var x = off.getContext('2d'), im = x.createImageData(w, h), p = im.data, M = R.M, base = R.base, lab = R.L.lab, thin = R.thin.thin;
+  for (var j = 0; j < w * h; j++) {
+    var k = j * 4, c;
+    if (!M[j]) c = [27, 30, 33];
+    else if (lab[j] !== R.big) c = [255, 77, 77];
+    else if (thin[j]) c = [240, 180, 41];
+    else if (!base[j]) c = [74, 163, 255];
+    else if (R.ring[j]) c = [111, 211, 168];
+    else c = [184, 190, 196];
+    p[k] = c[0]; p[k + 1] = c[1]; p[k + 2] = c[2]; p[k + 3] = 255;
+  }
+  x.putImageData(im, 0, 0);
+}
+var cv = $('cv'), view = { s: 20, ox: 20, oy: 20 }, dpr = 1;
+function sizeCanvas() { dpr = window.devicePixelRatio || 1; var r = cv.getBoundingClientRect(); cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); }
+function fitView() { sizeCanvas(); var r = cv.getBoundingClientRect(), pad = 24; view.s = Math.min((r.width - 2 * pad) / S.W, (r.height - 2 * pad) / S.H); view.ox = (r.width - S.W * view.s) / 2; view.oy = (r.height - S.H * view.s) / 2; draw(); }
+function toScr(p) { return [p[0] * view.s + view.ox, p[1] * view.s + view.oy]; }
+function toIn(sx, sy) { return [(sx - view.ox) / view.s, (sy - view.oy) / view.s]; }
+var drag = null, hover = null;
+// Outline tool: tint the region under the cursor (orange = gets an outline, green = already has one)
+function updateHover(q) {
+  var reg = regionAt(q, R.w, R.h, R.ppi, R.M0, R.labM, R.labB), key = reg ? (reg.metal ? 'm' : 'b') + reg.l : '';
+  if (hover && hover.key === key) return;
+  if (!reg) { hover = { key: '' }; cv.style.cursor = 'default'; draw(); return; }
+  var w = R.w, h = R.h, c = document.createElement('canvas'); c.width = w; c.height = h;
+  var x = c.getContext('2d'), im = x.createImageData(w, h), d = im.data, lab = reg.metal ? R.labM.lab : R.labB.lab;
+  var picked = S.picks.some(function (k) { var o = regionAt(k, w, h, R.ppi, R.M0, R.labM, R.labB); return o && o.metal === reg.metal && o.l === reg.l; });
+  var col = picked ? [111, 211, 168] : [232, 89, 12];
+  for (var j = 0; j < w * h; j++) if (lab[j] === reg.l) { d[j * 4] = col[0]; d[j * 4 + 1] = col[1]; d[j * 4 + 2] = col[2]; d[j * 4 + 3] = 255; }
+  x.putImageData(im, 0, 0); hover = { key: key, img: c }; cv.style.cursor = 'pointer'; draw();
+}
+cv.addEventListener('pointerleave', function () { if (hover) { hover = null; draw(); } });
+function draw() {
+  var c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); c.clearRect(0, 0, cv.width, cv.height);
+  if (!R) { c.fillStyle = '#9da2a8'; c.font = '16px system-ui'; c.fillText('Drop a silhouette image to start (or add text).', 20, 30); return; }
+  c.save(); c.translate(view.ox, view.oy); c.scale(view.s, view.s);
+  c.imageSmoothingEnabled = view.s / R.ppi < 1.5; c.drawImage(off, 0, 0, S.W, S.H);
+  if ($('showOrig').checked && IMG) { var dr = designRect(); c.globalAlpha = 0.35; c.drawImage(IMG, CROP[0], CROP[1], CROP[2], CROP[3], dr.x, dr.y, dr.w, dr.h); c.globalAlpha = 1; }
+  if ($('showCut').checked) {
+    c.strokeStyle = '#ff8a4a'; c.lineWidth = 1.2 / view.s; c.beginPath();
+    R.paths.forEach(function (p) { p.pts.forEach(function (q, i) { var X = q[0], Y = S.H - q[1]; if (i) c.lineTo(X, Y); else c.moveTo(X, Y); }); c.closePath(); }); c.stroke();
+  }
+  c.strokeStyle = 'rgba(255,255,255,.25)'; c.lineWidth = 1 / view.s; c.setLineDash([6 / view.s, 4 / view.s]); c.strokeRect(0, 0, S.W, S.H); c.setLineDash([]);
+  c.restore();
+  // bridge handles
+  if (tool === 'move' || tool === 'del' || tool === 'add') S.bridges.forEach(function (b, i) {
+    var a = toScr(b.a), e = toScr(b.b), hot = drag && drag.kind === 'br' && drag.i === i;
+    c.strokeStyle = hot ? '#fff' : b.auto ? 'rgba(74,163,255,.9)' : 'rgba(140,220,255,.95)'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(e[0], e[1]); c.stroke();
+    if (tool === 'move') { c.fillStyle = '#fff'; [a, e].forEach(function (p) { c.beginPath(); c.arc(p[0], p[1], 4, 0, 7); c.fill(); }); }
+  });
+  S.holes.forEach(function (hh) { var p = toScr([hh.x, hh.y]); c.strokeStyle = '#7fe0a0'; c.lineWidth = 1.5; c.beginPath(); c.arc(p[0], p[1], Math.max(5, S.hDia / 2 * view.s), 0, 7); c.stroke(); });
+  if (tool === 'pick' && hover && hover.img) { c.save(); c.translate(view.ox, view.oy); c.scale(view.s, view.s); c.globalAlpha = 0.45; c.drawImage(hover.img, 0, 0, S.W, S.H); c.restore(); }
+  if (tool === 'pick') S.picks.forEach(function (p) { var q = toScr(p); c.fillStyle = '#e8590c'; c.beginPath(); c.arc(q[0], q[1], 6, 0, 7); c.fill(); c.strokeStyle = '#fff'; c.stroke(); });
+  if (tool === 'move' && R.textBoxes) R.textBoxes.forEach(function (b) { if (!b) return; var p = toScr([b.x0, b.y0]), q = toScr([b.x1, b.y1]); c.strokeStyle = 'rgba(255,255,255,.3)'; c.setLineDash([4, 3]); c.strokeRect(p[0], p[1], q[0] - p[0], q[1] - p[1]); c.setLineDash([]); });
+  if (drag && drag.kind === 'new') { var a = toScr(drag.a), e = toScr(drag.b); c.strokeStyle = '#8cdcff'; c.lineCap = 'round'; c.lineWidth = Math.max(3, S.bw * view.s); c.globalAlpha = 0.6; c.beginPath(); c.moveTo(a[0], a[1]); c.lineTo(e[0], e[1]); c.stroke(); c.globalAlpha = 1; c.lineCap = 'butt'; }
+}
+window.addEventListener('resize', function () { sizeCanvas(); draw(); });
+
+// ---------- stats + warnings ----------
+function stats() {
+  var P = R.paths, len = 0, nodes = 0, floating = R.L.n - (R.L.n ? 1 : 0);
+  P.forEach(function (p) { len += p.len; nodes += p.pts.length; });
+  var thinIn2 = R.thin.count / (R.ppi * R.ppi);
+  var cells = [
+    ['Size', +S.W.toFixed(2) + ' x ' + (+S.H.toFixed(2)) + ' in', ''],
+    ['Pieces', R.L.n === 1 ? '1 ✓' : R.L.n, R.L.n === 1 ? 'good' : 'bad'],
+    ['Bridges', S.bridges.length, ''],
+    ['Pierces', P.length, ''],
+    ['Cut length', (len / 12).toFixed(1) + ' ft', ''],
+    ['Nodes', nodes, '']
+  ];
+  $('stats').innerHTML = cells.map(function (c) { return '<div class="' + c[2] + '"><b>' + c[1] + '</b><span>' + c[0] + '</span></div>'; }).join('');
+  var w = [];
+  if (!IMG && !S.texts.length) w.push('Load an image or add text.');
+  if (floating > 0) w.push(floating + ' piece' + (floating > 1 ? 's are' : ' is') + ' floating (red). Click "Add bridges for floating only" or draw one with Add bridge.');
+  if (thinIn2 > 0.08) w.push('Some metal is thinner than ' + S.minFeat + '" (yellow, about ' + thinIn2.toFixed(2) + ' sq in). It may burn away.');
+  var small = P.filter(function (p) { return p.hole && Math.max(p.bb[2] - p.bb[0], p.bb[3] - p.bb[1]) < S.minFeat * 1.5; }).length;
+  if (small) w.push(small + ' hole' + (small > 1 ? 's are' : ' is') + ' smaller than ' + (+(S.minFeat * 1.5).toFixed(2)) + '" across: may not pierce cleanly. Raise "Fill pin holes" to drop them.');
+  var longB = S.bridges.filter(function (b) { return Math.hypot(b.b[0] - b.a[0], b.b[1] - b.a[1]) > 3; }).length;
+  if (longB) w.push(longB + ' bridge' + (longB > 1 ? 's are' : ' is') + ' longer than 3". Check it is not flimsy or move it.');
+  if (Math.max(S.W, S.H) > 120 || Math.min(S.W, S.H) > 60) w.push('Bigger than the 5\' x 10\' table.');
+  var dr = designRect();
+  if (dr && (dr.x < -1e-6 || dr.y < -1e-6 || dr.x + dr.w > S.W + 1e-6 || dr.y + dr.h > S.H + 1e-6)) w.push('The design runs past the sign edge (scale/offset) and gets clipped.');
+  S.holes.forEach(function (hh, i) { var px = Math.floor(hh.x * R.ppi), py = Math.floor(hh.y * R.ppi); if (px < 0 || py < 0 || px >= R.w || py >= R.h || !R.base[py * R.w + px]) w.push('Mounting hole ' + (i + 1) + ' is not on metal. Drag it with Move.'); });
+  $('warn').innerHTML = (NOTE ? '<p class="note">' + esc(NOTE) + '</p>' : '') + (w.length ? '<div class="warnbox"><ul>' + w.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('') + '</ul></div>' : '<div class="okbox">One piece, nothing flagged. Ready for DXF.</div>');
+}
+function alertBox(msg) { $('warn').innerHTML = '<div class="warnbox">' + esc(msg) + '</div>'; }
+
+// ---------- pointer tools ----------
+function hit(sx, sy) {
+  var best = null, bd = 12;
+  if (tool === 'move' || tool === 'del') {
+    S.bridges.forEach(function (b, i) {
+      var a = toScr(b.a), e = toScr(b.b);
+      if (tool === 'move') { var da = Math.hypot(sx - a[0], sy - a[1]), de = Math.hypot(sx - e[0], sy - e[1]); if (da < bd) { bd = da; best = { kind: 'br', i: i, end: 'a' }; } if (de < bd) { bd = de; best = { kind: 'br', i: i, end: 'b' }; } }
+      var ds = segDist(sx, sy, a, e), tolr = Math.max(8, (b.w || S.bw) / 2 * view.s);
+      if (ds < tolr && (!best || best.kind !== 'br' || !best.end)) { if (ds < bd || !best) { bd = Math.min(bd, ds); best = { kind: 'br', i: i, end: null }; } }
+    });
+    S.holes.forEach(function (hh, i) { var p = toScr([hh.x, hh.y]), dd = Math.hypot(sx - p[0], sy - p[1]); if (dd < Math.max(10, S.hDia / 2 * view.s + 4) && dd < bd + 4) { bd = dd; best = { kind: 'hole', i: i }; } });
+    if (!best && R && R.textBoxes) { var q = toIn(sx, sy); R.textBoxes.forEach(function (b, i) { if (b && q[0] >= b.x0 && q[0] <= b.x1 && q[1] >= b.y0 && q[1] <= b.y1) best = { kind: 'text', i: i }; }); }
+  }
+  return best;
+}
+function segDist(px, py, a, b) { var dx = b[0] - a[0], dy = b[1] - a[1], L2 = dx * dx + dy * dy, t = L2 ? Math.max(0, Math.min(1, ((px - a[0]) * dx + (py - a[1]) * dy) / L2)) : 0; return Math.hypot(px - a[0] - t * dx, py - a[1] - t * dy); }
+function pos(e) { var r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; }
+cv.addEventListener('pointerdown', function (e) {
+  if (!R) return; cv.setPointerCapture(e.pointerId);
+  var p = pos(e), q = toIn(p[0], p[1]), h = (e.button === 0) ? hit(p[0], p[1]) : null;
+  if (e.button !== 0) { drag = { kind: 'pan', sx: p[0], sy: p[1], ox: view.ox, oy: view.oy }; return; }
+  if (tool === 'add') { drag = { kind: 'new', a: q, b: q }; return; }
+  if (tool === 'del') { if (h) { pushUndo(); if (h.kind === 'br') S.bridges.splice(h.i, 1); else if (h.kind === 'hole') S.holes.splice(h.i, 1); else if (h.kind === 'text') S.texts.splice(h.i, 1); toInputs(); schedule(); } else drag = { kind: 'pan', sx: p[0], sy: p[1], ox: view.ox, oy: view.oy }; return; }
+  if (tool === 'pick') {
+    var reg = regionAt(q, R.w, R.h, R.ppi, R.M0, R.labM, R.labB);
+    if (reg) {
+      pushUndo();
+      var idx = S.picks.findIndex(function (k) { var o = regionAt(k, R.w, R.h, R.ppi, R.M0, R.labM, R.labB); return o && o.metal === reg.metal && o.l === reg.l; });
+      if (idx >= 0) S.picks.splice(idx, 1); else S.picks.push(q);
+      needAuto = true; hover = null; toInputs(); schedule();
+    } else drag = { kind: 'pan', sx: p[0], sy: p[1], ox: view.ox, oy: view.oy };
+    return;
+  }
+  if (h) { pushUndo(); drag = h; drag.start = q; drag.orig = JSON.parse(JSON.stringify(h.kind === 'br' ? S.bridges[h.i] : h.kind === 'hole' ? S.holes[h.i] : S.texts[h.i])); cv.style.cursor = 'grabbing'; return; }
+  drag = { kind: 'pan', sx: p[0], sy: p[1], ox: view.ox, oy: view.oy };
+});
+cv.addEventListener('pointermove', function (e) {
+  var p = pos(e);
+  if (!drag && tool === 'pick' && R) { updateHover(toIn(p[0], p[1])); return; }
+  if (!drag) { if (tool === 'move') cv.style.cursor = hit(p[0], p[1]) ? 'move' : 'grab'; else if (tool === 'del') cv.style.cursor = hit(p[0], p[1]) ? 'not-allowed' : 'pointer'; return; }
+  var q = toIn(p[0], p[1]);
+  if (drag.kind === 'pan') { view.ox = drag.ox + p[0] - drag.sx; view.oy = drag.oy + p[1] - drag.sy; draw(); return; }
+  if (drag.kind === 'new') { drag.b = q; draw(); return; }
+  var dx = q[0] - drag.start[0], dy = q[1] - drag.start[1], o = drag.orig;
+  if (drag.kind === 'br') { var b = S.bridges[drag.i]; b.auto = false; if (drag.end !== 'b') b.a = [o.a[0] + dx, o.a[1] + dy]; if (drag.end !== 'a') b.b = [o.b[0] + dx, o.b[1] + dy]; }
+  if (drag.kind === 'hole') { S.holes[drag.i].x = o.x + dx; S.holes[drag.i].y = o.y + dy; }
+  if (drag.kind === 'text') { var t = S.texts[drag.i]; t.x = o.x + dx; t.y = o.y + dy; if (!drag.box) drag.box = R.textBoxes[drag.i]; var tb = drag.box; if (tb) R.textBoxes[drag.i] = { x0: tb.x0 + dx, x1: tb.x1 + dx, y0: tb.y0 + dy, y1: tb.y1 + dy }; }
+  draw();
+});
+cv.addEventListener('pointerup', function () {
+  if (!drag) return; var d = drag; drag = null; cv.style.cursor = tool === 'move' ? 'grab' : '';
+  if (d.kind === 'new') { if (Math.hypot(d.b[0] - d.a[0], d.b[1] - d.a[1]) > 0.05) { pushUndo(); S.bridges.push({ a: d.a, b: d.b, w: S.bw, auto: false }); schedule(); } else draw(); return; }
+  if (d.kind === 'text') { if (S.autoOn) needAuto = true; toInputs(); schedule(); return; }
+  if (d.kind === 'br' || d.kind === 'hole') { schedule(); return; }
+  draw();
+});
+cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+cv.addEventListener('wheel', function (e) { e.preventDefault(); var p = pos(e), k = Math.exp(-e.deltaY * 0.0015), q = toIn(p[0], p[1]); view.s *= k; view.ox = p[0] - q[0] * view.s; view.oy = p[1] - q[1] * view.s; draw(); }, { passive: false });
+$('fit').onclick = fitView;
+$('undo').onclick = undo;
+$('showCut').onchange = draw; $('showOrig').onchange = draw;
+document.addEventListener('keydown', function (e) { if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && !/INPUT|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); undo(); } });
+
+// ---------- bridge buttons ----------
+$('reAuto').onclick = function () { pushUndo(); needAuto = true; schedule(); };
+$('clrBr').onclick = function () { pushUndo(); S.bridges = []; schedule(); };
+$('fixFloat').onclick = function () {
+  if (!R) return; pushUndo();
+  var T = new Uint8Array(R.M); addAuto(T, R.w, R.h, R.ppi); schedule();
+};
+
+// ---------- downloads ----------
+function save(name, data, type) { var a = document.createElement('a'); a.href = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type: type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+function fname(ext) { return (IMGNAME || 'sign').replace(/[^\w\- ]+/g, '').trim() + ' ' + (+S.W.toFixed(2)) + 'x' + (+S.H.toFixed(2)) + ext; }
+$('dlDxf').onclick = function () { if (!R) return; if (R.L.n > 1 && !confirmFloat()) return; save(fname('.dxf'), SP.dxf(R.paths, S.W, S.H, { lines: S.dxfMode === 'lines' }), 'application/dxf'); };
+$('dlSvg').onclick = function () { if (R) save(fname('.svg'), SP.svg(R.paths, S.W, S.H), 'image/svg+xml'); };
+$('dlPng').onclick = function () { if (R) off.toBlob(function (b) { save(fname(' preview.png'), b); }); };
+function confirmFloat() { return window.confirm((R.L.n - 1) + ' piece(s) are still floating. Download anyway?'); }
+$('saveProj').onclick = function () { save(fname(' project.json'), JSON.stringify({ krjSignPrep: 1, S: S, img: IMGURL, name: IMGNAME, crop: FIXCROP }), 'application/json'); };
+$('openProj').onclick = function () { $('file').click(); };
+function openProject(txt) {
+  try { var o = JSON.parse(txt); if (!o.krjSignPrep) throw new Error('not a Sign Prep project'); pushUndo(); S = Object.assign({}, S, o.S); if (o.S.outline) { S.olAll = o.S.outline === 'all'; delete S.outline; } IMGNAME = o.name || 'sign'; needAuto = false;
+    if (o.img) loadUrl(o.img, false, true, o.crop); else { IMG = null; toInputs(); schedule(true); } }
+  catch (e) { alertBox('Could not open project: ' + e.message); }
+}
+
+window.__signPrep = { S: function () { return S; }, R: function () { return R; }, toScr: toScr }; // for tests
+toInputs(); sizeCanvas(); draw();
+})();
+</script>
+</body>
+</html>

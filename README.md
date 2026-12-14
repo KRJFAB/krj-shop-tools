@@ -1,6 +1,6 @@
 # KRJ Shop Tools
 
-Shop tools for KRJ Custom Fabricating, served by GitHub Pages: https://uncleoblong.github.io/krj-shop-tools/
+Shop tools for KRJ Custom Fabricating, served by GitHub Pages: https://krjfab.github.io/krj-shop-tools/
 
 | Folder | Tool | Built from |
 |---|---|---|

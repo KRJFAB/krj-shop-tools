@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toolbox Builder: About</title>
+<style>
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#1d2126;color:#eef1f4;line-height:1.45}
+  main{max-width:760px;margin:0 auto;padding:28px 20px 40px}
+  h1{font-size:26px;margin:0 0 4px}
+  h2{font-size:18px;margin:26px 0 8px;color:#f0a43a}
+  p.sub{margin:0 0 20px;color:#a7b0ba}
+  a{color:#f0a43a}
+  ul,ol{padding-left:22px;margin:6px 0}
+  li{margin:4px 0}
+  .btns{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 8px}
+  .btn{display:inline-block;background:#f0a43a;color:#1d2126;font-weight:600;text-decoration:none;padding:10px 16px;border-radius:8px}
+  .btn.alt{background:#2a3038;color:#eef1f4;border:1px solid #3a424c}
+  table{border-collapse:collapse;width:100%;font-size:15px}
+  td{border-top:1px solid #3a424c;padding:7px 8px;vertical-align:top}
+  td.d{white-space:nowrap;color:#a7b0ba;width:1%}
+  .card{background:#2a3038;border:1px solid #3a424c;border-radius:12px;padding:14px 16px;margin:10px 0}
+  footer{margin-top:30px;color:#77818c;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<h1>Toolbox Builder</h1>
+<p class="sub">About this tool · <a href="../">All tools</a> · <a href="../map.html">How the tools connect</a></p>
+<div class="btns"><a class="btn" href="./">Open Toolbox Builder</a></div>
+<p>Proof of concept. Type a toolbox size and material, get the flat patterns the way KRJ builds a box: a wrap (back, top, bottom in one blank), 2 end caps and a bent-pan door, with the standard KRJ front lip.</p>
+<h2>How to use it</h2>
+<ol><li>Enter length, height, depth (outside) and pick the material.</li><li>The front lip is the KRJ lip (face 1.25, 1.25 down, 1 in, 0.625 up). Normally only the box size changes.</li><li>Download the DXFs (CUT, BEND_UP, BEND_DOWN, NOTES layers, or cut-only) and print the 4-sheet drawing set with the bend sequence.</li><li>End caps: make 2 from one blank and flip one over before bending.</li></ol>
+<h2>What feeds it</h2>
+<ul><li>Brake Calc bend math, bend tests and bend sequence (built in).</li></ul>
+<h2>What it feeds</h2>
+<ul><li>DXFs for the plasma or the <b>Shop Nester</b>. The same box is modelled in Onshape by the KRJ Toolbox feature.</li></ul>
+<h2>Change log</h2>
+<table><tr><td class="d">2026-12-14</td><td>Added to this site.</td></tr><tr><td class="d">2026-12-11</td><td>First version: wrap, end caps and door DXFs, 4 drawing sheets, bend sequence. Checked against Onshape: "pretty close".</td></tr></table>
+<footer>KRJ Custom Fabricating. This page always shows the latest version.</footer>
+</main>
+</body>
+</html>

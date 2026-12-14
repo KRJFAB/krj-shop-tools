@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop Nester: About</title>
+<style>
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#1d2126;color:#eef1f4;line-height:1.45}
+  main{max-width:760px;margin:0 auto;padding:28px 20px 40px}
+  h1{font-size:26px;margin:0 0 4px}
+  h2{font-size:18px;margin:26px 0 8px;color:#f0a43a}
+  p.sub{margin:0 0 20px;color:#a7b0ba}
+  a{color:#f0a43a}
+  ul,ol{padding-left:22px;margin:6px 0}
+  li{margin:4px 0}
+  .btns{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 8px}
+  .btn{display:inline-block;background:#f0a43a;color:#1d2126;font-weight:600;text-decoration:none;padding:10px 16px;border-radius:8px}
+  .btn.alt{background:#2a3038;color:#eef1f4;border:1px solid #3a424c}
+  table{border-collapse:collapse;width:100%;font-size:15px}
+  td{border-top:1px solid #3a424c;padding:7px 8px;vertical-align:top}
+  td.d{white-space:nowrap;color:#a7b0ba;width:1%}
+  .card{background:#2a3038;border:1px solid #3a424c;border-radius:12px;padding:14px 16px;margin:10px 0}
+  footer{margin-top:30px;color:#77818c;font-size:13px}
+</style>
+</head>
+<body>
+<main>
+<h1>Shop Nester</h1>
+<p class="sub">About this tool · <a href="../">All tools</a> · <a href="../map.html">How the tools connect</a></p>
+<div class="btns"><a class="btn" href="./">Open Shop Nester</a></div>
+<p>Two tabs: true-shape nesting of DXF parts on sheet or plate, and a structural cut list that nests pieces into stock lengths for the saw.</p>
+<h2>How to use it</h2>
+<ol><li><b>Sheet tab</b>: load DXF parts, set the sheet size, press Nest, then Optimize (30 sec up to 1 hour, or until stopped). Export the nest as DXF.</li><li><b>Structural tab</b>: enter lengths, press Nest, then Optimize (20 sec up to 15 min).</li><li><b>Import</b>: open a price book .xlsx. Sheet pieces from its Quote tab go to the sheet nest, lengths go to structural, stock lengths come from the category tabs.</li><li>Scrap billing follows the quote rules: whole bar if the drop is under 24", full sheet width or length if less than 12" is left. A "to bill" number shows on both tabs.</li></ol>
+<h2>What feeds it</h2>
+<ul><li>A <b>price book .xlsx</b> (Quote tab and category tabs) when you import one.</li><li>DXF parts from Onshape, Toolbox Builder, Sign Prep or Privacy Panel.</li></ul>
+<h2>What it feeds</h2>
+<ul><li>Nested sheet DXF for the plasma, cut list for the saw.</li></ul>
+<h2>Change log</h2>
+<table><tr><td class="d">2026-12-09</td><td>Longer Optimize runs, and Optimize picks up where it left off. Not tested in the shop yet.</td></tr><tr><td class="d">2026-12-09</td><td>First version on this site.</td></tr></table>
+<footer>KRJ Custom Fabricating. This page always shows the latest version.</footer>
+</main>
+</body>
+</html>

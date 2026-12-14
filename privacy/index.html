@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>KRJ Privacy Panel</title>
+<style>
+:root{--bg:#141618;--panel:#1d2023;--panel2:#262a2e;--ink:#f1eee8;--mute:#9da2a8;--line:#353a3f;--acc:#e8590c;--acc2:#ff8a4a;--ok:#4caf6a;--warn:#f0b429;--blue:#4aa3ff;--red:#ff4d4d}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,select,input{font:inherit;color:inherit}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--panel);border-bottom:3px solid var(--acc);position:sticky;top:0;z-index:5}
+header h1{font-size:20px;margin:0;font-weight:800;flex:1}header h1 span{color:var(--acc)}
+.badge{font-size:12px;padding:5px 10px;border-radius:20px;background:var(--panel2);border:1px solid var(--line);color:var(--warn);white-space:nowrap}
+main{padding:12px}
+.cols{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:12px;align-items:start}
+@media (max-width:860px){.cols{grid-template-columns:1fr}}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:0 0 8px;font-weight:700}
+h3{font-size:12px;color:var(--mute);margin:8px 0 4px;font-weight:700}
+.seg{display:flex;border:2px solid var(--line);border-radius:12px;overflow:hidden;margin:4px 0 8px}
+.seg button{flex:1;min-height:38px;border:0;background:var(--panel2);font-weight:700;cursor:pointer;font-size:13.5px;padding:4px 6px}
+.seg button.on{background:var(--acc);color:#fff}
+.row{display:flex;align-items:center;gap:8px;margin:5px 0}
+.row label{flex:1;font-size:14px}.row label small{display:block;color:var(--mute);font-size:12px}
+.row input,.row select{width:110px;min-height:38px;border-radius:10px;border:2px solid var(--line);background:var(--bg);padding:3px 8px;font-size:17px;font-weight:700}
+.row input[type=checkbox]{width:24px;min-height:24px}
+.row select{font-size:14px;width:170px}
+.row input:focus{border-color:var(--acc);outline:0}
+.row input.sm{width:70px}
+.note{color:var(--mute);font-size:12.5px;margin:6px 0}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:42px;padding:5px 14px;border-radius:12px;border:2px solid var(--line);background:var(--panel2);font-weight:700;cursor:pointer;font-size:14px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.sm{min-height:34px;padding:3px 10px;font-size:13px}
+.btn.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.pats{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}
+.pat{border:2px solid var(--line);border-radius:10px;background:var(--panel2);cursor:pointer;padding:4px;text-align:center;font-size:11px;color:var(--mute)}
+.pat svg{display:block;width:100%;height:56px;border-radius:6px;background:#0d0f10}
+.pat.on{border-color:var(--acc);color:var(--ink)}
+.grp{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin:8px 0 4px}
+.viewer{position:sticky;top:64px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.toolbar .seg{margin:0;flex:0 1 auto}
+.toolbar .seg button{min-width:90px}
+#view{width:100%;height:min(62vh,720px);display:block;background:#0d0f10;border-radius:10px;border:1px solid var(--line);touch-action:none;cursor:grab}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:8px}
+.stats div{background:var(--panel2);border-radius:10px;padding:6px 8px}
+.stats b{display:block;font-size:18px}.stats span{font-size:12px;color:var(--mute)}
+.stats .bad b{color:var(--red)}
+.warnbox{margin:8px 0;padding:8px 10px;border-radius:10px;background:rgba(240,180,41,.13);border:1px solid var(--warn);font-size:13.5px}
+.warnbox ul{margin:0;padding-left:18px}
+.okbox{margin:8px 0;padding:8px 10px;border-radius:10px;background:rgba(76,175,106,.13);border:1px solid var(--ok);font-size:13.5px}
+.sides{display:flex;gap:10px;flex-wrap:wrap;font-size:14px}
+.fl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.fl label{font-size:12px;color:var(--mute)}
+.fl input{width:100%;min-height:36px;border-radius:10px;border:2px solid var(--line);background:var(--bg);padding:3px 6px;font-size:16px;font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-2px}
+#tabs .btn{min-width:44px}
+</style>
+</head>
+<body>
+<header><h1>KRJ <span>Privacy Panel</span> Generator</h1><span class="badge">Pattern → panels → flat DXF · check before cutting</span></header>
+<main>
+<div class="cols">
+<div>
+  <section>
+    <h2>1 · Design</h2>
+    <div id="pats"></div>
+    <div class="row"><label>Design size %<small>bigger = bigger shapes</small></label><input id="scale" data-k="scale" inputmode="decimal"></div>
+    <div class="row"><label>Web (in)<small>metal left between cuts</small></label><input id="web" data-k="web" inputmode="decimal"></div>
+    <div class="row" id="seedRow"><label>Variation #<small>random designs: try another number</small></label><input data-k="seed" inputmode="numeric"></div>
+    <div class="row"><label>Shift design X / Y (in)</label><input class="sm" data-k="offX" inputmode="decimal"><input class="sm" data-k="offY" inputmode="decimal"></div>
+    <div class="row"><label>Line up the design</label><select data-k="align"><option value="center">Centered on the run</option><option value="left">From the left end</option></select></div>
+    <div class="row"><label>At the border<small>cut shapes off at the border, or only use whole shapes</small></label><select data-k="edge"><option value="clip">Cut off at border</option><option value="whole">Whole shapes only</option></select></div>
+    <div class="row"><label>Smallest cut (in)<small>leftover slivers smaller than this are dropped</small></label><input data-k="minHole" inputmode="decimal"></div>
+  </section>
+
+  <section>
+    <h2>2 · Panels + run</h2>
+    <div class="seg" id="sizeSeg"><button data-v="run">Run length</button><button data-v="panel">Panel width</button><button data-v="list">List widths</button></div>
+    <div class="row sz-run sz-panel"><label>Number of panels</label><input data-k="panels" inputmode="numeric"></div>
+    <div class="row sz-run"><label>Run length (in)<small>left edge of first panel to right edge of last</small></label><input data-k="run" inputmode="decimal"></div>
+    <div class="row sz-panel"><label>Panel width (in)<small>finished, outside of the flanges</small></label><input data-k="panelW" inputmode="decimal"></div>
+    <div class="row sz-list"><label>Panel widths (in)<small>left to right, e.g. 96, 96, 72</small></label><input data-k="widths" style="width:170px"></div>
+    <div class="row"><label>Panel height (in)<small>finished</small></label><input data-k="H" inputmode="decimal"></div>
+    <div class="row"><label>Post width (in)<small>gap between panels; side flanges sit tight to the post</small></label><input data-k="gap" inputmode="decimal"></div>
+    <div class="row"><label>Design across posts</label><select data-k="flow"><option value="through">Runs behind the posts</option><option value="butt">Picks up at next panel</option></select></div>
+    <div class="row"><label>Border (in)<small>solid edge from the outside of the face to where the design starts</small></label><input data-k="border" inputmode="decimal"></div>
+    <p class="note" id="sizeNote"></p>
+  </section>
+
+  <section>
+    <h2>3 · Material + flanges</h2>
+    <div class="row"><label>Material<small>bend deduction from the KRJ bend tests</small></label><select data-k="mat" id="mat"></select></div>
+    <h3>Flange height, outside (in), 0 = no flange</h3>
+    <div class="fl"><div><label>Top</label><input data-k="fl.top" inputmode="decimal"></div><div><label>Bottom</label><input data-k="fl.bottom" inputmode="decimal"></div><div><label>Left</label><input data-k="fl.left" inputmode="decimal"></div><div><label>Right</label><input data-k="fl.right" inputmode="decimal"></div></div>
+    <div class="row"><label>Corner relief (in)<small>extra gap past the bend line at notched corners</small></label><input data-k="relief" inputmode="decimal"></div>
+    <p class="note">Flat = finished size + flange heights − one bend deduction per bend. Corners where two flanges meet are notched to the bend lines.</p>
+  </section>
+
+  <section>
+    <h2>4 · Holes</h2>
+    <div class="row"><label>Mounting holes</label><input type="checkbox" data-k="holes.on"></div>
+    <div class="row"><label>Put them in</label><select data-k="holes.where"><option value="flange">Flanges</option><option value="border">Flat border</option></select></div>
+    <div class="row"><label>Hole dia (in)</label><input data-k="holes.dia" inputmode="decimal"></div>
+    <div class="row"><label>About every (in)<small>spread evenly, rounded to the nearest count</small></label><input data-k="holes.spacing" inputmode="decimal"></div>
+    <div class="row"><label>First hole from the end (in)</label><input data-k="holes.endIn" inputmode="decimal"></div>
+    <div class="sides"><label><input type="checkbox" data-k="holes.sides.top"> Top</label><label><input type="checkbox" data-k="holes.sides.bottom"> Bottom</label><label><input type="checkbox" data-k="holes.sides.left"> Left</label><label><input type="checkbox" data-k="holes.sides.right"> Right</label></div>
+  </section>
+
+  <section>
+    <h2>5 · Export</h2>
+    <div class="row"><label>DXF entities<small>try LINE if Cut EZG won't read polylines</small></label><select id="dxfMode"><option value="poly">Polylines + circles</option><option value="polyc">Polylines only</option><option value="lines">LINE segments</option></select></div>
+    <div class="row"><label>Bend lines on a BEND layer<small>off = cut file only (safer)</small></label><input type="checkbox" id="dxfBends"></div>
+    <div class="btns"><button class="btn pri" id="dlOne">DXF: this panel</button><button class="btn" id="dlAll">DXF: all panels</button><button class="btn" id="dlSvg">SVG of run</button></div>
+    <div class="btns" style="margin-top:8px"><button class="btn sm" id="saveJ">Save settings</button><button class="btn sm" id="openJ">Open settings</button><button class="btn sm" id="reset">Reset</button></div>
+    <input type="file" id="file" accept=".json" hidden>
+    <p class="note">DXF: R12, inches, flat pattern, origin bottom-left, layer CUT. Holes first, outside perimeter last. "All panels" stacks them 1" apart in one file. No kerf offset (Cut EZG does it).</p>
+  </section>
+</div>
+
+<div class="viewer">
+  <section>
+    <div class="toolbar">
+      <div class="seg" id="viewSeg"><button data-v="run">Whole run</button><button data-v="flat">Flat pattern</button></div>
+      <div class="btns" id="tabs"></div>
+      <button class="btn sm" id="fit">Fit</button>
+    </div>
+    <svg id="view" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="legend" id="legend"></div>
+    <div class="stats" id="stats"></div>
+    <div id="warn"></div>
+  </section>
+</div>
+</div>
+</main>
+<script>
+// KRJ Privacy Panel engine: patterns -> panels (border, flanges, holes) -> flat pattern -> DXF.
+// Units: inches. Coordinates: x right, y up. Pure functions, no DOM (runs in node for tests).
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.PP = factory();
+})(this, function () {
+  'use strict';
+
+  // ---------- KRJ bend tests (Bend Tests tab of "Material K factors"): thickness, inside R, measured bend deduction BD
+  // BD = outside leg A + outside leg B - flat strip length, for a 90 deg bend.
+  var MATERIALS = [
+    { id: 's18', name: 'Steel 18 ga (.048)', t: 0.048, r: 0.12, bd: 0.118, dens: 0.2836 },
+    { id: 's16', name: 'Steel 16 ga (.060)', t: 0.06, r: 0.1, bd: 0.12, dens: 0.2836 },
+    { id: 's14', name: 'Steel 14 ga (.075)', t: 0.075, r: 0.15, bd: 0.164, dens: 0.2836 },
+    { id: 's12', name: 'Steel 12 ga (.105)', t: 0.105, r: 0.11, bd: 0.188, dens: 0.2836 },
+    { id: 's10', name: 'Steel 10 ga (.135)', t: 0.135, r: 0.11, bd: 0.23, dens: 0.2836 },
+    { id: 's316', name: 'Steel 3/16', t: 0.1875, r: 0.188, bd: 0.344, dens: 0.2836 },
+    { id: 's14in', name: 'Steel 1/4', t: 0.25, r: 0.219, bd: 0.44, dens: 0.2836 },
+    { id: 'a060', name: 'Aluminum .060', t: 0.06, r: 0.06, bd: 0.108, dens: 0.0975 },
+    { id: 'a080', name: 'Aluminum .080', t: 0.08, r: 0.066, bd: 0.13, dens: 0.0975 },
+    { id: 'a125', name: 'Aluminum 1/8', t: 0.125, r: 0.1, bd: 0.205, dens: 0.0975 },
+    { id: 'a316', name: 'Aluminum 3/16', t: 0.1875, r: 0.15, bd: 0.314, dens: 0.0975 },
+    { id: 'a14', name: 'Aluminum 1/4', t: 0.25, r: 0.188, bd: 0.408, dens: 0.0975 }
+  ];
+  function material(id) { for (var i = 0; i < MATERIALS.length; i++) if (MATERIALS[i].id === id) return MATERIALS[i]; return MATERIALS[2]; }
+
+  var SHEETS = [[60, 120], [48, 96]];
+
+  // ---------- small geometry helpers
+  function area(p) { var s = 0; for (var i = 0, n = p.length; i < n; i++) { var a = p[i], b = p[(i + 1) % n]; s += a[0] * b[1] - b[0] * a[1]; } return s / 2; }
+  function perim(p) { var s = 0; for (var i = 0, n = p.length; i < n; i++) { var a = p[i], b = p[(i + 1) % n]; s += Math.hypot(b[0] - a[0], b[1] - a[1]); } return s; }
+  function bbox(p) { var b = [Infinity, Infinity, -Infinity, -Infinity]; for (var i = 0; i < p.length; i++) { var q = p[i]; if (q[0] < b[0]) b[0] = q[0]; if (q[1] < b[1]) b[1] = q[1]; if (q[0] > b[2]) b[2] = q[0]; if (q[1] > b[3]) b[3] = q[1]; } return b; }
+  function rect(x0, y0, x1, y1) { return [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; }
+  function circlePts(cx, cy, r, n) { n = n || Math.max(24, Math.min(96, Math.round(r * 40))); var o = []; for (var i = 0; i < n; i++) { var a = 2 * Math.PI * i / n; o.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); } return o; }
+  function ccw(p) { return area(p) < 0 ? p.slice().reverse() : p; }
+  function dedupe(p) { var o = []; for (var i = 0; i < p.length; i++) { var q = p[i], l = o[o.length - 1]; if (!l || Math.abs(l[0] - q[0]) > 1e-9 || Math.abs(l[1] - q[1]) > 1e-9) o.push(q); } while (o.length > 1 && Math.abs(o[0][0] - o[o.length - 1][0]) < 1e-9 && Math.abs(o[0][1] - o[o.length - 1][1]) < 1e-9) o.pop(); return o; }
+  function inPoly(pt, p) { var c = false; for (var i = 0, j = p.length - 1; i < p.length; j = i++) { var a = p[i], b = p[j]; if ((a[1] > pt[1]) !== (b[1] > pt[1]) && pt[0] < (b[0] - a[0]) * (pt[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; }
+
+  // Convex clip (Sutherland-Hodgman) by half-plane dot(p, n) <= c. Only for convex subjects.
+  function clipConvex(p, nx, ny, c) {
+    var o = [];
+    for (var i = 0, n = p.length; i < n; i++) {
+      var a = p[i], b = p[(i + 1) % n], da = a[0] * nx + a[1] * ny - c, db = b[0] * nx + b[1] * ny - c;
+      if (da <= 0) o.push(a);
+      if ((da < 0 && db > 0) || (da > 0 && db < 0)) { var t = da / (da - db); o.push([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]); }
+    }
+    return o;
+  }
+
+  // Clip any simple polygon to an axis line, keeping one side. Concave shapes can split into several pieces,
+  // so the pieces are rebuilt properly (no zero-width "bridges" along the clip line that would cut real metal).
+  function clipAxis(p, axis, val, keepGreater) {
+    val += 1.37e-7; // keeps generated vertices off the line
+    var oth = 1 - axis, n = p.length;
+    function ins(q) { return keepGreater ? q[axis] >= val : q[axis] <= val; }
+    var allIn = true, anyIn = false, start = -1;
+    for (var i = 0; i < n; i++) { if (ins(p[i])) anyIn = true; else { allIn = false; if (start < 0) start = i; } }
+    if (allIn) return [p];
+    if (!anyIn) return [];
+    var chains = [], cur = null;
+    for (var k = 0; k < n; k++) {
+      var a = p[(start + k) % n], b = p[(start + k + 1) % n], ia = ins(a), ib = ins(b);
+      if (ia !== ib) {
+        var t = (val - a[axis]) / (b[axis] - a[axis]), x = [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])];
+        x[axis] = val;
+        if (!ia) { cur = [x]; } else { cur.push(x); chains.push(cur); cur = null; }
+      }
+      if (ib && cur) cur.push(b);
+    }
+    // crossings sorted along the line; consecutive pairs are inside segments
+    var pts = [];
+    chains.forEach(function (c, ci) { pts.push({ v: c[0][oth], c: ci, entry: true }); pts.push({ v: c[c.length - 1][oth], c: ci, entry: false }); });
+    pts.sort(function (u, w) { return u.v - w.v; });
+    var nextChain = {};
+    for (var j = 0; j + 1 < pts.length; j += 2) {
+      var u = pts[j], w = pts[j + 1];
+      if (!u.entry && w.entry) nextChain[u.c] = w.c; else if (u.entry && !w.entry) nextChain[w.c] = u.c;
+      else { nextChain[u.entry ? w.c : u.c] = u.entry ? u.c : w.c; }
+    }
+    var used = {}, out = [];
+    for (var s = 0; s < chains.length; s++) {
+      if (used[s]) continue;
+      var poly = [], c = s, guard = 0;
+      while (!used[c] && guard++ < 10000) { used[c] = true; poly = poly.concat(chains[c]); c = nextChain[c]; if (c === undefined) break; }
+      poly = dedupe(poly);
+      if (poly.length >= 3 && Math.abs(area(poly)) > 1e-9) out.push(poly);
+    }
+    return out;
+  }
+  function clipRect(p, r) {
+    var cur = [p];
+    [[0, r[0], true], [0, r[2], false], [1, r[1], true], [1, r[3], false]].forEach(function (cl) {
+      var nx = []; cur.forEach(function (q) { nx = nx.concat(clipAxis(q, cl[0], cl[1], cl[2])); }); cur = nx;
+    });
+    return cur;
+  }
+
+  // ---------- deterministic randomness (same design everywhere along the run)
+  function hash(a, b, c) {
+    var h = (Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263) + Math.imul(c | 0, 2147483647)) | 0;
+    h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16;
+    return (h >>> 0) / 4294967296;
+  }
+  function rng(seed) { var s = seed >>> 0; return function () { s = (s + 0x6D2B79F5) | 0; var t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+  function chaikin(p, it) { for (var k = 0; k < it; k++) { var o = []; for (var i = 0; i < p.length; i++) { var a = p[i], b = p[(i + 1) % p.length]; o.push([0.75 * a[0] + 0.25 * b[0], 0.75 * a[1] + 0.25 * b[1]], [0.25 * a[0] + 0.75 * b[0], 0.25 * a[1] + 0.75 * b[1]]); } p = o; } return p; }
+  function scaleAbout(p, cx, cy, f) { return p.map(function (q) { return [cx + (q[0] - cx) * f, cy + (q[1] - cy) * f]; }); }
+
+  // ---------- patterns. Each makes cut-out shapes (holes) covering box bb=[x0,y0,x1,y1] in pattern coords.
+  // S = cell size (in) at the current scale, w = web (min metal between cuts). Shapes: {pts:[[x,y]..]} or {c:[x,y], r}
+  function range(a0, a1, step, off) { var i0 = Math.floor((a0 - (off || 0)) / step) - 1, i1 = Math.ceil((a1 - (off || 0)) / step) + 1, o = []; for (var i = i0; i <= i1; i++) o.push(i); return o; }
+
+  var PATTERNS = {
+    squares: { name: 'Squares', group: 'Geometric', size: 4, make: function (bb, S, w) {
+      var o = [], h = (S - w) / 2; if (h <= 0) return o;
+      range(bb[0], bb[2], S).forEach(function (i) { range(bb[1], bb[3], S).forEach(function (j) { var x = i * S, y = j * S; o.push({ pts: rect(x - h, y - h, x + h, y + h) }); }); });
+      return o; } },
+    diamonds: { name: 'Diamonds', group: 'Geometric', size: 5, make: function (bb, S, w) {
+      var o = [], h = S / 2 - w / Math.SQRT2; if (h <= 0) return o;
+      range(bb[0], bb[2], S / 2).forEach(function (i) { range(bb[1], bb[3], S / 2).forEach(function (j) { if ((i + j) & 1) return; var x = i * S / 2, y = j * S / 2; o.push({ pts: [[x + h, y], [x, y + h], [x - h, y], [x, y - h]] }); }); });
+      return o; } },
+    hexagons: { name: 'Honeycomb', group: 'Geometric', size: 4, make: function (bb, S, w) {
+      var o = [], R = S / 2, Ri = R - w / Math.sqrt(3), dy = Math.sqrt(3) * R; if (Ri <= 0) return o;
+      range(bb[0], bb[2], 1.5 * R).forEach(function (i) { range(bb[1], bb[3], dy).forEach(function (j) {
+        var x = i * 1.5 * R, y = j * dy + ((i & 1) ? dy / 2 : 0), p = [];
+        for (var k = 0; k < 6; k++) { var a = Math.PI / 3 * k; p.push([x + Ri * Math.cos(a), y + Ri * Math.sin(a)]); }
+        o.push({ pts: p }); }); });
+      return o; } },
+    circles: { name: 'Circles', group: 'Geometric', size: 3, make: function (bb, S, w) {
+      var o = [], r = (S - w) / 2; if (r <= 0) return o;
+      range(bb[0], bb[2], S).forEach(function (i) { range(bb[1], bb[3], S).forEach(function (j) { o.push({ c: [i * S, j * S], r: r }); }); });
+      return o; } },
+    dots: { name: 'Staggered dots', group: 'Geometric', size: 2.5, make: function (bb, S, w) {
+      var o = [], r = (S - w) / 2, dy = S * Math.sqrt(3) / 2; if (r <= 0) return o;
+      range(bb[1], bb[3], dy).forEach(function (j) { range(bb[0], bb[2], S).forEach(function (i) { o.push({ c: [i * S + ((j & 1) ? S / 2 : 0), j * dy], r: r }); }); });
+      return o; } },
+    triangles: { name: 'Triangles', group: 'Geometric', size: 5, make: function (bb, S, w) {
+      var o = [], a = S, h = a * Math.sqrt(3) / 2, rin = a / (2 * Math.sqrt(3)), f = (rin - w / 2) / rin; if (f <= 0) return o;
+      range(bb[1], bb[3], h).forEach(function (j) { range(bb[0], bb[2], a).forEach(function (i) {
+        var x = i * a + ((j & 1) ? a / 2 : 0), y = j * h;
+        var up = [[x, y], [x + a, y], [x + a / 2, y + h]], dn = [[x + a / 2, y + h], [x + a, y], [x + 1.5 * a, y + h]];
+        [up, dn].forEach(function (t) { var cx = (t[0][0] + t[1][0] + t[2][0]) / 3, cy = (t[0][1] + t[1][1] + t[2][1]) / 3; o.push({ pts: ccw(scaleAbout(t, cx, cy, f)) }); }); }); });
+      return o; } },
+    stars: { name: 'Stars', group: 'Geometric', size: 4, make: function (bb, S, w) {
+      var o = [], Ro = (S - w) / 2, Ri = Ro * 0.45, dy = S * Math.sqrt(3) / 2; if (Ro <= 0) return o;
+      range(bb[1], bb[3], dy).forEach(function (j) { range(bb[0], bb[2], S).forEach(function (i) {
+        var x = i * S + ((j & 1) ? S / 2 : 0), y = j * dy, p = [];
+        for (var k = 0; k < 10; k++) { var a = Math.PI / 2 + Math.PI * k / 5, r = k & 1 ? Ri : Ro; p.push([x + r * Math.cos(a), y + r * Math.sin(a)]); }
+        o.push({ pts: p }); }); });
+      return o; } },
+    quatrefoil: { name: 'Quatrefoil', group: 'Geometric', size: 4, make: function (bb, S, w) {
+      var o = [], E = (S - w) / 2, a = 0.42 * E, r = 0.58 * E; if (E <= 0) return o;
+      var cs = [[a, 0], [0, a], [-a, 0], [0, -a]], shape = [];
+      cs.forEach(function (c) { for (var k = 0; k < 48; k++) { var t = 2 * Math.PI * k / 48, p = [c[0] + r * Math.cos(t), c[1] + r * Math.sin(t)];
+        if (cs.every(function (d) { return d === c || Math.hypot(p[0] - d[0], p[1] - d[1]) >= r - 1e-9; })) shape.push(p); } });
+      shape.sort(function (p, q) { return Math.atan2(p[1], p[0]) - Math.atan2(q[1], q[0]); });
+      range(bb[0], bb[2], S).forEach(function (i) { range(bb[1], bb[3], S).forEach(function (j) { var x = i * S, y = j * S; o.push({ pts: shape.map(function (p) { return [p[0] + x, p[1] + y]; }) }); }); });
+      return o; } },
+    hslats: { name: 'Horizontal slats', group: 'Geometric', size: 4, make: function (bb, S, w) {
+      var o = [], P = S / 2, h = (P - w) / 2; if (h <= 0) return o;
+      range(bb[1], bb[3], P).forEach(function (j) { o.push({ pts: rect(bb[0] - 1, j * P - h, bb[2] + 1, j * P + h) }); });
+      return o; } },
+    vslats: { name: 'Vertical slats', group: 'Geometric', size: 4, make: function (bb, S, w) {
+      var o = [], P = S / 2, h = (P - w) / 2; if (h <= 0) return o;
+      range(bb[0], bb[2], P).forEach(function (i) { o.push({ pts: rect(i * P - h, bb[1] - 1, i * P + h, bb[3] + 1) }); });
+      return o; } },
+    bricks: { name: 'Bricks', group: 'Geometric', size: 4, make: function (bb, S, w) {
+      var o = [], P = S / 2, L = 1.5 * S; if (P - w <= 0) return o;
+      range(bb[1], bb[3], P).forEach(function (j) { var off = (j & 1) ? L / 2 : 0; range(bb[0], bb[2], L, off).forEach(function (i) { var x = i * L + off; o.push({ pts: rect(x + w / 2, j * P + w / 2, x + L - w / 2, j * P + P - w / 2) }); }); });
+      return o; } },
+    chevron: { name: 'Chevron', group: 'Geometric', size: 4, make: function (bb, S, w) {
+      var o = [], P = S / 2, A = S / 4, lam = S, th = P - w * Math.SQRT2; if (th <= 0) return o;
+      function z(x) { var u = ((x / lam) % 1 + 1) % 1; return A * (u < 0.5 ? 4 * u - 1 : 3 - 4 * u); }
+      var xs = []; range(bb[0], bb[2], lam / 2).forEach(function (i) { xs.push(i * lam / 2); });
+      range(bb[1] - A, bb[3] + A, P).forEach(function (j) {
+        var top = xs.map(function (x) { return [x, z(x) + j * P + th / 2]; }), bot = xs.map(function (x) { return [x, z(x) + j * P - th / 2]; });
+        o.push({ pts: bot.concat(top.reverse()) }); });
+      return o; } },
+    // ---- abstract
+    cells: { name: 'Organic cells', group: 'Abstract', size: 4, seeded: true, make: function (bb, S, w, o) { return voronoi(bb, S, w, o.seed, 0); } },
+    pebbles: { name: 'Pebbles', group: 'Abstract', size: 4, seeded: true, make: function (bb, S, w, o) { return voronoi(bb, S, w, o.seed, 3); } },
+    waves: { name: 'Waves', group: 'Abstract', size: 4, make: function (bb, S, w) {
+      var o = [], P = S / 2, A = S * 0.3, lam = 2 * S, slope = 2 * Math.PI * A / lam, th = P - w * Math.sqrt(1 + slope * slope); if (th <= 0) return o;
+      var xs = [], st = lam / 32; for (var x = Math.floor((bb[0] - lam) / st) * st; x <= bb[2] + lam; x += st) xs.push(x);
+      range(bb[1] - A, bb[3] + A, P).forEach(function (j) {
+        var top = xs.map(function (x) { return [x, A * Math.sin(2 * Math.PI * x / lam) + j * P + th / 2]; });
+        var bot = xs.map(function (x) { return [x, A * Math.sin(2 * Math.PI * x / lam) + j * P - th / 2]; });
+        o.push({ pts: bot.concat(top.reverse()) }); });
+      return o; } },
+    halftone: { name: 'Halftone waves', group: 'Abstract', size: 2.5, make: function (bb, S, w, opt) {
+      var o = [], rmax = (S - w) / 2, dy = S * Math.sqrt(3) / 2, rmin = Math.max(opt.minHole || 0.25, 0) / 2; if (rmax <= 0) return o;
+      range(bb[1], bb[3], dy).forEach(function (j) { range(bb[0], bb[2], S).forEach(function (i) {
+        var x = i * S + ((j & 1) ? S / 2 : 0), y = j * dy, g = 0.5 + 0.5 * Math.sin(2 * Math.PI * x / (12 * S) + 2 * Math.PI * y / (20 * S));
+        var r = rmax * (0.15 + 0.85 * g); if (r >= rmin) o.push({ c: [x, y], r: r }); }); });
+      return o; } },
+    rain: { name: 'Rain (random slots)', group: 'Abstract', size: 4, seeded: true, make: function (bb, S, w, opt) {
+      var o = [], P = S / 3, h = (P - w) / 2; if (h <= 0) return o;
+      range(bb[0], bb[2], P).forEach(function (i) { var R = rng(hash(i, 7, opt.seed) * 4294967296), y = bb[1] - S * 3 * R();
+        while (y < bb[3] + S) { var L = S * (0.8 + 2.4 * R()); o.push({ pts: rect(i * P - h, y, i * P + h, y + L) }); y += L + w + S * 0.6 * R(); } });
+      return o; } },
+    blocks: { name: 'Blocks (random)', group: 'Abstract', size: 6, seeded: true, make: function (bb, S, w, opt) {
+      var o = [], R = rng(opt.seed * 7919 + 13), minD = Math.max(S * 0.5, w * 2);
+      (function split(x0, y0, x1, y1, d) {
+        var W = x1 - x0, H = y1 - y0;
+        if (d > 0 && ((W < S * 2.2 && H < S * 2.2) || (R() < 0.18 && W < S * 4 && H < S * 4))) { if (W - w > 0 && H - w > 0) o.push({ pts: rect(x0 + w / 2, y0 + w / 2, x1 - w / 2, y1 - w / 2) }); return; }
+        var vert = W / (W + H) > R();
+        var L = vert ? W : H; if (L < 2 * minD) { vert = !vert; L = vert ? W : H; }
+        if (L < 2 * minD) { if (W - w > 0 && H - w > 0) o.push({ pts: rect(x0 + w / 2, y0 + w / 2, x1 - w / 2, y1 - w / 2) }); return; }
+        var c = minD + R() * (L - 2 * minD);
+        if (vert) { split(x0, y0, x0 + c, y1, d + 1); split(x0 + c, y0, x1, y1, d + 1); } else { split(x0, y0, x1, y0 + c, d + 1); split(x0, y0 + c, x1, y1, d + 1); }
+      })(bb[0] - w / 2, bb[1] - w / 2, bb[2] + w / 2, bb[3] + w / 2, 0);
+      return o; } }
+  };
+
+  function voronoi(bb, S, w, seed, smooth) {
+    var o = [], J = 0.42;
+    function site(i, j) { return [(i + 0.5 + (hash(i, j, seed) - 0.5) * 2 * J) * S, (j + 0.5 + (hash(j, i, seed + 99) - 0.5) * 2 * J) * S]; }
+    range(bb[0], bb[2], S).forEach(function (i) { range(bb[1], bb[3], S).forEach(function (j) {
+      var p = site(i, j), cell = rect(p[0] - 2 * S, p[1] - 2 * S, p[0] + 2 * S, p[1] + 2 * S);
+      for (var di = -2; di <= 2; di++) for (var dj = -2; dj <= 2; dj++) {
+        if (!di && !dj) continue;
+        var q = site(i + di, j + dj), dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy); if (L < 1e-9) continue;
+        var nx = dx / L, ny = dy / L, c = ((p[0] + q[0]) / 2) * nx + ((p[1] + q[1]) / 2) * ny - w / 2;
+        cell = clipConvex(cell, nx, ny, c); if (cell.length < 3) break;
+      }
+      if (cell.length >= 3 && Math.abs(area(cell)) > 0.01 * S * S) o.push({ pts: ccw(smooth ? chaikin(cell, smooth) : cell) });
+    }); });
+    return o;
+  }
+
+  // ---------- run + panels
+  function defaults() {
+    return {
+      pattern: 'hexagons', scale: 100, web: 0.75, seed: 1, offX: 0, offY: 0, align: 'center',
+      panels: 3, sizeMode: 'run', run: 300, panelW: 96, widths: '', H: 56, gap: 4, flow: 'through',
+      border: 2, edge: 'clip', minHole: 0.25,
+      mat: 's14', fl: { top: 1, bottom: 1, left: 1, right: 1 }, relief: 0.03,
+      holes: { on: true, where: 'flange', dia: 0.3125, spacing: 12, endIn: 2, sides: { top: false, bottom: false, left: true, right: true } }
+    };
+  }
+
+  // finished face widths of each panel
+  function panelWidths(s) {
+    var n = Math.max(1, Math.round(s.panels));
+    if (s.sizeMode === 'list') {
+      var l = String(s.widths || '').split(/[ ,;]+/).map(parseFloat).filter(function (v) { return v > 0; });
+      if (l.length) return l;
+    }
+    if (s.sizeMode === 'run') return Array.apply(null, Array(n)).map(function () { return (s.run - (n - 1) * s.gap) / n; });
+    return Array.apply(null, Array(n)).map(function () { return s.panelW; });
+  }
+
+  // pattern-space x of each panel's left edge. 'through': the gap at each post uses up pattern too;
+  // 'butt': the pattern carries on at the next panel as if the panels touched.
+  function layout(s) {
+    var W = panelWidths(s), xs = [], x = 0, runX = [], rx = 0;
+    W.forEach(function (w, i) { xs.push(x); runX.push(rx); x += w + (s.flow === 'butt' ? 0 : s.gap); rx += w + s.gap; });
+    var patLen = x - (s.flow === 'butt' ? 0 : s.gap), runLen = rx - s.gap;
+    var cx = s.align === 'left' ? s.border : patLen / 2;
+    return { W: W, patX: xs, runX: runX, patLen: patLen, runLen: runLen, cx: cx };
+  }
+
+  // Shapes for the whole run (pattern coords: 0 = left edge of first panel, y = 0 at bottom)
+  function patternShapes(s, L) {
+    var P = PATTERNS[s.pattern] || PATTERNS.squares, S = P.size * s.scale / 100;
+    var ox = L.cx + s.offX, oy = s.H / 2 + s.offY;
+    var bb = [-S - ox, -S - oy, L.patLen + S - ox, s.H + S - oy];
+    var raw = P.make(bb, S, s.web, { seed: s.seed | 0, minHole: s.minHole });
+    return raw.map(function (h) { return h.c ? { c: [h.c[0] + ox, h.c[1] + oy], r: h.r } : { pts: h.pts.map(function (q) { return [q[0] + ox, q[1] + oy]; }) }; });
+  }
+
+  function shapeBB(h) { return h.c ? [h.c[0] - h.r, h.c[1] - h.r, h.c[0] + h.r, h.c[1] + h.r] : bbox(h.pts); }
+
+  // Cut-outs of one panel, in finished-face coords (0..W, 0..H)
+  function panelCuts(s, shapes, x0, W) {
+    var b = s.border, reg = [x0 + b, b, x0 + W - b, s.H - b], out = [], dropped = 0;
+    if (reg[2] - reg[0] <= 0 || reg[3] - reg[1] <= 0) return { cuts: out, dropped: 0 };
+    shapes.forEach(function (h) {
+      var B = shapeBB(h);
+      if (B[2] <= reg[0] || B[0] >= reg[2] || B[3] <= reg[1] || B[1] >= reg[3]) return;
+      var inside = B[0] >= reg[0] && B[2] <= reg[2] && B[1] >= reg[1] && B[3] <= reg[3];
+      if (inside) { out.push(h.c ? { c: [h.c[0] - x0, h.c[1]], r: h.r } : { pts: h.pts.map(function (q) { return [q[0] - x0, q[1]]; }) }); return; }
+      if (s.edge === 'whole') return;
+      clipRect(h.pts || circlePts(h.c[0], h.c[1], h.r), reg).forEach(function (p) {
+        var bb = bbox(p);
+        if (Math.min(bb[2] - bb[0], bb[3] - bb[1]) < s.minHole || Math.abs(area(p)) < s.minHole * s.minHole) { dropped++; return; }
+        out.push({ pts: p.map(function (q) { return [q[0] - x0, q[1]]; }) });
+      });
+    });
+    out = out.filter(function (h) { if (h.c ? 2 * h.r < s.minHole : false) { dropped++; return false; } return true; });
+    return { cuts: out, dropped: dropped };
+  }
+
+  // Flat pattern for one panel. Flange sizes are outside dims (face outside to flange edge).
+  // Flat offset of the face: x_flat = x_finished + F - BD on a flanged side.
+  function flat(s, W, cuts) {
+    var m = material(s.mat), fl = s.fl, F = { top: +fl.top || 0, bottom: +fl.bottom || 0, left: +fl.left || 0, right: +fl.right || 0 };
+    var off = function (k) { return F[k] > 0 ? F[k] - m.bd : 0; };
+    var ox = off('left'), oy = off('bottom');
+    var FW = W + off('left') + off('right'), FH = s.H + off('bottom') + off('top');
+    // bend lines (center of the bend) in flat coords
+    var bend = { left: F.left > 0 ? F.left - m.bd / 2 : null, right: F.right > 0 ? FW - (F.right - m.bd / 2) : null,
+      bottom: F.bottom > 0 ? F.bottom - m.bd / 2 : null, top: F.top > 0 ? FH - (F.top - m.bd / 2) : null };
+    // outline with corner notches where two flanges meet (notch to the bend lines + relief)
+    var g = s.relief || 0, outl = [];
+    // go CCW from bottom-left
+    var BL = (bend.left !== null && bend.bottom !== null), BR = (bend.right !== null && bend.bottom !== null), TR = (bend.right !== null && bend.top !== null), TL = (bend.left !== null && bend.top !== null);
+    if (BL) outl.push([0, bend.bottom + g], [bend.left + g, bend.bottom + g], [bend.left + g, 0]); else outl.push([0, 0]);
+    if (BR) outl.push([bend.right - g, 0], [bend.right - g, bend.bottom + g], [FW, bend.bottom + g]); else outl.push([FW, 0]);
+    if (TR) outl.push([FW, bend.top - g], [bend.right - g, bend.top - g], [bend.right - g, FH]); else outl.push([FW, FH]);
+    if (TL) outl.push([bend.left + g, FH], [bend.left + g, bend.top - g], [0, bend.top - g]); else outl.push([0, FH]);
+    // holes
+    var holes = [], H = s.holes, warn = [];
+    if (H && H.on && H.dia > 0) {
+      ['bottom', 'top', 'left', 'right'].forEach(function (side) {
+        if (!H.sides[side]) return;
+        var vert = side === 'left' || side === 'right', onFl = H.where === 'flange' && F[side] > 0, pos, a0, a1;
+        if (onFl) {
+          // middle of the straight part of the flange (edge to start of bend)
+          var straight = F[side] - (m.r + m.t);
+          if (straight < H.dia + 0.25) warn.push(side + ' flange is too short for ' + fmt(H.dia) + '" holes');
+          var fromEdge = Math.max(straight / 2, 0);
+          pos = side === 'left' ? fromEdge : side === 'bottom' ? fromEdge : side === 'right' ? FW - fromEdge : FH - fromEdge;
+          // along the flange: between the neighbouring bend lines (or the ends)
+          if (vert) { a0 = bend.bottom !== null ? bend.bottom + g : 0; a1 = bend.top !== null ? bend.top - g : FH; }
+          else { a0 = bend.left !== null ? bend.left + g : 0; a1 = bend.right !== null ? bend.right - g : FW; }
+        } else {
+          var bc = s.border / 2;
+          if (s.border < H.dia + 2 * 0.25) warn.push('border is narrow for ' + fmt(H.dia) + '" holes on the ' + side);
+          pos = side === 'left' ? ox + bc : side === 'bottom' ? oy + bc : side === 'right' ? ox + W - bc : oy + s.H - bc;
+          if (vert) { a0 = oy; a1 = oy + s.H; } else { a0 = ox; a1 = ox + W; }
+        }
+        var A0 = a0 + H.endIn, A1 = a1 - H.endIn, len = A1 - A0;
+        if (len < 0) return;
+        var n = Math.max(2, Math.round(len / Math.max(H.spacing, 0.5)) + 1); if (len < 1e-6) n = 1;
+        for (var i = 0; i < n; i++) { var a = n === 1 ? A0 : A0 + len * i / (n - 1); holes.push({ c: vert ? [pos, a] : [a, pos], r: H.dia / 2, side: side, step: n > 1 ? len / (n - 1) : 0 }); }
+      });
+    }
+    var pc = cuts.map(function (h) { return h.c ? { c: [h.c[0] + ox, h.c[1] + oy], r: h.r } : { pts: h.pts.map(function (q) { return [q[0] + ox, q[1] + oy]; }) }; });
+    return { W: FW, H: FH, outline: outl, cuts: pc, holes: holes, bend: bend, ox: ox, oy: oy, mat: m, F: F, warn: warn };
+  }
+
+  function fmt(v) { return (Math.round(v * 1000) / 1000).toString(); }
+
+  function sheetFit(W, H) {
+    for (var i = 0; i < SHEETS.length; i++) { var s = SHEETS[SHEETS.length - 1 - i]; if ((W <= s[0] && H <= s[1]) || (W <= s[1] && H <= s[0])) return s[0] + 'x' + s[1]; }
+    return null;
+  }
+
+  // ---------- everything for the whole run
+  function build(s) {
+    var L = layout(s), shapes = patternShapes(s, L), m = material(s.mat), warn = [];
+    var panels = L.W.map(function (W, i) {
+      var pc = panelCuts(s, shapes, L.patX[i], W), f = flat(s, W, pc.cuts);
+      var openA = 0, cutLen = perim(f.outline), pierces = 1;
+      f.cuts.forEach(function (h) { if (h.c) { openA += Math.PI * h.r * h.r; cutLen += 2 * Math.PI * h.r; } else { openA += Math.abs(area(h.pts)); cutLen += perim(h.pts); } pierces++; });
+      f.holes.forEach(function (h) { cutLen += 2 * Math.PI * h.r; pierces++; });
+      var faceA = W * s.H, flatA = Math.abs(area(f.outline)) - f.holes.reduce(function (a, h) { return a + Math.PI * h.r * h.r; }, 0) - openA;
+      var fit = sheetFit(f.W, f.H), pw = [];
+      if (!fit) pw.push('flat ' + fmt(f.W) + ' x ' + fmt(f.H) + ' is bigger than a 60x120 sheet');
+      return { i: i, W: W, runX: L.runX[i], patX: L.patX[i], flat: f, open: openA / faceA, cutLen: cutLen, pierces: pierces,
+        weight: flatA * m.t * m.dens, sheet: fit, dropped: pc.dropped, warn: pw.concat(f.warn) };
+    });
+    // checks
+    var P = PATTERNS[s.pattern] || PATTERNS.squares, S = P.size * s.scale / 100;
+    if (s.web < 1.5 * m.t) warn.push('web ' + fmt(s.web) + '" is thin for ' + m.name + ' (keep it at least ' + fmt(1.5 * m.t) + '")');
+    if (s.web < 0.25) warn.push('webs under 1/4" tend to warp or burn away on the plasma');
+    var anyF = ['top', 'bottom', 'left', 'right'].some(function (k) { return (+s.fl[k] || 0) > 0; });
+    if (anyF && s.border < m.r + m.t + 0.25) warn.push('border ' + fmt(s.border) + '" puts cuts too close to the bends (keep it over ' + fmt(m.r + m.t + 0.25) + '")');
+    if (s.minHole < m.t) warn.push('smallest cut is under the metal thickness; plasma holes smaller than the thickness come out poor');
+    if (L.W.some(function (w) { return w <= 2 * s.border; }) || s.H <= 2 * s.border) warn.push('border is wider than the panel; no room for the design');
+    if (!panels.some(function (p) { return p.flat.cuts.length; })) warn.push('no pattern cuts fit; check scale, web and border');
+    if (P.make === PATTERNS.chevron.make && S / 2 - s.web * Math.SQRT2 <= 0) warn.push('web too wide for this chevron size');
+    return { s: s, layout: L, panels: panels, warn: warn, cell: S, mat: m };
+  }
+
+  // ---------- output
+  function dxf(items, opts) {
+    opts = opts || {};
+    var o = [], ext = [0, 0, 0, 0];
+    function w(c, v) { o.push(String(c), String(v)); }
+    function f(x) { return (Math.round(x * 1e5) / 1e5).toString(); }
+    items.forEach(function (it) { ext[2] = Math.max(ext[2], it.dx + it.f.W); ext[3] = Math.max(ext[3], it.dy + it.f.H); });
+    w(0, 'SECTION'); w(2, 'HEADER'); w(9, '$ACADVER'); w(1, 'AC1009'); w(9, '$INSUNITS'); w(70, 1);
+    w(9, '$EXTMIN'); w(10, 0); w(20, 0); w(30, 0); w(9, '$EXTMAX'); w(10, f(ext[2])); w(20, f(ext[3])); w(30, 0); w(0, 'ENDSEC');
+    w(0, 'SECTION'); w(2, 'TABLES');
+    w(0, 'TABLE'); w(2, 'LTYPE'); w(70, 1); w(0, 'LTYPE'); w(2, 'CONTINUOUS'); w(70, 0); w(3, 'Solid line'); w(72, 65); w(73, 0); w(40, 0); w(0, 'ENDTAB');
+    w(0, 'TABLE'); w(2, 'LAYER'); w(70, 2); w(0, 'LAYER'); w(2, 'CUT'); w(70, 0); w(62, 7); w(6, 'CONTINUOUS');
+    w(0, 'LAYER'); w(2, 'BEND'); w(70, 0); w(62, 3); w(6, 'CONTINUOUS'); w(0, 'ENDTAB');
+    w(0, 'ENDSEC');
+    w(0, 'SECTION'); w(2, 'ENTITIES');
+    function poly(pts, dx, dy, layer) {
+      if (opts.lines) { for (var i = 0; i < pts.length; i++) { var a = pts[i], b = pts[(i + 1) % pts.length]; w(0, 'LINE'); w(8, layer); w(10, f(a[0] + dx)); w(20, f(a[1] + dy)); w(30, 0); w(11, f(b[0] + dx)); w(21, f(b[1] + dy)); w(31, 0); } return; }
+      w(0, 'POLYLINE'); w(8, layer); w(66, 1); w(70, 1); w(10, 0); w(20, 0); w(30, 0);
+      pts.forEach(function (q) { w(0, 'VERTEX'); w(8, layer); w(10, f(q[0] + dx)); w(20, f(q[1] + dy)); w(30, 0); });
+      w(0, 'SEQEND'); w(8, layer);
+    }
+    function circ(h, dx, dy) {
+      if (opts.circlesAsPoly || opts.lines) return poly(circlePts(h.c[0], h.c[1], h.r, 72), dx, dy, 'CUT');
+      w(0, 'CIRCLE'); w(8, 'CUT'); w(10, f(h.c[0] + dx)); w(20, f(h.c[1] + dy)); w(30, 0); w(40, f(h.r));
+    }
+    items.forEach(function (it) {
+      var F = it.f, dx = it.dx, dy = it.dy;
+      // inside cuts first (mounting holes, then the design), outside perimeter last
+      F.holes.forEach(function (h) { circ(h, dx, dy); });
+      F.cuts.forEach(function (h) { if (h.c) circ(h, dx, dy); else poly(h.pts, dx, dy, 'CUT'); });
+      poly(F.outline, dx, dy, 'CUT');
+      if (opts.bends) {
+        var B = F.bend;
+        [['left', 0], ['right', 0], ['bottom', 1], ['top', 1]].forEach(function (k) {
+          var v = B[k[0]]; if (v === null) return;
+          var a = k[1] === 0 ? [[v, 0], [v, F.H]] : [[0, v], [F.W, v]];
+          w(0, 'LINE'); w(8, 'BEND'); w(10, f(a[0][0] + dx)); w(20, f(a[0][1] + dy)); w(30, 0); w(11, f(a[1][0] + dx)); w(21, f(a[1][1] + dy)); w(31, 0);
+        });
+      }
+    });
+    w(0, 'ENDSEC'); w(0, 'EOF');
+    return o.join('\r\n') + '\r\n';
+  }
+
+  // Panels stacked 1" apart (bottom up) for one DXF
+  function stack(panels, gap) { var y = 0; return panels.map(function (p) { var it = { f: p.flat, dx: 0, dy: y }; y += p.flat.H + (gap == null ? 1 : gap); return it; }); }
+
+  return { MATERIALS: MATERIALS, material: material, PATTERNS: PATTERNS, SHEETS: SHEETS, defaults: defaults, panelWidths: panelWidths, layout: layout,
+    patternShapes: patternShapes, panelCuts: panelCuts, flat: flat, build: build, dxf: dxf, stack: stack, sheetFit: sheetFit,
+    clipAxis: clipAxis, clipRect: clipRect, area: area, bbox: bbox, perim: perim, inPoly: inPoly, circlePts: circlePts, fmt: fmt };
+});
+
+(function () {
+'use strict';
+function $(id) { return document.getElementById(id); }
+function num(v, d) { if (typeof v === 'number') return v; v = String(v).trim(); var m = v.match(/^(-?\d+)\s+(\d+)\/(\d+)$/); if (m) return (+m[1]) + (m[1][0] === '-' ? -1 : 1) * m[2] / m[3]; m = v.match(/^(-?\d+)\/(\d+)$/); if (m) return m[1] / m[2]; var x = parseFloat(v); return isFinite(x) ? x : d; }
+var KEY = 'krj-privacy-panel-v1', fmt = PP.fmt;
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+function merge(a, b) { for (var k in b) { if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) && a[k] && typeof a[k] === 'object') merge(a[k], b[k]); else if (k in a) a[k] = b[k]; } return a; }
+var S = PP.defaults();
+try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) merge(S, saved); } catch (e) {}
+var view = 'run', cur = 0, B = null, vb = null;
+
+function get(k) { return k.split('.').reduce(function (o, p) { return o[p]; }, S); }
+function set(k, v) { var p = k.split('.'), o = S; for (var i = 0; i < p.length - 1; i++) o = o[p[i]]; o[p[p.length - 1]] = v; }
+
+// materials
+$('mat').innerHTML = PP.MATERIALS.map(function (m) { return '<option value="' + m.id + '">' + m.name + '  (BD ' + m.bd.toFixed(3) + ')</option>'; }).join('');
+
+// pattern thumbnails
+function shapesPath(list, H) {
+  return list.map(function (h) {
+    if (h.c) { var x = h.c[0], y = H - h.c[1], r = h.r; return 'M' + (x - r).toFixed(3) + ' ' + y.toFixed(3) + 'a' + r.toFixed(3) + ' ' + r.toFixed(3) + ' 0 1 0 ' + (2 * r).toFixed(3) + ' 0a' + r.toFixed(3) + ' ' + r.toFixed(3) + ' 0 1 0 ' + (-2 * r).toFixed(3) + ' 0Z'; }
+    return 'M' + h.pts.map(function (q) { return q[0].toFixed(3) + ' ' + (H - q[1]).toFixed(3); }).join('L') + 'Z';
+  }).join('');
+}
+function thumbs() {
+  var groups = {}, html = '';
+  Object.keys(PP.PATTERNS).forEach(function (k) { var P = PP.PATTERNS[k]; (groups[P.group] = groups[P.group] || []).push(k); });
+  Object.keys(groups).forEach(function (g) {
+    html += '<div class="grp">' + g + '</div><div class="pats">';
+    groups[g].forEach(function (k) {
+      var P = PP.PATTERNS[k], Sz = P.size * (k === 'blocks' ? 0.22 : 1), bw = Sz * 3.2, bh = Sz * 1.6, w = Math.max(0.12 * Sz, 0.25);
+      var sh = P.make([-bw / 2, -bh / 2, bw / 2, bh / 2], Sz, w, { seed: 1, minHole: 0 }), reg = [-bw / 2, -bh / 2, bw / 2, bh / 2], out = [];
+      sh.forEach(function (h) { PP.clipRect(h.pts || PP.circlePts(h.c[0], h.c[1], h.r, 32), reg).forEach(function (p) { out.push({ pts: p }); }); });
+      var d = shapesPath(out.map(function (h) { return { pts: h.pts.map(function (q) { return [q[0] + bw / 2, q[1] + bh / 2]; }) }; }), bh);
+      html += '<div class="pat" data-p="' + k + '"><svg viewBox="0 0 ' + bw + ' ' + bh + '" preserveAspectRatio="xMidYMid slice"><rect width="' + bw + '" height="' + bh + '" fill="#9aa1a8"/><path d="' + d + '" fill="#0d0f10"/></svg>' + P.name + '</div>';
+    });
+    html += '</div>';
+  });
+  $('pats').innerHTML = html;
+  [].forEach.call(document.querySelectorAll('.pat'), function (el) { el.onclick = function () { S.pattern = el.dataset.p; sync(); go(); }; });
+}
+
+// inputs
+function sync() {
+  [].forEach.call(document.querySelectorAll('[data-k]'), function (el) { var v = get(el.dataset.k); if (el.type === 'checkbox') el.checked = !!v; else if (document.activeElement !== el) el.value = v; });
+  [].forEach.call(document.querySelectorAll('.pat'), function (el) { el.classList.toggle('on', el.dataset.p === S.pattern); });
+  [].forEach.call(document.querySelectorAll('#sizeSeg button'), function (b) { b.classList.toggle('on', b.dataset.v === S.sizeMode); });
+  [].forEach.call(document.querySelectorAll('#viewSeg button'), function (b) { b.classList.toggle('on', b.dataset.v === view); });
+  [].forEach.call(document.querySelectorAll('.sz-run,.sz-panel,.sz-list'), function (el) { el.style.display = el.classList.contains('sz-' + S.sizeMode) ? '' : 'none'; });
+  $('seedRow').style.display = (PP.PATTERNS[S.pattern] || {}).seeded ? '' : 'none';
+}
+[].forEach.call(document.querySelectorAll('[data-k]'), function (el) {
+  var ev = el.tagName === 'SELECT' || el.type === 'checkbox' ? 'change' : 'input';
+  el.addEventListener(ev, function () {
+    var k = el.dataset.k, old = get(k), v;
+    if (el.type === 'checkbox') v = el.checked; else if (typeof old === 'number') { v = num(el.value, NaN); if (!isFinite(v)) return; } else v = el.value;
+    set(k, v); go();
+  });
+});
+$('sizeSeg').onclick = function (e) { if (e.target.dataset.v) { S.sizeMode = e.target.dataset.v; sync(); go(); } };
+$('viewSeg').onclick = function (e) { if (e.target.dataset.v) { view = e.target.dataset.v; vb = null; sync(); draw(); } };
+$('fit').onclick = function () { vb = null; draw(); };
+
+var timer = null;
+function go() { clearTimeout(timer); timer = setTimeout(compute, 60); }
+function compute() {
+  var s = clone(S); s.panels = Math.max(1, Math.min(40, Math.round(s.panels)));
+  var P = PP.PATTERNS[s.pattern] || PP.PATTERNS.squares;
+  if (s.scale <= 0 || s.H <= 0) return;
+  try { B = PP.build(s); } catch (e) { $('warn').innerHTML = '<div class="warnbox">Error: ' + e.message + '</div>'; return; }
+  if (cur >= B.panels.length) cur = 0;
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  var L = B.layout;
+  $('sizeNote').textContent = B.panels.length + ' panel' + (B.panels.length > 1 ? 's' : '') + ': ' + L.W.map(function (w) { return fmt(w) + '"'; }).join(', ') + ' wide · run ' + fmt(L.runLen) + '" · ' + P.name + ' cell ' + fmt(B.cell) + '"';
+  tabs(); draw(); stats();
+}
+function tabs() {
+  $('tabs').innerHTML = B.panels.map(function (p, i) { return '<button class="btn sm' + (i === cur ? ' on' : '') + '" data-i="' + i + '">' + (i + 1) + '</button>'; }).join('');
+  [].forEach.call($('tabs').children, function (b) { b.onclick = function () { cur = +b.dataset.i; if (view === 'flat') vb = null; tabs(); draw(); stats(); }; });
+}
+
+// drawing
+function pathOf(list, H) { return shapesPath(list, H); }
+function draw() {
+  if (!B) return;
+  var svg = $('view'), s = B.s, out = '', W, Hh, pad = 4;
+  if (view === 'run') {
+    var L = B.layout; W = L.runLen; Hh = s.H;
+    // posts
+    B.panels.forEach(function (p, i) { if (i < B.panels.length - 1) out += '<rect x="' + (p.runX + p.W + s.gap * 0.15) + '" y="-3" width="' + s.gap * 0.7 + '" height="' + (Hh + 6) + '" fill="#4b5157"/>'; });
+    B.panels.forEach(function (p, i) {
+      var f = p.flat, cuts = f.cuts.map(function (h) { return h.c ? { c: [h.c[0] - f.ox + p.runX, h.c[1] - f.oy], r: h.r } : { pts: h.pts.map(function (q) { return [q[0] - f.ox + p.runX, q[1] - f.oy]; }) }; });
+      var face = 'M' + p.runX + ' 0h' + p.W + 'v' + Hh + 'h' + (-p.W) + 'Z';
+      out += '<path d="' + face + pathOf(cuts, Hh) + '" fill="' + (i === cur ? '#c3c9cf' : '#a3aab1') + '" fill-rule="evenodd" stroke="' + (i === cur ? '#ff8a4a' : 'none') + '" stroke-width="' + (W / 900) + '" data-i="' + i + '" style="cursor:pointer"/>';
+      out += '<text x="' + (p.runX + p.W / 2) + '" y="' + (Hh + 4.5) + '" fill="#9da2a8" font-size="' + Math.max(2.2, W / 110) + '" text-anchor="middle">' + (i + 1) + ' · ' + fmt(p.W) + '"</text>';
+    });
+    out += '<text x="0" y="-1.5" fill="#9da2a8" font-size="' + Math.max(2.2, W / 110) + '">' + fmt(W) + '" run × ' + fmt(Hh) + '" high (finished face, from the front)</text>';
+    $('legend').innerHTML = '<span><i style="background:#a3aab1"></i>metal (face)</span><span><i style="background:#4b5157"></i>post</span><span>Click a panel to pick it · wheel = zoom, drag = pan</span>';
+    pad = Math.max(4, W / 40);
+  } else {
+    var p = B.panels[cur], f = p.flat; W = f.W; Hh = f.H;
+    var cuts = f.cuts.concat(f.holes);
+    out += '<path d="' + pathOf([{ pts: f.outline }], Hh) + pathOf(cuts, Hh) + '" fill="#a3aab1" fill-rule="evenodd" stroke="#ff8a4a" stroke-width="' + (W / 1200) + '"/>';
+    var bd = f.bend, dash = 'stroke="#4aa3ff" stroke-width="' + (W / 700) + '" stroke-dasharray="' + W / 120 + ' ' + W / 200 + '"';
+    if (bd.left !== null) out += '<line x1="' + bd.left + '" y1="0" x2="' + bd.left + '" y2="' + Hh + '" ' + dash + '/>';
+    if (bd.right !== null) out += '<line x1="' + bd.right + '" y1="0" x2="' + bd.right + '" y2="' + Hh + '" ' + dash + '/>';
+    if (bd.bottom !== null) out += '<line x1="0" y1="' + (Hh - bd.bottom) + '" x2="' + W + '" y2="' + (Hh - bd.bottom) + '" ' + dash + '/>';
+    if (bd.top !== null) out += '<line x1="0" y1="' + (Hh - bd.top) + '" x2="' + W + '" y2="' + (Hh - bd.top) + '" ' + dash + '/>';
+    var fs = Math.max(1.2, Math.max(W, Hh) / 55);
+    out += '<text x="' + W / 2 + '" y="' + (Hh + fs * 1.6) + '" fill="#f1eee8" font-size="' + fs + '" text-anchor="middle">flat ' + fmt(W) + '"</text>';
+    out += '<text x="' + (-fs * 0.8) + '" y="' + Hh / 2 + '" fill="#f1eee8" font-size="' + fs + '" text-anchor="middle" transform="rotate(-90 ' + (-fs * 0.8) + ' ' + Hh / 2 + ')">flat ' + fmt(Hh) + '"</text>';
+    out += '<text x="0" y="' + (-fs * 0.7) + '" fill="#9da2a8" font-size="' + fs * 0.9 + '">Panel ' + (cur + 1) + ' flat pattern · ' + f.mat.name + ' · finished ' + fmt(p.W) + ' x ' + fmt(s.H) + '</text>';
+    $('legend').innerHTML = '<span><i style="background:#a3aab1"></i>metal</span><span><i style="background:#ff8a4a"></i>cut line</span><span><i style="background:#4aa3ff"></i>bend line (center of bend)</span><span>Wheel = zoom, drag = pan</span>';
+    pad = Math.max(W, Hh) / 18;
+  }
+  if (!vb) vb = [-pad, -pad, W + 2 * pad, Hh + 2 * pad];
+  svg.setAttribute('viewBox', vb.join(' '));
+  svg.innerHTML = out;
+}
+// pan / zoom / pick
+(function () {
+  var svg = $('view'), drag = null;
+  function pt(e) { var r = svg.getBoundingClientRect(), sc = Math.max(vb[2] / r.width, vb[3] / r.height); return { sc: sc, x: e.clientX, y: e.clientY }; }
+  svg.addEventListener('wheel', function (e) { if (!vb) return; e.preventDefault(); var r = svg.getBoundingClientRect(), k = e.deltaY > 0 ? 1.15 : 1 / 1.15, sc = Math.max(vb[2] / r.width, vb[3] / r.height);
+    var ox = vb[0] + (vb[2] - r.width * sc) / 2, oy = vb[1] + (vb[3] - r.height * sc) / 2, mx = ox + (e.clientX - r.left) * sc, my = oy + (e.clientY - r.top) * sc;
+    vb = [mx - (mx - vb[0]) * k, my - (my - vb[1]) * k, vb[2] * k, vb[3] * k]; svg.setAttribute('viewBox', vb.join(' ')); }, { passive: false });
+  svg.addEventListener('pointerdown', function (e) { if (!vb) return; drag = { p: pt(e), vb: vb.slice(), moved: false, t: e.target }; svg.setPointerCapture(e.pointerId); });
+  svg.addEventListener('pointermove', function (e) { if (!drag) return; var dx = e.clientX - drag.p.x, dy = e.clientY - drag.p.y; if (Math.abs(dx) + Math.abs(dy) > 3) drag.moved = true;
+    vb = [drag.vb[0] - dx * drag.p.sc, drag.vb[1] - dy * drag.p.sc, vb[2], vb[3]]; svg.setAttribute('viewBox', vb.join(' ')); });
+  svg.addEventListener('pointerup', function (e) { if (drag && !drag.moved && drag.t && drag.t.dataset && drag.t.dataset.i != null) { cur = +drag.t.dataset.i; tabs(); draw(); stats(); } drag = null; });
+})();
+
+function stats() {
+  var p = B.panels[cur], f = p.flat, tot = { cut: 0, pierce: 0, wt: 0 };
+  B.panels.forEach(function (q) { tot.cut += q.cutLen; tot.pierce += q.pierces; tot.wt += q.weight; });
+  var cells = [
+    ['Panel ' + (cur + 1) + ' flat', fmt(f.W) + ' x ' + fmt(f.H)],
+    ['Sheet', p.sheet || 'too big', !p.sheet],
+    ['Open area', Math.round(p.open * 100) + '%'],
+    ['Cut length', fmt(Math.round(p.cutLen / 12 * 10) / 10) + ' ft'],
+    ['Pierces', p.pierces],
+    ['Weight', fmt(Math.round(p.weight * 10) / 10) + ' lb'],
+    ['Whole run', fmt(Math.round(tot.cut / 12)) + ' ft · ' + tot.pierce + ' pierces'],
+    ['Run weight', fmt(Math.round(tot.wt)) + ' lb']
+  ];
+  $('stats').innerHTML = cells.map(function (c) { return '<div' + (c[2] ? ' class="bad"' : '') + '><b>' + c[1] + '</b><span>' + c[0] + '</span></div>'; }).join('');
+  var w = B.warn.slice();
+  B.panels.forEach(function (q) { q.warn.forEach(function (m) { w.push('Panel ' + (q.i + 1) + ': ' + m); }); });
+  w = w.filter(function (m, i) { return w.indexOf(m) === i; });
+  $('warn').innerHTML = w.length ? '<div class="warnbox"><ul>' + w.map(function (m) { return '<li>' + m + '</li>'; }).join('') + '</ul></div>'
+    : '<div class="okbox">One piece per panel: every cut is a separate hole inside a solid border, webs at least ' + fmt(S.web) + '".</div>';
+}
+
+// export
+function save(name, data, type) { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000); }
+function dxfOpts() { var m = $('dxfMode').value; return { lines: m === 'lines', circlesAsPoly: m === 'polyc', bends: $('dxfBends').checked }; }
+function base() { return 'Privacy panel ' + (PP.PATTERNS[S.pattern] || {}).name + ' ' + PP.material(S.mat).name.replace(/[^\w .-]/g, ''); }
+$('dlOne').onclick = function () { if (!B) return; var p = B.panels[cur]; save(base() + ' P' + (cur + 1) + ' ' + fmt(p.W) + 'x' + fmt(S.H) + '.dxf', PP.dxf(PP.stack([p]), dxfOpts()), 'application/dxf'); };
+$('dlAll').onclick = function () { if (!B) return; save(base() + ' all ' + B.panels.length + ' panels.dxf', PP.dxf(PP.stack(B.panels), dxfOpts()), 'application/dxf'); };
+$('dlSvg').onclick = function () { if (!B) return; var v = view; view = 'run'; var o = vb; vb = null; draw(); var svg = $('view').outerHTML.replace('<svg ', '<svg width="1600" '); view = v; vb = o; draw(); save(base() + ' run.svg', svg, 'image/svg+xml'); };
+$('saveJ').onclick = function () { save('privacy panel settings.json', JSON.stringify(S, null, 1), 'application/json'); };
+$('openJ').onclick = function () { $('file').click(); };
+$('file').onchange = function () { var f = this.files[0]; if (!f) return; f.text().then(function (t) { try { S = merge(PP.defaults(), JSON.parse(t)); vb = null; sync(); go(); } catch (e) { alert('Not a settings file'); } }); this.value = ''; };
+$('reset').onclick = function () { S = PP.defaults(); vb = null; sync(); go(); };
+
+thumbs(); sync(); compute();
+window.__pp = { get B() { return B; }, S: S };
+})();
+</script>
+</body>
+</html>

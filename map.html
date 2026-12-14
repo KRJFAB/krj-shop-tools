@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KRJ Shop Tools: How the tools connect</title>
+<style>
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#1d2126;color:#eef1f4;line-height:1.45}
+  main{max-width:1000px;margin:0 auto;padding:28px 20px 40px}
+  h1{font-size:26px;margin:0 0 4px}
+  h2{font-size:18px;margin:26px 0 8px;color:#f0a43a}
+  p.sub{margin:0 0 20px;color:#a7b0ba}
+  a{color:#f0a43a}
+  ul,ol{padding-left:22px;margin:6px 0}
+  li{margin:4px 0}
+  .btns{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 8px}
+  .btn{display:inline-block;background:#f0a43a;color:#1d2126;font-weight:600;text-decoration:none;padding:10px 16px;border-radius:8px}
+  .btn.alt{background:#2a3038;color:#eef1f4;border:1px solid #3a424c}
+  table{border-collapse:collapse;width:100%;font-size:15px}
+  td{border-top:1px solid #3a424c;padding:7px 8px;vertical-align:top}
+  td.d{white-space:nowrap;color:#a7b0ba;width:1%}
+  .card{background:#2a3038;border:1px solid #3a424c;border-radius:12px;padding:14px 16px;margin:10px 0}
+  footer{margin-top:30px;color:#77818c;font-size:13px}
+
+  .flow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin:12px 0}
+  .col h3{margin:0 0 8px;font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:#a7b0ba}
+  .n{background:#2a3038;border:1px solid #3a424c;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:14px}
+  .n>b{display:block;font-size:15px}
+  .n.data{border-left:4px solid #5aa0e6}
+  .n.tool{border-left:4px solid #f0a43a}
+  .n.out{border-left:4px solid #6cc28a}
+  .n.priv{border-left:4px solid #8a8f96;opacity:.85}
+  .n small{color:#a7b0ba}
+  @media (max-width:640px){.flow{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<h1>How the tools connect</h1>
+<p class="sub"><a href="./">All tools</a> · Data on the left feeds the tools in the middle, which make the outputs on the right.</p>
+<div class="flow">
+<div class="col"><h3>Shared data</h3>
+<div class="n data"><b>Material K factors (Google Sheets)</b><small>Bend Tests tab: measured K, radius and bend deduction per material, thickness and die. Feeds Brake Calc, Privacy Panel, Toolbox Builder (through Brake Calc) and the KRJ Sheet Metal material list in Onshape.</small></div>
+<div class="n data"><b>Steel + Aluminum price books (Google Sheets)</b><small>Category tabs plus a Quote tab per job. The Quote tab imports into the Shop Nester. Prices also feed the internal quote tools.</small></div>
+<div class="n data"><b>KRJ Press Brake Guide</b><small>Shop guide to bending, with our bend deduction table. Synced weekly from Material K factors.</small></div>
+</div>
+<div class="col"><h3>Tools</h3>
+<div class="n tool"><b>Brake Calc</b><small>Bend Tests tab of the <b>Material K factors</b> sheet (built-in copy; K and radius averaged per material, thickness and die). <a href="brake/about.html">About</a></small></div>
+<div class="n tool"><b>Shop Nester</b><small>A <b>price book .xlsx</b> (Quote tab and category tabs) when you import one. DXF parts from Onshape, Toolbox Builder, Sign Prep or Privacy Panel. <a href="nester/about.html">About</a></small></div>
+<div class="n tool"><b>Toolbox Builder</b><small>Brake Calc bend math, bend tests and bend sequence (built in). <a href="toolbox/about.html">About</a></small></div>
+<div class="n tool"><b>Sign Prep</b><small>Your image or DXF only. No shared data. <a href="sign/about.html">About</a></small></div>
+<div class="n tool"><b>Sign Generator</b><small>10 built-in fonts (SIL Open Font License). No shared data. <a href="sign-generator/about.html">About</a></small></div>
+<div class="n tool"><b>Privacy Panel</b><small>Bend deductions from the Bend Tests tab of the <b>Material K factors</b> sheet (built-in copy). <a href="privacy/about.html">About</a></small></div>
+<div class="n tool"><b>Onshape features (FeatureScript)</b><small>Toolboxes (basic, chest, crossover, slanted, slip tank combo, drawer box), shelf cabinet, stairs, spiral stairs, deck stairs, ladder, KRJ Sheet Metal, cut list table. Kept in Onshape, not on this site.</small></div>
+<div class="n priv"><b>Internal quote tools</b><small>Kept private, not on this site.</small></div>
+</div>
+<div class="col"><h3>Outputs</h3>
+<div class="n out"><b>Plasma DXFs (Cut EZG)</b><small>From Sign Prep, Sign Generator, Privacy Panel, Toolbox Builder and Onshape flat patterns. Nest them in the Shop Nester first if you want.</small></div>
+<div class="n out"><b>Saw cut lists</b><small>From the Shop Nester structural tab and the Onshape cut list tables.</small></div>
+<div class="n out"><b>Brake setups</b><small>Blank size, backgauge numbers and bend order from the Brake Calc and the Toolbox Builder drawings.</small></div>
+<div class="n out"><b>Onshape models + drawings</b><small>Built from the Onshape features, with the same KRJ bend numbers.</small></div>
+</div>
+</div>
+<h2>Keeping everything in step</h2>
+<div class="card">When shared data changes (bend tests, K factors, prices, rates) or a tool changes, every tool that uses it gets updated too, and each changed tool gets a dated line in its About page change log.</div>
+<footer>KRJ Custom Fabricating.</footer>
+</main>
+</body>
+</html>

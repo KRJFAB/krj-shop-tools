@@ -148,6 +148,7 @@ const TOOLS = [
     uses: ['Bend deductions from the Bend Tests tab of the **Material K factors** sheet (built-in copy).'],
     feeds: ['Flat DXFs for the plasma or the **Shop Nester**.'],
     log: [
+      ['2026-12-15', 'Added 3/8" steel (new bend row: R .36, bend deduction .675). Every bend test size is now in the material list.'],
       ['2026-12-15', 'v0.2: Rotate design setting and 10 more patterns (rounded squares, octagons, crosses, herringbone, basket weave, leaves, shards, ripples, sunburst, fade squares). Its patterns are also used by the Floor Drain Cover.'],
       ['2026-12-14', 'First version (v0.1) on this site. 1/8" steel has no bend test row yet; it uses the nearest gauge.'],
     ],

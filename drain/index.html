@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>KRJ Floor Drain Cover</title>
+<style>
+:root{--bg:#141618;--panel:#1d2023;--panel2:#262a2e;--ink:#f1eee8;--mute:#9da2a8;--line:#353a3f;--acc:#e8590c;--acc2:#ff8a4a;--ok:#4caf6a;--warn:#f0b429;--blue:#4aa3ff;--red:#ff4d4d}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,select,input{font:inherit;color:inherit}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--panel);border-bottom:3px solid var(--acc);position:sticky;top:0;z-index:5}
+header h1{font-size:20px;margin:0;font-weight:800;flex:1}header h1 span{color:var(--acc)}
+.badge{font-size:12px;padding:5px 10px;border-radius:20px;background:var(--panel2);border:1px solid var(--line);color:var(--warn);white-space:nowrap}
+main{padding:12px}
+.cols{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:12px;align-items:start}
+@media (max-width:860px){.cols{grid-template-columns:1fr}}
+section{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:12px}
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.08em;color:var(--mute);margin:0 0 8px;font-weight:700}
+h3{font-size:12px;color:var(--mute);margin:8px 0 4px;font-weight:700}
+.seg{display:flex;border:2px solid var(--line);border-radius:12px;overflow:hidden;margin:4px 0 8px}
+.seg button{flex:1;min-height:38px;border:0;background:var(--panel2);font-weight:700;cursor:pointer;font-size:13.5px;padding:4px 6px}
+.seg button.on{background:var(--acc);color:#fff}
+.row{display:flex;align-items:center;gap:8px;margin:5px 0}
+.row label{flex:1;font-size:14px}.row label small{display:block;color:var(--mute);font-size:12px}
+.row input,.row select{width:110px;min-height:38px;border-radius:10px;border:2px solid var(--line);background:var(--bg);padding:3px 8px;font-size:17px;font-weight:700}
+.row input[type=checkbox]{width:24px;min-height:24px}
+.row select{font-size:14px;width:170px}
+.row input:focus{border-color:var(--acc);outline:0}
+.row input.sm{width:70px}
+.note{color:var(--mute);font-size:12.5px;margin:6px 0}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.btn{min-height:42px;padding:5px 14px;border-radius:12px;border:2px solid var(--line);background:var(--panel2);font-weight:700;cursor:pointer;font-size:14px}
+.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+.btn.sm{min-height:34px;padding:3px 10px;font-size:13px}
+.btn.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.pats{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:6px}
+.pat{border:2px solid var(--line);border-radius:10px;background:var(--panel2);cursor:pointer;padding:4px;text-align:center;font-size:11px;color:var(--mute)}
+.pat svg{display:block;width:100%;height:56px;border-radius:6px;background:#0d0f10}
+.pat.on{border-color:var(--acc);color:var(--ink)}
+.grp{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin:8px 0 4px}
+.viewer{position:sticky;top:64px}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:8px}
+.toolbar .seg{margin:0;flex:0 1 auto}
+.toolbar .seg button{min-width:90px}
+#view{width:100%;height:min(62vh,720px);display:block;background:#0d0f10;border-radius:10px;border:1px solid var(--line);touch-action:none;cursor:grab}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:8px}
+.stats div{background:var(--panel2);border-radius:10px;padding:6px 8px}
+.stats b{display:block;font-size:18px}.stats span{font-size:12px;color:var(--mute)}
+.stats .bad b{color:var(--red)}
+.warnbox{margin:8px 0;padding:8px 10px;border-radius:10px;background:rgba(240,180,41,.13);border:1px solid var(--warn);font-size:13.5px}
+.warnbox ul{margin:0;padding-left:18px}
+.okbox{margin:8px 0;padding:8px 10px;border-radius:10px;background:rgba(76,175,106,.13);border:1px solid var(--ok);font-size:13.5px}
+.sides{display:flex;gap:10px;flex-wrap:wrap;font-size:14px}
+.fl{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.fl label{font-size:12px;color:var(--mute)}
+.fl input{width:100%;min-height:36px;border-radius:10px;border:2px solid var(--line);background:var(--bg);padding:3px 6px;font-size:16px;font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:12px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:4px;vertical-align:-2px}
+#tabs .btn{min-width:44px}
+.cut{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px}.cut td,.cut th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}.cut th{color:var(--mute);font-weight:700}
+.sub{border-left:3px solid var(--line);padding-left:8px;margin:4px 0}
+</style>
+</head>
+<body>
+<header><h1>KRJ <span>Floor Drain</span> Cover</h1><span class="badge">Hole → angle frame + cover → flat DXF · check before cutting</span></header>
+<main>
+<div class="cols">
+<div>
+  <section>
+    <h2>1 · Hole + angle frame</h2>
+    <div class="row"><label>Hole length (in)<small>inside of the hole = heel to heel of the angle frame</small></label><input data-k="L" inputmode="decimal"></div>
+    <div class="row"><label>Hole width (in)</label><input data-k="W" inputmode="decimal"></div>
+    <div class="row"><label>Angle frame<small>welded inside the hole; the cover sits on it</small></label><input type="checkbox" data-k="frame.on"></div>
+    <div class="sub fr">
+      <div class="row"><label>Angle leg (in)</label><input data-k="frame.leg" inputmode="decimal"></div>
+      <div class="row"><label>Angle thickness (in)</label><input data-k="frame.t" inputmode="decimal"></div>
+      <div class="row"><label>Angle set<small>leg down: flat leg set at the cover's depth · leg up: top of the angle flush with the floor</small></label><select data-k="frame.orient"><option value="down">Leg down</option><option value="up">Leg up (edge flush)</option></select></div>
+      <div class="row fr-up"><label>Fit flanges to the angle<small>flanged covers: flange height = leg − angle thickness, so the top is flush</small></label><input type="checkbox" data-k="frame.fitFlange"></div>
+      <div class="row"><label>Corners</label><select data-k="frame.cut"><option value="mitre">Mitred 45</option><option value="square">Square cut</option></select></div>
+    </div>
+    <div class="row"><label>Cover top below floor (in)<small>0 = flush</small></label><input data-k="recess" inputmode="decimal"></div>
+  </section>
+
+  <section>
+    <h2>2 · Cover</h2>
+    <div class="row"><label>Material<small>bend deduction from the KRJ bend tests</small></label><select data-k="cover.mat" id="cmat"></select></div>
+    <div class="seg" id="styleSeg"><button data-v="flat">Flat plate</button><button data-v="flanged">Flanges bent down</button></div>
+    <div class="row fl-only"><label>Flange height (in)<small>outside, top of the cover to the flange edge</small></label><input data-k="cover.flange" inputmode="decimal" id="flIn"></div>
+    <div class="row"><label>Clearance per side (in)<small>gap between the cover and the hole / angle</small></label><input data-k="cover.clear" inputmode="decimal"></div>
+    <div class="row fl-only"><label>Corner relief (in)</label><input data-k="cover.relief" inputmode="decimal"></div>
+  </section>
+
+  <section>
+    <h2>3 · Design</h2>
+    <div id="pats"></div>
+    <div class="sub p-pp">
+      <div class="row"><label>Design size %<small>100 = same size as the privacy panels</small></label><input data-k="pp.scale" inputmode="decimal"></div>
+      <div class="row"><label>Web (in)<small>metal left between cuts</small></label><input data-k="pp.web" inputmode="decimal"></div>
+      <div class="row"><label>Rotate design (deg)</label><input data-k="pp.rot" inputmode="decimal"></div>
+      <div class="row" id="seedRow"><label>Variation #</label><input data-k="pp.seed" inputmode="numeric"></div>
+    </div>
+    <div class="sub p-slots">
+      <div class="row"><label>Slots run</label><select data-k="slot.dir"><option value="L">Along the length</option><option value="W">Along the width</option></select></div>
+      <div class="row"><label>Slot width (in)</label><input data-k="slot.w" inputmode="decimal"></div>
+      <div class="row"><label>Slot length (in)<small>about; stretched so the rows fill evenly</small></label><input data-k="slot.len" inputmode="decimal"></div>
+      <div class="row"><label>Web between rows (in)</label><input data-k="slot.web" inputmode="decimal"></div>
+      <div class="row"><label>Web between slot ends (in)</label><input data-k="slot.end" inputmode="decimal"></div>
+      <div class="row"><label>Round ends</label><input type="checkbox" data-k="slot.round"></div>
+      <div class="row"><label>Stagger rows</label><input type="checkbox" data-k="slot.stagger"></div>
+    </div>
+    <div class="sub p-holes">
+      <div class="row"><label>Hole dia (in)</label><input data-k="hole.d" inputmode="decimal"></div>
+      <div class="row"><label>Spacing, center to center (in)</label><input data-k="hole.pitch" inputmode="decimal"></div>
+      <div class="row"><label>Staggered</label><input type="checkbox" data-k="hole.stagger"></div>
+    </div>
+    <div class="sub p-squares">
+      <div class="row"><label>Square size (in)</label><input data-k="sq.size" inputmode="decimal"></div>
+      <div class="row"><label>Spacing, center to center (in)</label><input data-k="sq.pitch" inputmode="decimal"></div>
+    </div>
+    <div class="row"><label>Border auto<small>solid band covers the angle seat + 1/4"</small></label><input type="checkbox" data-k="borderAuto"></div>
+    <div class="row" id="bRow"><label>Border (in)<small>solid edge from the cover edge to the design</small></label><input data-k="border" inputmode="decimal"></div>
+    <div class="row p-pp"><label>At the border</label><select data-k="edge"><option value="clip">Cut off at border</option><option value="whole">Whole shapes only (centred)</option></select></div>
+    <div class="row p-pp"><label>Smallest cut (in)</label><input data-k="minHole" inputmode="decimal"></div>
+    <div class="row"><label>Lift slots<small>2 finger slots near the ends</small></label><input type="checkbox" data-k="lift.on"></div>
+    <div class="sub lf"><div class="row"><label>Slot width x length (in)</label><input class="sm" data-k="lift.w" inputmode="decimal"><input class="sm" data-k="lift.len" inputmode="decimal"></div>
+    <div class="row"><label>In from the border (in)</label><input data-k="lift.inset" inputmode="decimal"></div></div>
+  </section>
+
+  <section>
+    <h2>4 · Drain pan (optional)</h2>
+    <div class="row"><label>Make a pan<small>one blank: bottom + 4 walls folded up, top flange out, corners welded</small></label><input type="checkbox" data-k="pan.on"></div>
+    <div class="sub pn">
+      <div class="row"><label>Depth (in)<small>floor to inside bottom</small></label><input data-k="pan.D" inputmode="decimal"></div>
+      <div class="row"><label>Material</label><select data-k="pan.mat" id="pmat"></select></div>
+      <div class="row"><label>Top flange out (in)<small>from the inside of the wall, 0 = none</small></label><input data-k="pan.flange" inputmode="decimal"></div>
+      <div class="row"><label>Corner gap (in)</label><input data-k="pan.cornerGap" inputmode="decimal"></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>5 · Export</h2>
+    <div class="row"><label>DXF entities<small>try LINE if Cut EZG won't read polylines</small></label><select id="dxfMode"><option value="poly">Polylines + circles</option><option value="polyc">Polylines only</option><option value="lines">LINE segments</option></select></div>
+    <div class="row"><label>Bend lines on a BEND layer<small>off = cut file only (safer)</small></label><input type="checkbox" id="dxfBends"></div>
+    <div class="btns"><button class="btn pri" id="dlCover">DXF: cover</button><button class="btn" id="dlPan">DXF: pan</button><button class="btn" id="dlAll">DXF: all parts</button><button class="btn" id="dlCut">Cut list (.txt)</button></div>
+    <div class="btns" style="margin-top:8px"><button class="btn sm" id="saveJ">Save settings</button><button class="btn sm" id="openJ">Open settings</button><button class="btn sm" id="reset">Reset</button></div>
+    <input type="file" id="file" accept=".json" hidden>
+    <p class="note">DXF: R12, inches, flat pattern, layer CUT. Holes first, outside perimeter last. No kerf offset (Cut EZG does it). Flanged cover: flat = top + 2 × (flange − BD), corners notched to the bend lines.</p>
+  </section>
+</div>
+
+<div class="viewer">
+  <section>
+    <div class="toolbar">
+      <div class="seg" id="viewSeg"><button data-v="top">Cover</button><button data-v="flat">Cover flat</button><button data-v="sec">Section</button><button data-v="pan">Pan flat</button></div>
+      <button class="btn sm" id="fit">Fit</button>
+    </div>
+    <svg id="view" xmlns="http://www.w3.org/2000/svg"></svg>
+    <div class="legend" id="legend"></div>
+    <div class="stats" id="stats"></div>
+    <div id="cutlist"></div>
+    <div id="warn"></div>
+  </section>
+</div>
+</div>
+</main>
+<script>
+var FD_BEND_CSV = "Material,Thickness T (in),V-Die (in),V-Die #,Inside R (in),Strip Length L (in),Leg A (in),Leg B (in),BD (in),½ BD (in),BA (in),K-Factor,Date,Notes\r\nSTEEL,,,,,,,,,,,,,\r\nSteel,0.048,0.5,1,0.12,6.005,3.015,3.108,0.118,0.059,0.218,0.3913147995,,\r\nSteel,0.06,0.5,1,0.1,5.965,2.983,3.11,0.128,0.064,0.192,0.3705166049,,\r\nSteel,0.06,1.0,2,0.1,5.96,3.13,2.95,0.12,0.06,0.2,0.4553992412,,\r\nSteel,0.075,0.5,1,0.1,5.973,3.114,3.0,0.141,0.0705,0.209,0.4407137657,,\r\nSteel,0.075,1.0,2,0.15,5.97,3.126,3.008,0.164,0.082,0.286,0.4276433986,2026-12-01,\r\nSteel,0.105,1.0,2,0.11,5.995,3.05,3.133,0.188,0.094,0.242,0.4196379516,,\r\nSteel,0.135,1.0,2,0.11,5.99,3.08,3.14,0.23,0.115,0.26,0.4112677097,,\r\nSteel,0.1875,1.5,3,0.188,6.0,3.217,3.127,0.344,0.172,0.407,0.3792226526,,\r\nSteel,0.25,2.0,4,0.219,6.0,3.25,3.19,0.44,0.22,0.498,0.3921465866,,\r\nSteel,,,,,,,,,,,,,\r\nSteel,,,,,,,,,,,,,\r\nSteel,,,,,,,,,,,,,\r\nSteel,,,,,,,,,,,,,\r\nSteel,,,,,,,,,,,,,\r\n,,,,,,,,,,,,,\r\n,,,,,,,,,,,,,\r\nSTEEL CHECKER PLATE (SCP),,,,,,,,,,,,,\r\nSCP,0.125,1.0,2,0.09,5.99,3.045,3.158,0.213,0.1065,0.217,0.3851719248,,\r\nSCP,0.188,1.5,3,0.188,6.01,3.177,3.155,0.322,0.161,0.43,0.4560984155,,\r\nSCP,0.25,2.0,4,0.218,6.015,3.263,3.175,0.423,0.2115,0.513,0.4343437729,,\r\nSCP,,,,,,,,,,,,,\r\nSCP,,,,,,,,,,,,,\r\nSCP,,,,,,,,,,,,,\r\nSCP,,,,,,,,,,,,,\r\nSCP,,,,,,,,,,,,,\r\n,,,,,,,,,,,,,\r\n,,,,,,,,,,,,,\r\nALUMINUM,,,,,,,,,,,,,\r\nAluminum,0.06,0.5,1,0.06,5.982,3.1,2.99,0.108,0.054,0.132,0.4005634992,,\r\nAluminum,0.08,0.5,1,0.05,5.99,3.002,3.11,0.122,0.061,0.138,0.4731691073,,\r\nAluminum,0.08,1.0,2,0.066,5.99,3.02,3.1,0.13,0.065,0.162,0.464155039,,\r\nAluminum,0.125,1.0,2,0.1,5.995,3.15,3.05,0.205,0.1025,0.245,0.4477747538,,\r\nAluminum,0.1875,1.5,3,0.15,5.996,3.11,3.2,0.314,0.157,0.361,0.4257052684,,\r\nAluminum,0.25,2.0,4,0.188,6.032,3.26,3.18,0.408,0.204,0.468,0.4397522139,,\r\nAluminum,,,,,,,,,,,,,\r\nAluminum,,,,,,,,,,,,,\r\nAluminum,,,,,,,,,,,,,\r\nAluminum,,,,,,,,,,,,,\r\nAluminum,,,,,,,,,,,,,\r\n,,,,,,,,,,,,,\r\n,,,,,,,,,,,,,\r\nALUMINUM CHECKER PLATE (ACP),,,,,,,,,,,,,\r\nACP,0.06,0.5,1,0.06,5.99,3.004,3.098,0.112,0.056,0.128,0.3581221811,,\r\nACP,0.08,1.0,2,0.07,5.99,3.13,3.006,0.146,0.073,0.154,0.3504930618,,\r\nACP,0.125,1.0,2,0.07,5.992,3.061,3.125,0.194,0.097,0.196,0.4382198031,,\r\nACP,0.1875,1.5,3,0.17,6.01,3.21,3.1,0.3,0.15,0.415,0.5023850962,,\r\nACP,0.25,2.0,4,0.25,6.015,3.175,3.271,0.431,0.2155,0.569,0.4489466019,,\r\nACP,,,,,,,,,,,,,\r\nACP,,,,,,,,,,,,,\r\nACP,,,,,,,,,,,,,\r\nACP,,,,,,,,,,,,,\r\nACP,,,,,,,,,,,,,\r\n";
+// KRJ Privacy Panel engine: patterns -> panels (border, flanges, holes) -> flat pattern -> DXF.
+// Units: inches. Coordinates: x right, y up. Pure functions, no DOM (runs in node for tests).
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.PP = factory();
+})(this, function () {
+  'use strict';
+
+  // ---------- KRJ bend tests (Bend Tests tab of "Material K factors"): thickness, inside R, measured bend deduction BD
+  // BD = outside leg A + outside leg B - flat strip length, for a 90 deg bend.
+  var MATERIALS = [
+    { id: 's18', name: 'Steel 18 ga (.048)', t: 0.048, r: 0.12, bd: 0.118, dens: 0.2836 },
+    { id: 's16', name: 'Steel 16 ga (.060)', t: 0.06, r: 0.1, bd: 0.12, dens: 0.2836 },
+    { id: 's14', name: 'Steel 14 ga (.075)', t: 0.075, r: 0.15, bd: 0.164, dens: 0.2836 },
+    { id: 's12', name: 'Steel 12 ga (.105)', t: 0.105, r: 0.11, bd: 0.188, dens: 0.2836 },
+    { id: 's10', name: 'Steel 10 ga (.135)', t: 0.135, r: 0.11, bd: 0.23, dens: 0.2836 },
+    { id: 's316', name: 'Steel 3/16', t: 0.1875, r: 0.188, bd: 0.344, dens: 0.2836 },
+    { id: 's14in', name: 'Steel 1/4', t: 0.25, r: 0.219, bd: 0.44, dens: 0.2836 },
+    { id: 'a060', name: 'Aluminum .060', t: 0.06, r: 0.06, bd: 0.108, dens: 0.0975 },
+    { id: 'a080', name: 'Aluminum .080', t: 0.08, r: 0.066, bd: 0.13, dens: 0.0975 },
+    { id: 'a125', name: 'Aluminum 1/8', t: 0.125, r: 0.1, bd: 0.205, dens: 0.0975 },
+    { id: 'a316', name: 'Aluminum 3/16', t: 0.1875, r: 0.15, bd: 0.314, dens: 0.0975 },
+    { id: 'a14', name: 'Aluminum 1/4', t: 0.25, r: 0.188, bd: 0.408, dens: 0.0975 }
+  ];
+  function material(id) { for (var i = 0; i < MATERIALS.length; i++) if (MATERIALS[i].id === id) return MATERIALS[i]; return MATERIALS[2]; }
+
+  var SHEETS = [[60, 120], [48, 96]];
+
+  // ---------- small geometry helpers
+  function area(p) { var s = 0; for (var i = 0, n = p.length; i < n; i++) { var a = p[i], b = p[(i + 1) % n]; s += a[0] * b[1] - b[0] * a[1]; } return s / 2; }
+  function perim(p) { var s = 0; for (var i = 0, n = p.length; i < n; i++) { var a = p[i], b = p[(i + 1) % n]; s += Math.hypot(b[0] - a[0], b[1] - a[1]); } return s; }
+  function bbox(p) { var b = [Infinity, Infinity, -Infinity, -Infinity]; for (var i = 0; i < p.length; i++) { var q = p[i]; if (q[0] < b[0]) b[0] = q[0]; if (q[1] < b[1]) b[1] = q[1]; if (q[0] > b[2]) b[2] = q[0]; if (q[1] > b[3]) b[3] = q[1]; } return b; }
+  function rect(x0, y0, x1, y1) { return [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; }
+  function circlePts(cx, cy, r, n) { n = n || Math.max(24, Math.min(96, Math.round(r * 40))); var o = []; for (var i = 0; i < n; i++) { var a = 2 * Math.PI * i / n; o.push([cx + r * Math.cos(a), cy + r * Math.sin(a)]); } return o; }
+  function ccw(p) { return area(p) < 0 ? p.slice().reverse() : p; }
+  function dedupe(p) { var o = []; for (var i = 0; i < p.length; i++) { var q = p[i], l = o[o.length - 1]; if (!l || Math.abs(l[0] - q[0]) > 1e-9 || Math.abs(l[1] - q[1]) > 1e-9) o.push(q); } while (o.length > 1 && Math.abs(o[0][0] - o[o.length - 1][0]) < 1e-9 && Math.abs(o[0][1] - o[o.length - 1][1]) < 1e-9) o.pop(); return o; }
+  function inPoly(pt, p) { var c = false; for (var i = 0, j = p.length - 1; i < p.length; j = i++) { var a = p[i], b = p[j]; if ((a[1] > pt[1]) !== (b[1] > pt[1]) && pt[0] < (b[0] - a[0]) * (pt[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; }
+
+  // Convex clip (Sutherland-Hodgman) by half-plane dot(p, n) <= c. Only for convex subjects.
+  function clipConvex(p, nx, ny, c) {
+    var o = [];
+    for (var i = 0, n = p.length; i < n; i++) {
+      var a = p[i], b = p[(i + 1) % n], da = a[0] * nx + a[1] * ny - c, db = b[0] * nx + b[1] * ny - c;
+      if (da <= 0) o.push(a);
+      if ((da < 0 && db > 0) || (da > 0 && db < 0)) { var t = da / (da - db); o.push([a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]); }
+    }
+    return o;
+  }
+
+  // Clip any simple polygon to an axis line, keeping one side. Concave shapes can split into several pieces,
+  // so the pieces are rebuilt properly (no zero-width "bridges" along the clip line that would cut real metal).
+  function clipAxis(p, axis, val, keepGreater) {
+    val += 1.37e-7; // keeps generated vertices off the line
+    var oth = 1 - axis, n = p.length;
+    function ins(q) { return keepGreater ? q[axis] >= val : q[axis] <= val; }
+    var allIn = true, anyIn = false, start = -1;
+    for (var i = 0; i < n; i++) { if (ins(p[i])) anyIn = true; else { allIn = false; if (start < 0) start = i; } }
+    if (allIn) return [p];
+    if (!anyIn) return [];
+    var chains = [], cur = null;
+    for (var k = 0; k < n; k++) {
+      var a = p[(start + k) % n], b = p[(start + k + 1) % n], ia = ins(a), ib = ins(b);
+      if (ia !== ib) {
+        var t = (val - a[axis]) / (b[axis] - a[axis]), x = [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])];
+        x[axis] = val;
+        if (!ia) { cur = [x]; } else { cur.push(x); chains.push(cur); cur = null; }
+      }
+      if (ib && cur) cur.push(b);
+    }
+    // crossings sorted along the line; consecutive pairs are inside segments
+    var pts = [];
+    chains.forEach(function (c, ci) { pts.push({ v: c[0][oth], c: ci, entry: true }); pts.push({ v: c[c.length - 1][oth], c: ci, entry: false }); });
+    pts.sort(function (u, w) { return u.v - w.v; });
+    var nextChain = {};
+    for (var j = 0; j + 1 < pts.length; j += 2) {
+      var u = pts[j], w = pts[j + 1];
+      if (!u.entry && w.entry) nextChain[u.c] = w.c; else if (u.entry && !w.entry) nextChain[w.c] = u.c;
+      else { nextChain[u.entry ? w.c : u.c] = u.entry ? u.c : w.c; }
+    }
+    var used = {}, out = [];
+    for (var s = 0; s < chains.length; s++) {
+      if (used[s]) continue;
+      var poly = [], c = s, guard = 0;
+      while (!used[c] && guard++ < 10000) { used[c] = true; poly = poly.concat(chains[c]); c = nextChain[c]; if (c === undefined) break; }
+      poly = dedupe(poly);
+      if (poly.length >= 3 && Math.abs(area(poly)) > 1e-9) out.push(poly);
+    }
+    return out;
+  }
+  function clipRect(p, r) {
+    var cur = [p];
+    [[0, r[0], true], [0, r[2], false], [1, r[1], true], [1, r[3], false]].forEach(function (cl) {
+      var nx = []; cur.forEach(function (q) { nx = nx.concat(clipAxis(q, cl[0], cl[1], cl[2])); }); cur = nx;
+    });
+    return cur;
+  }
+
+  // ---------- deterministic randomness (same design everywhere along the run)
+  function hash(a, b, c) {
+    var h = (Math.imul(a | 0, 374761393) + Math.imul(b | 0, 668265263) + Math.imul(c | 0, 2147483647)) | 0;
+    h = Math.imul(h ^ (h >>> 13), 1274126177); h ^= h >>> 16;
+    return (h >>> 0) / 4294967296;
+  }
+  function rng(seed) { var s = seed >>> 0; return function () { s = (s + 0x6D2B79F5) | 0; var t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+  function chaikin(p, it) { for (var k = 0; k < it; k++) { var o = []; for (var i = 0; i < p.length; i++) { var a = p[i], b = p[(i + 1) % p.length]; o.push([0.75 * a[0] + 0.25 * b[0], 0.75 * a[1] + 0.25 * b[1]], [0.25 * a[0] + 0.75 * b[0], 0.25 * a[1] + 0.75 * b[1]]); } p = o; } return p; }
+  function scaleAbout(p, cx, cy, f) { return p.map(function (q) { return [cx + (q[0] - cx) * f, cy + (q[1] - cy) * f]; }); }
+
+
+  // inset a convex CCW polygon by d (every edge moves in by d)
+  function insetConvex(p, d) {
+    p = ccw(p); var o = p;
+    for (var i = 0, n = p.length; i < n && o.length >= 3; i++) {
+      var a = p[i], b = p[(i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy); if (L < 1e-12) continue;
+      var nx = -dy / L, ny = dx / L; // inward (left of CCW edge)
+      o = clipConvex(o, -nx, -ny, -(a[0] * nx + a[1] * ny) - d);
+    }
+    return o.length >= 3 ? o : null;
+  }
+  function rotPts(p, a) { var c = Math.cos(a), s = Math.sin(a); return p.map(function (q) { return [q[0] * c - q[1] * s, q[0] * s + q[1] * c]; }); }
+  function rotShape(h, a) { return h.c ? { c: rotPts([h.c], a)[0], r: h.r } : { pts: rotPts(h.pts, a) }; }
+  // bbox that covers bb after turning it back by -a (so a pattern made there and turned by +a covers bb)
+  function rotBB(bb, a) { return bbox(rotPts([[bb[0], bb[1]], [bb[2], bb[1]], [bb[2], bb[3]], [bb[0], bb[3]]], -a)); }
+  function arcPts(cx, cy, r, a0, a1, step) { var n = Math.max(2, Math.ceil(Math.abs(a1 - a0) * r / (step || 0.25))), o = []; for (var i = 0; i <= n; i++) { var t = a0 + (a1 - a0) * i / n; o.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]); } return o; }
+  function sector(r0, r1, a0, a1) { return arcPts(0, 0, r1, a0, a1).concat(arcPts(0, 0, r0, a1, a0)); }
+  function lens(L, h) { var R = (L * L / 4 + h * h) / (2 * h), k = R - h, t = Math.asin(L / 2 / R); return arcPts(0, -k, R, Math.PI / 2 + t, Math.PI / 2 - t, L / 24).slice(0, -1).concat(arcPts(0, k, R, -Math.PI / 2 + t, -Math.PI / 2 - t, L / 24).slice(0, -1)).reverse(); }
+  function roundRect(h, rc) { var o = []; [[h - rc, h - rc, 0], [-h + rc, h - rc, 1], [-h + rc, -h + rc, 2], [h - rc, -h + rc, 3]].forEach(function (c) { o = o.concat(arcPts(c[0], c[1], rc, c[2] * Math.PI / 2, (c[2] + 1) * Math.PI / 2, rc / 6).slice(0, -1)); }); return o; }
+  function moved(p, x, y) { return p.map(function (q) { return [q[0] + x, q[1] + y]; }); }
+
+  // ---------- patterns. Each makes cut-out shapes (holes) covering box bb=[x0,y0,x1,y1] in pattern coords.
+  // S = cell size (in) at the current scale, w = web (min metal between cuts). Shapes: {pts:[[x,y]..]} or {c:[x,y], r}
+  function range(a0, a1, step, off) { var i0 = Math.floor((a0 - (off || 0)) / step) - 1, i1 = Math.ceil((a1 - (off || 0)) / step) + 1, o = []; for (var i = i0; i <= i1; i++) o.push(i); return o; }
+
+  var PATTERNS = {
+    squares: { name: 'Squares', group: 'Geometric', size: 4, make: function (bb, S, w) {
+      var o = [], h = (S - w) / 2; if (h <= 0) return o;
+      range(bb[0], bb[2], S).forEach(function (i) { range(bb[1], bb[3], S).forEach(function (j) { var x = i * S, y = j * S; o.push({ pts: rect(x - h, y - h, x + h, y + h) }); }); });
+      return o; } },
+    diamonds: { name: 'Diamonds', group: 'Geometric', size: 5, make: function (bb, S, w) {
+      var o = [], h = S / 2 - w / Math.SQRT2; if (h <= 0) return o;
+      range(bb[0], bb[2], S / 2).forEach(function (i) { range(bb[1], bb[3], S / 2).forEach(function (j) { if ((i + j) & 1) return; var x = i * S / 2, y = j * S / 2; o.push({ pts: [[x + h, y], [x, y + h], [x - h, y], [x, y - h]] }); }); });
+      return o; } },
+    hexagons: { name: 'Honeycomb', group: 'Geometric', size: 4, make: function (bb, S, w) {
+      var o = [], R = S / 2, Ri = R - w / Math.sqrt(3), dy = Math.sqrt(3) * R; if (Ri <= 0) return o;
+      range(bb[0], bb[2], 1.5 * R).forEach(function (i) { range(bb[1], bb[3], dy).forEach(function (j) {
+        var x = i * 1.5 * R, y = j * dy + ((i & 1) ? dy / 2 : 0), p = [];
+        for (var k = 0; k < 6; k++) { var a = Math.PI / 3 * k; p.push([x + Ri * Math.cos(a), y + Ri * Math.sin(a)]); }
+        o.push({ pts: p }); }); });
+      return o; } },
+    circles: { name: 'Circles', group: 'Geometric', size: 3, make: function (bb, S, w) {
+      var o = [], r = (S - w) / 2; if (r <= 0) return o;
+      range(bb[0], bb[2], S).forEach(function (i) { range(bb[1], bb[3], S).forEach(function (j) { o.push({ c: [i * S, j * S], r: r }); }); });
+      return o; } },
+    dots: { name: 'Staggered dots', group: 'Geometric', size: 2.5, make: function (bb, S, w) {
+      var o = [], r = (S - w) / 2, dy = S * Math.sqrt(3) / 2; if (r <= 0) return o;
+      range(bb[1], bb[3], dy).forEach(function (j) { range(bb[0], bb[2], S).forEach(function (i) { o.push({ c: [i * S + ((j & 1) ? S / 2 : 0), j * dy], r: r }); }); });
+      return o; } },
+    triangles: { name: 'Triangles', group: 'Geometric', size: 5, make: function (bb, S, w) {
+      var o = [], a = S, h = a * Math.sqrt(3) / 2, rin = a / (2 * Math.sqrt(3)), f = (rin - w / 2) / rin; if (f <= 0) return o;
+      range(bb[1], bb[3], h).forEach(function (j) { range(bb[0], bb[2], a).forEach(function (i) {
+        var x = i * a + ((j & 1) ? a / 2 : 0), y = j * h;
+        var up = [[x, y], [x + a, y], [x + a / 2, y + h]], dn = [[x + a / 2, y + h], [x + a, y], [x + 1.5 * a, y + h]];
+        [up, dn].forEach(function (t) { var cx = (t[0][0] + t[1][0] + t[2][0]) / 3, cy = (t[0][1] + t[1][1] + t[2][1]) / 3; o.push({ pts: ccw(scaleAbout(t, cx, cy, f)) }); }); }); });
+      return o; } },
+    stars: { name: 'Stars', group: 'Geometric', size: 4, make: function (bb, S, w) {
+      var o = [], Ro = (S - w) / 2, Ri = Ro * 0.45, dy = S * Math.sqrt(3) / 2; if (Ro <= 0) return o;
+      range(bb[1], bb[3], dy).forEach(function (j) { range(bb[0], bb[2], S).forEach(function (i) {
+        var x = i * S + ((j & 1) ? S / 2 : 0), y = j * dy, p = [];
+        for (var k = 0; k < 10; k++) { var a = Math.PI / 2 + Math.PI * k / 5, r = k & 1 ? Ri : Ro; p.push([x + r * Math.cos(a), y + r * Math.sin(a)]); }
+        o.push({ pts: p }); }); });
+      return o; } },
+    quatrefoil: { name: 'Quatrefoil', group: 'Geometric', size: 4, make: function (bb, S, w) {
+      var o = [], E = (S - w) / 2, a = 0.42 * E, r = 0.58 * E; if (E <= 0) return o;
+      var cs = [[a, 0], [0, a], [-a, 0], [0, -a]], shape = [];
+      cs.forEach(function (c) { for (var k = 0; k < 48; k++) { var t = 2 * Math.PI * k / 48, p = [c[0] + r * Math.cos(t), c[1] + r * Math.sin(t)];
+        if (cs.every(function (d) { return d === c || Math.hypot(p[0] - d[0], p[1] - d[1]) >= r - 1e-9; })) shape.push(p); } });
+      shape.sort(function (p, q) { return Math.atan2(p[1], p[0]) - Math.atan2(q[1], q[0]); });
+      range(bb[0], bb[2], S).forEach(function (i) { range(bb[1], bb[3], S).forEach(function (j) { var x = i * S, y = j * S; o.push({ pts: shape.map(function (p) { return [p[0] + x, p[1] + y]; }) }); }); });
+      return o; } },
+    hslats: { name: 'Horizontal slats', group: 'Geometric', size: 4, make: function (bb, S, w) {
+      var o = [], P = S / 2, h = (P - w) / 2; if (h <= 0) return o;
+      range(bb[1], bb[3], P).forEach(function (j) { o.push({ pts: rect(bb[0] - 1, j * P - h, bb[2] + 1, j * P + h) }); });
+      return o; } },
+    vslats: { name: 'Vertical slats', group: 'Geometric', size: 4, make: function (bb, S, w) {
+      var o = [], P = S / 2, h = (P - w) / 2; if (h <= 0) return o;
+      range(bb[0], bb[2], P).forEach(function (i) { o.push({ pts: rect(i * P - h, bb[1] - 1, i * P + h, bb[3] + 1) }); });
+      return o; } },
+    bricks: { name: 'Bricks', group: 'Geometric', size: 4, make: function (bb, S, w) {
+      var o = [], P = S / 2, L = 1.5 * S; if (P - w <= 0) return o;
+      range(bb[1], bb[3], P).forEach(function (j) { var off = (j & 1) ? L / 2 : 0; range(bb[0], bb[2], L, off).forEach(function (i) { var x = i * L + off; o.push({ pts: rect(x + w / 2, j * P + w / 2, x + L - w / 2, j * P + P - w / 2) }); }); });
+      return o; } },
+    chevron: { name: 'Chevron', group: 'Geometric', size: 4, make: function (bb, S, w) {
+      var o = [], P = S / 2, A = S / 4, lam = S, th = P - w * Math.SQRT2; if (th <= 0) return o;
+      function z(x) { var u = ((x / lam) % 1 + 1) % 1; return A * (u < 0.5 ? 4 * u - 1 : 3 - 4 * u); }
+      var xs = []; range(bb[0], bb[2], lam / 2).forEach(function (i) { xs.push(i * lam / 2); });
+      range(bb[1] - A, bb[3] + A, P).forEach(function (j) {
+        var top = xs.map(function (x) { return [x, z(x) + j * P + th / 2]; }), bot = xs.map(function (x) { return [x, z(x) + j * P - th / 2]; });
+        o.push({ pts: bot.concat(top.reverse()) }); });
+      return o; } },
+
+    rsquares: { name: 'Rounded squares', group: 'Geometric', size: 4, make: function (bb, S, w) {
+      var o = [], h = (S - w) / 2; if (h <= 0) return o; var shape = roundRect(h, h * 0.35);
+      range(bb[0], bb[2], S).forEach(function (i) { range(bb[1], bb[3], S).forEach(function (j) { o.push({ pts: moved(shape, i * S, j * S) }); }); });
+      return o; } },
+    octagons: { name: 'Octagons', group: 'Geometric', size: 5, make: function (bb, S, w) {
+      var o = [], a = S / (1 + Math.SQRT2), oct = [], dia = [[a / Math.SQRT2, 0], [0, a / Math.SQRT2], [-a / Math.SQRT2, 0], [0, -a / Math.SQRT2]];
+      for (var k = 0; k < 8; k++) { var t = Math.PI / 8 + k * Math.PI / 4, R = S / 2 / Math.cos(Math.PI / 8); oct.push([R * Math.cos(t), R * Math.sin(t)]); }
+      var O = insetConvex(oct, w / 2), D = insetConvex(dia, w / 2);
+      range(bb[0], bb[2], S).forEach(function (i) { range(bb[1], bb[3], S).forEach(function (j) {
+        if (O) o.push({ pts: moved(O, i * S, j * S) }); if (D) o.push({ pts: moved(D, i * S + S / 2, j * S + S / 2) }); }); });
+      return o; } },
+    crosses: { name: 'Crosses', group: 'Geometric', size: 4.5, make: function (bb, S, w) {
+      var o = [], u = S / 3, c = (u - w) / 2, e = 1.5 * u - w / 2; if (c <= 0) return o;
+      var plus = [[c, -c], [e, -c], [e, c], [c, c], [c, e], [-c, e], [-c, c], [-e, c], [-e, -c], [-c, -c], [-c, -e], [c, -e]];
+      // plus-sign tiling: centers on the lattice (2u, u), (-u, 2u)
+      var r = Math.max(Math.abs(bb[0]), Math.abs(bb[2]), Math.abs(bb[1]), Math.abs(bb[3])) / u + 4, R = Math.ceil(r / 2) + 2;
+      for (var i = -R; i <= R; i++) for (var j = -R; j <= R; j++) { var x = (2 * i - j) * u, y = (i + 2 * j) * u; if (x < bb[0] - S || x > bb[2] + S || y < bb[1] - S || y > bb[3] + S) continue; o.push({ pts: moved(plus, x, y) }); }
+      return o; } },
+    herringbone: { name: 'Herringbone', group: 'Geometric', size: 4, make: function (bb, S, w) {
+      var o = [], a = S / 2, ang = Math.PI / 4, B = rotBB(bb, ang); if (a - w <= 0) return o;
+      var H = insetConvex(rect(0, 0, 2 * a, a), w / 2), V = insetConvex(rect(0, a, a, 3 * a), w / 2);
+      // staircase of one flat + one upright brick, repeated along (a,a) and (2a,-2a)
+      var ks = [], ms = [];
+      [[B[0], B[1]], [B[2], B[1]], [B[2], B[3]], [B[0], B[3]]].forEach(function (q) { ks.push((q[0] + q[1]) / (2 * a)); ms.push((q[0] - q[1]) / (4 * a)); });
+      for (var k = Math.floor(Math.min.apply(0, ks)) - 3; k <= Math.ceil(Math.max.apply(0, ks)) + 3; k++)
+        for (var m = Math.floor(Math.min.apply(0, ms)) - 2; m <= Math.ceil(Math.max.apply(0, ms)) + 2; m++) {
+          var x = (k + 2 * m) * a, y = (k - 2 * m) * a;
+          o.push({ pts: rotPts(moved(H, x, y), ang) }, { pts: rotPts(moved(V, x, y), ang) });
+        }
+      return o; } },
+    basket: { name: 'Basket weave', group: 'Geometric', size: 4, make: function (bb, S, w) {
+      var o = [], hf = S / 2; if (hf - w <= 0) return o;
+      range(bb[0], bb[2], S).forEach(function (i) { range(bb[1], bb[3], S).forEach(function (j) {
+        var x = i * S, y = j * S, rs = ((i + j) & 1) ? [rect(x, y, x + hf, y + S), rect(x + hf, y, x + S, y + S)] : [rect(x, y, x + S, y + hf), rect(x, y + hf, x + S, y + S)];
+        rs.forEach(function (r) { var q = insetConvex(r, w / 2); if (q) o.push({ pts: q }); }); }); });
+      return o; } },
+    leaves: { name: 'Leaves', group: 'Geometric', size: 4, make: function (bb, S, w) {
+      var o = [], L = S * 1.2 - w, h = L * 0.3; if (L <= 0) return o; var lf = lens(L, h);
+      var up = rotPts(lf, Math.PI / 4), dn = rotPts(lf, -Math.PI / 4);
+      range(bb[0], bb[2], S).forEach(function (i) { range(bb[1], bb[3], S).forEach(function (j) { o.push({ pts: moved(((i + j) & 1) ? dn : up, i * S, j * S) }); }); });
+      return o; } },
+    // ---- abstract
+    cells: { name: 'Organic cells', group: 'Abstract', size: 4, seeded: true, make: function (bb, S, w, o) { return voronoi(bb, S, w, o.seed, 0); } },
+    pebbles: { name: 'Pebbles', group: 'Abstract', size: 4, seeded: true, make: function (bb, S, w, o) { return voronoi(bb, S, w, o.seed, 3); } },
+    shards: { name: 'Shards', group: 'Abstract', size: 5, seeded: true, make: function (bb, S, w, opt) {
+      var o = [], J = 0.28, hy = S * Math.sqrt(3) / 2;
+      function pt(i, j) { return [(i + ((j & 1) ? 0.5 : 0) + (hash(i, j, opt.seed + 5) - 0.5) * 2 * J) * S, (j + (hash(j, i, opt.seed + 11) - 0.5) * 2 * J) * hy]; }
+      range(bb[0], bb[2], S).forEach(function (i) { range(bb[1], bb[3], hy).forEach(function (j) {
+        var a = pt(i, j), b = pt(i + 1, j), c, d;
+        if (j & 1) { c = pt(i + 1, j + 1); d = pt(i, j + 1); } else { c = pt(i, j + 1); d = pt(i - 1, j + 1); }
+        [[a, b, c], (j & 1) ? [a, c, d] : [a, c, d]].forEach(function (t) { var q = insetConvex(t, w / 2); if (q && Math.abs(area(q)) > 0.02 * S * S) o.push({ pts: q }); });
+      }); });
+      return o; } },
+    ripples: { name: 'Ripples', group: 'Abstract', size: 4, make: function (bb, S, w) {
+      var o = [], P = S / 2, rmax = Math.max(Math.hypot(bb[0], bb[1]), Math.hypot(bb[2], bb[1]), Math.hypot(bb[0], bb[3]), Math.hypot(bb[2], bb[3])) + P;
+      if (P - w <= 0) return o;
+      o.push({ c: [0, 0], r: P - w / 2 });
+      for (var k = 1; k * P < rmax; k++) {
+        var r0 = k * P + w / 2, r1 = (k + 1) * P - w / 2, rm = (r0 + r1) / 2;
+        if (rm + P < Math.min(Math.abs(bb[0]), Math.abs(bb[2]), Math.abs(bb[1]), Math.abs(bb[3])) * 0 - 1) continue;
+        var n = Math.max(3, Math.round(2 * Math.PI * rm / (3 * S))), g = w / r0, st = (k & 1) ? Math.PI / n : 0;
+        for (var i = 0; i < n; i++) { var a0 = st + 2 * Math.PI * i / n + g / 2, a1 = st + 2 * Math.PI * (i + 1) / n - g / 2; o.push({ pts: sector(r0, r1, a0, a1) }); }
+      }
+      return o; } },
+    sunburst: { name: 'Sunburst', group: 'Abstract', size: 4, make: function (bb, S, w) {
+      var o = [], N = 40, da = 2 * Math.PI / N, rmax = Math.max(Math.hypot(bb[0], bb[1]), Math.hypot(bb[2], bb[1]), Math.hypot(bb[0], bb[3]), Math.hypot(bb[2], bb[3])) + S;
+      var r = S * 0.75; o.push({ c: [0, 0], r: r - w / 2 });
+      for (var k = 0; r < rmax; k++) {
+        while (r * da > 2.2 * S) { N *= 2; da /= 2; } // keep cells about the same size far out
+        var r1 = r * (1 + da * 1.6) + S * 0.15, g0 = (w / 2) / (r + w / 2), st = (k & 1) ? da / 2 : 0;
+        if ((r1 - r) - w > 0 && da - 2 * g0 > 0) for (var i = 0; i < N; i++) o.push({ pts: sector(r + w / 2, r1 - w / 2, st + i * da + g0, st + (i + 1) * da - g0) });
+        r = r1;
+      }
+      return o; } },
+    fade: { name: 'Fade squares', group: 'Abstract', size: 3, make: function (bb, S, w, opt) {
+      var o = [], hmax = (S - w) / 2, half = Math.max(Math.abs(bb[0]), Math.abs(bb[2])) - S, hmin = (opt.minHole || 0.25) / 2; if (hmax <= 0) return o;
+      range(bb[0], bb[2], S).forEach(function (i) { var t = Math.max(0, 1 - Math.abs(i * S) / Math.max(half, S)), h = hmax * (0.12 + 0.88 * t);
+        if (h < hmin) return; range(bb[1], bb[3], S).forEach(function (j) { o.push({ pts: rect(i * S - h, j * S - h, i * S + h, j * S + h) }); }); });
+      return o; } },
+    waves: { name: 'Waves', group: 'Abstract', size: 4, make: function (bb, S, w) {
+      var o = [], P = S / 2, A = S * 0.3, lam = 2 * S, slope = 2 * Math.PI * A / lam, th = P - w * Math.sqrt(1 + slope * slope); if (th <= 0) return o;
+      var xs = [], st = lam / 32; for (var x = Math.floor((bb[0] - lam) / st) * st; x <= bb[2] + lam; x += st) xs.push(x);
+      range(bb[1] - A, bb[3] + A, P).forEach(function (j) {
+        var top = xs.map(function (x) { return [x, A * Math.sin(2 * Math.PI * x / lam) + j * P + th / 2]; });
+        var bot = xs.map(function (x) { return [x, A * Math.sin(2 * Math.PI * x / lam) + j * P - th / 2]; });
+        o.push({ pts: bot.concat(top.reverse()) }); });
+      return o; } },
+    halftone: { name: 'Halftone waves', group: 'Abstract', size: 2.5, make: function (bb, S, w, opt) {
+      var o = [], rmax = (S - w) / 2, dy = S * Math.sqrt(3) / 2, rmin = Math.max(opt.minHole || 0.25, 0) / 2; if (rmax <= 0) return o;
+      range(bb[1], bb[3], dy).forEach(function (j) { range(bb[0], bb[2], S).forEach(function (i) {
+        var x = i * S + ((j & 1) ? S / 2 : 0), y = j * dy, g = 0.5 + 0.5 * Math.sin(2 * Math.PI * x / (12 * S) + 2 * Math.PI * y / (20 * S));
+        var r = rmax * (0.15 + 0.85 * g); if (r >= rmin) o.push({ c: [x, y], r: r }); }); });
+      return o; } },
+    rain: { name: 'Rain (random slots)', group: 'Abstract', size: 4, seeded: true, make: function (bb, S, w, opt) {
+      var o = [], P = S / 3, h = (P - w) / 2; if (h <= 0) return o;
+      range(bb[0], bb[2], P).forEach(function (i) { var R = rng(hash(i, 7, opt.seed) * 4294967296), y = bb[1] - S * 3 * R();
+        while (y < bb[3] + S) { var L = S * (0.8 + 2.4 * R()); o.push({ pts: rect(i * P - h, y, i * P + h, y + L) }); y += L + w + S * 0.6 * R(); } });
+      return o; } },
+    blocks: { name: 'Blocks (random)', group: 'Abstract', size: 6, seeded: true, make: function (bb, S, w, opt) {
+      var o = [], R = rng(opt.seed * 7919 + 13), minD = Math.max(S * 0.5, w * 2);
+      (function split(x0, y0, x1, y1, d) {
+        var W = x1 - x0, H = y1 - y0;
+        if (d > 0 && ((W < S * 2.2 && H < S * 2.2) || (R() < 0.18 && W < S * 4 && H < S * 4))) { if (W - w > 0 && H - w > 0) o.push({ pts: rect(x0 + w / 2, y0 + w / 2, x1 - w / 2, y1 - w / 2) }); return; }
+        var vert = W / (W + H) > R();
+        var L = vert ? W : H; if (L < 2 * minD) { vert = !vert; L = vert ? W : H; }
+        if (L < 2 * minD) { if (W - w > 0 && H - w > 0) o.push({ pts: rect(x0 + w / 2, y0 + w / 2, x1 - w / 2, y1 - w / 2) }); return; }
+        var c = minD + R() * (L - 2 * minD);
+        if (vert) { split(x0, y0, x0 + c, y1, d + 1); split(x0 + c, y0, x1, y1, d + 1); } else { split(x0, y0, x1, y0 + c, d + 1); split(x0, y0 + c, x1, y1, d + 1); }
+      })(bb[0] - w / 2, bb[1] - w / 2, bb[2] + w / 2, bb[3] + w / 2, 0);
+      return o; } }
+  };
+
+  function voronoi(bb, S, w, seed, smooth) {
+    var o = [], J = 0.42;
+    function site(i, j) { return [(i + 0.5 + (hash(i, j, seed) - 0.5) * 2 * J) * S, (j + 0.5 + (hash(j, i, seed + 99) - 0.5) * 2 * J) * S]; }
+    range(bb[0], bb[2], S).forEach(function (i) { range(bb[1], bb[3], S).forEach(function (j) {
+      var p = site(i, j), cell = rect(p[0] - 2 * S, p[1] - 2 * S, p[0] + 2 * S, p[1] + 2 * S);
+      for (var di = -2; di <= 2; di++) for (var dj = -2; dj <= 2; dj++) {
+        if (!di && !dj) continue;
+        var q = site(i + di, j + dj), dx = q[0] - p[0], dy = q[1] - p[1], L = Math.hypot(dx, dy); if (L < 1e-9) continue;
+        var nx = dx / L, ny = dy / L, c = ((p[0] + q[0]) / 2) * nx + ((p[1] + q[1]) / 2) * ny - w / 2;
+        cell = clipConvex(cell, nx, ny, c); if (cell.length < 3) break;
+      }
+      if (cell.length >= 3 && Math.abs(area(cell)) > 0.01 * S * S) o.push({ pts: ccw(smooth ? chaikin(cell, smooth) : cell) });
+    }); });
+    return o;
+  }
+
+  // ---------- run + panels
+  function defaults() {
+    return {
+      pattern: 'hexagons', scale: 100, rot: 0, web: 0.75, seed: 1, offX: 0, offY: 0, align: 'center',
+      panels: 3, sizeMode: 'run', run: 300, panelW: 96, widths: '', H: 56, gap: 4, flow: 'through',
+      border: 2, edge: 'clip', minHole: 0.25,
+      mat: 's14', fl: { top: 1, bottom: 1, left: 1, right: 1 }, relief: 0.03,
+      holes: { on: true, where: 'flange', dia: 0.3125, spacing: 12, endIn: 2, sides: { top: false, bottom: false, left: true, right: true } }
+    };
+  }
+
+  // finished face widths of each panel
+  function panelWidths(s) {
+    var n = Math.max(1, Math.round(s.panels));
+    if (s.sizeMode === 'list') {
+      var l = String(s.widths || '').split(/[ ,;]+/).map(parseFloat).filter(function (v) { return v > 0; });
+      if (l.length) return l;
+    }
+    if (s.sizeMode === 'run') return Array.apply(null, Array(n)).map(function () { return (s.run - (n - 1) * s.gap) / n; });
+    return Array.apply(null, Array(n)).map(function () { return s.panelW; });
+  }
+
+  // pattern-space x of each panel's left edge. 'through': the gap at each post uses up pattern too;
+  // 'butt': the pattern carries on at the next panel as if the panels touched.
+  function layout(s) {
+    var W = panelWidths(s), xs = [], x = 0, runX = [], rx = 0;
+    W.forEach(function (w, i) { xs.push(x); runX.push(rx); x += w + (s.flow === 'butt' ? 0 : s.gap); rx += w + s.gap; });
+    var patLen = x - (s.flow === 'butt' ? 0 : s.gap), runLen = rx - s.gap;
+    var cx = s.align === 'left' ? s.border : patLen / 2;
+    return { W: W, patX: xs, runX: runX, patLen: patLen, runLen: runLen, cx: cx };
+  }
+
+  // Shapes for the whole run (pattern coords: 0 = left edge of first panel, y = 0 at bottom)
+  function patternShapes(s, L) {
+    var P = PATTERNS[s.pattern] || PATTERNS.squares, S = P.size * s.scale / 100;
+    var ox = L.cx + s.offX, oy = s.H / 2 + s.offY;
+    var bb = [-S - ox, -S - oy, L.patLen + S - ox, s.H + S - oy], ang = (+s.rot || 0) * Math.PI / 180;
+    var raw = P.make(ang ? rotBB(bb, ang) : bb, S, s.web, { seed: s.seed | 0, minHole: s.minHole });
+    if (ang) raw = raw.map(function (h) { return rotShape(h, ang); });
+    return raw.map(function (h) { return h.c ? { c: [h.c[0] + ox, h.c[1] + oy], r: h.r } : { pts: h.pts.map(function (q) { return [q[0] + ox, q[1] + oy]; }) }; });
+  }
+
+  function segDist(p, a, b) { var dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy, t = L ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L : 0; t = Math.max(0, Math.min(1, t)); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); }
+  function polyGap(A, B) { var m = Infinity, i, k; if (!A.length || !B.length) return Infinity;
+    for (i = 0; i < A.length; i++) for (k = 0; k < B.length; k++) m = Math.min(m, segDist(A[i], B[k], B[(k + 1) % B.length]), segDist(B[k], A[i], A[(i + 1) % A.length]));
+    return m; }
+  function shapeBB(h) { return h.c ? [h.c[0] - h.r, h.c[1] - h.r, h.c[0] + h.r, h.c[1] + h.r] : bbox(h.pts); }
+
+  // Cut-outs of one panel, in finished-face coords (0..W, 0..H)
+  function panelCuts(s, shapes, x0, W) {
+    var b = s.border, reg = [x0 + b, b, x0 + W - b, s.H - b], out = [], dropped = 0;
+    if (reg[2] - reg[0] <= 0 || reg[3] - reg[1] <= 0) return { cuts: out, dropped: 0 };
+    shapes.forEach(function (h) {
+      var B = shapeBB(h);
+      if (B[2] <= reg[0] || B[0] >= reg[2] || B[3] <= reg[1] || B[1] >= reg[3]) return;
+      var inside = B[0] >= reg[0] && B[2] <= reg[2] && B[1] >= reg[1] && B[3] <= reg[3];
+      if (inside) { out.push(h.c ? { c: [h.c[0] - x0, h.c[1]], r: h.r } : { pts: h.pts.map(function (q) { return [q[0] - x0, q[1]]; }) }); return; }
+      if (s.edge === 'whole') return;
+      var pieces = clipRect(h.pts || circlePts(h.c[0], h.c[1], h.r), reg);
+      // a concave shape cut by the border can leave a thin sliver of metal between its pieces: drop the smaller piece
+      if (pieces.length > 1) {
+        pieces.sort(function (a, b) { return Math.abs(area(b)) - Math.abs(area(a)); });
+        pieces = pieces.filter(function (p, i) { for (var j = 0; j < i; j++) if (polyGap(p, pieces[j]) < s.web * 0.95) { dropped++; pieces[i] = []; return false; } return true; });
+      }
+      pieces.forEach(function (p) {
+        var bb = bbox(p);
+        if (Math.min(bb[2] - bb[0], bb[3] - bb[1]) < s.minHole || Math.abs(area(p)) < s.minHole * s.minHole) { dropped++; return; }
+        out.push({ pts: p.map(function (q) { return [q[0] - x0, q[1]]; }) });
+      });
+    });
+    out = out.filter(function (h) { if (h.c ? 2 * h.r < s.minHole : false) { dropped++; return false; } return true; });
+    return { cuts: out, dropped: dropped };
+  }
+
+  // Flat pattern for one panel. Flange sizes are outside dims (face outside to flange edge).
+  // Flat offset of the face: x_flat = x_finished + F - BD on a flanged side.
+  function flat(s, W, cuts) {
+    var m = material(s.mat), fl = s.fl, F = { top: +fl.top || 0, bottom: +fl.bottom || 0, left: +fl.left || 0, right: +fl.right || 0 };
+    var off = function (k) { return F[k] > 0 ? F[k] - m.bd : 0; };
+    var ox = off('left'), oy = off('bottom');
+    var FW = W + off('left') + off('right'), FH = s.H + off('bottom') + off('top');
+    // bend lines (center of the bend) in flat coords
+    var bend = { left: F.left > 0 ? F.left - m.bd / 2 : null, right: F.right > 0 ? FW - (F.right - m.bd / 2) : null,
+      bottom: F.bottom > 0 ? F.bottom - m.bd / 2 : null, top: F.top > 0 ? FH - (F.top - m.bd / 2) : null };
+    // outline with corner notches where two flanges meet (notch to the bend lines + relief)
+    var g = s.relief || 0, outl = [];
+    // go CCW from bottom-left
+    var BL = (bend.left !== null && bend.bottom !== null), BR = (bend.right !== null && bend.bottom !== null), TR = (bend.right !== null && bend.top !== null), TL = (bend.left !== null && bend.top !== null);
+    if (BL) outl.push([0, bend.bottom + g], [bend.left + g, bend.bottom + g], [bend.left + g, 0]); else outl.push([0, 0]);
+    if (BR) outl.push([bend.right - g, 0], [bend.right - g, bend.bottom + g], [FW, bend.bottom + g]); else outl.push([FW, 0]);
+    if (TR) outl.push([FW, bend.top - g], [bend.right - g, bend.top - g], [bend.right - g, FH]); else outl.push([FW, FH]);
+    if (TL) outl.push([bend.left + g, FH], [bend.left + g, bend.top - g], [0, bend.top - g]); else outl.push([0, FH]);
+    // holes
+    var holes = [], H = s.holes, warn = [];
+    if (H && H.on && H.dia > 0) {
+      ['bottom', 'top', 'left', 'right'].forEach(function (side) {
+        if (!H.sides[side]) return;
+        var vert = side === 'left' || side === 'right', onFl = H.where === 'flange' && F[side] > 0, pos, a0, a1;
+        if (onFl) {
+          // middle of the straight part of the flange (edge to start of bend)
+          var straight = F[side] - (m.r + m.t);
+          if (straight < H.dia + 0.25) warn.push(side + ' flange is too short for ' + fmt(H.dia) + '" holes');
+          var fromEdge = Math.max(straight / 2, 0);
+          pos = side === 'left' ? fromEdge : side === 'bottom' ? fromEdge : side === 'right' ? FW - fromEdge : FH - fromEdge;
+          // along the flange: between the neighbouring bend lines (or the ends)
+          if (vert) { a0 = bend.bottom !== null ? bend.bottom + g : 0; a1 = bend.top !== null ? bend.top - g : FH; }
+          else { a0 = bend.left !== null ? bend.left + g : 0; a1 = bend.right !== null ? bend.right - g : FW; }
+        } else {
+          var bc = s.border / 2;
+          if (s.border < H.dia + 2 * 0.25) warn.push('border is narrow for ' + fmt(H.dia) + '" holes on the ' + side);
+          pos = side === 'left' ? ox + bc : side === 'bottom' ? oy + bc : side === 'right' ? ox + W - bc : oy + s.H - bc;
+          if (vert) { a0 = oy; a1 = oy + s.H; } else { a0 = ox; a1 = ox + W; }
+        }
+        var A0 = a0 + H.endIn, A1 = a1 - H.endIn, len = A1 - A0;
+        if (len < 0) return;
+        var n = Math.max(2, Math.round(len / Math.max(H.spacing, 0.5)) + 1); if (len < 1e-6) n = 1;
+        for (var i = 0; i < n; i++) { var a = n === 1 ? A0 : A0 + len * i / (n - 1); holes.push({ c: vert ? [pos, a] : [a, pos], r: H.dia / 2, side: side, step: n > 1 ? len / (n - 1) : 0 }); }
+      });
+    }
+    var pc = cuts.map(function (h) { return h.c ? { c: [h.c[0] + ox, h.c[1] + oy], r: h.r } : { pts: h.pts.map(function (q) { return [q[0] + ox, q[1] + oy]; }) }; });
+    return { W: FW, H: FH, outline: outl, cuts: pc, holes: holes, bend: bend, ox: ox, oy: oy, mat: m, F: F, warn: warn };
+  }
+
+  function fmt(v) { return (Math.round(v * 1000) / 1000).toString(); }
+
+  function sheetFit(W, H) {
+    for (var i = 0; i < SHEETS.length; i++) { var s = SHEETS[SHEETS.length - 1 - i]; if ((W <= s[0] && H <= s[1]) || (W <= s[1] && H <= s[0])) return s[0] + 'x' + s[1]; }
+    return null;
+  }
+
+  // ---------- everything for the whole run
+  function build(s) {
+    var L = layout(s), shapes = patternShapes(s, L), m = material(s.mat), warn = [];
+    var panels = L.W.map(function (W, i) {
+      var pc = panelCuts(s, shapes, L.patX[i], W), f = flat(s, W, pc.cuts);
+      var openA = 0, cutLen = perim(f.outline), pierces = 1;
+      f.cuts.forEach(function (h) { if (h.c) { openA += Math.PI * h.r * h.r; cutLen += 2 * Math.PI * h.r; } else { openA += Math.abs(area(h.pts)); cutLen += perim(h.pts); } pierces++; });
+      f.holes.forEach(function (h) { cutLen += 2 * Math.PI * h.r; pierces++; });
+      var faceA = W * s.H, flatA = Math.abs(area(f.outline)) - f.holes.reduce(function (a, h) { return a + Math.PI * h.r * h.r; }, 0) - openA;
+      var fit = sheetFit(f.W, f.H), pw = [];
+      if (!fit) pw.push('flat ' + fmt(f.W) + ' x ' + fmt(f.H) + ' is bigger than a 60x120 sheet');
+      return { i: i, W: W, runX: L.runX[i], patX: L.patX[i], flat: f, open: openA / faceA, cutLen: cutLen, pierces: pierces,
+        weight: flatA * m.t * m.dens, sheet: fit, dropped: pc.dropped, warn: pw.concat(f.warn) };
+    });
+    // checks
+    var P = PATTERNS[s.pattern] || PATTERNS.squares, S = P.size * s.scale / 100;
+    if (s.web < 1.5 * m.t) warn.push('web ' + fmt(s.web) + '" is thin for ' + m.name + ' (keep it at least ' + fmt(1.5 * m.t) + '")');
+    if (s.web < 0.25) warn.push('webs under 1/4" tend to warp or burn away on the plasma');
+    var anyF = ['top', 'bottom', 'left', 'right'].some(function (k) { return (+s.fl[k] || 0) > 0; });
+    if (anyF && s.border < m.r + m.t + 0.25) warn.push('border ' + fmt(s.border) + '" puts cuts too close to the bends (keep it over ' + fmt(m.r + m.t + 0.25) + '")');
+    if (s.minHole < m.t) warn.push('smallest cut is under the metal thickness; plasma holes smaller than the thickness come out poor');
+    if (L.W.some(function (w) { return w <= 2 * s.border; }) || s.H <= 2 * s.border) warn.push('border is wider than the panel; no room for the design');
+    if (!panels.some(function (p) { return p.flat.cuts.length; })) warn.push('no pattern cuts fit; check scale, web and border');
+    if (P.make === PATTERNS.chevron.make && S / 2 - s.web * Math.SQRT2 <= 0) warn.push('web too wide for this chevron size');
+    return { s: s, layout: L, panels: panels, warn: warn, cell: S, mat: m };
+  }
+
+  // ---------- output
+  function dxf(items, opts) {
+    opts = opts || {};
+    var o = [], ext = [0, 0, 0, 0];
+    function w(c, v) { o.push(String(c), String(v)); }
+    function f(x) { return (Math.round(x * 1e5) / 1e5).toString(); }
+    items.forEach(function (it) { ext[2] = Math.max(ext[2], it.dx + it.f.W); ext[3] = Math.max(ext[3], it.dy + it.f.H); });
+    w(0, 'SECTION'); w(2, 'HEADER'); w(9, '$ACADVER'); w(1, 'AC1009'); w(9, '$INSUNITS'); w(70, 1);
+    w(9, '$EXTMIN'); w(10, 0); w(20, 0); w(30, 0); w(9, '$EXTMAX'); w(10, f(ext[2])); w(20, f(ext[3])); w(30, 0); w(0, 'ENDSEC');
+    w(0, 'SECTION'); w(2, 'TABLES');
+    w(0, 'TABLE'); w(2, 'LTYPE'); w(70, 1); w(0, 'LTYPE'); w(2, 'CONTINUOUS'); w(70, 0); w(3, 'Solid line'); w(72, 65); w(73, 0); w(40, 0); w(0, 'ENDTAB');
+    w(0, 'TABLE'); w(2, 'LAYER'); w(70, 2); w(0, 'LAYER'); w(2, 'CUT'); w(70, 0); w(62, 7); w(6, 'CONTINUOUS');
+    w(0, 'LAYER'); w(2, 'BEND'); w(70, 0); w(62, 3); w(6, 'CONTINUOUS'); w(0, 'ENDTAB');
+    w(0, 'ENDSEC');
+    w(0, 'SECTION'); w(2, 'ENTITIES');
+    function poly(pts, dx, dy, layer) {
+      if (opts.lines) { for (var i = 0; i < pts.length; i++) { var a = pts[i], b = pts[(i + 1) % pts.length]; w(0, 'LINE'); w(8, layer); w(10, f(a[0] + dx)); w(20, f(a[1] + dy)); w(30, 0); w(11, f(b[0] + dx)); w(21, f(b[1] + dy)); w(31, 0); } return; }
+      w(0, 'POLYLINE'); w(8, layer); w(66, 1); w(70, 1); w(10, 0); w(20, 0); w(30, 0);
+      pts.forEach(function (q) { w(0, 'VERTEX'); w(8, layer); w(10, f(q[0] + dx)); w(20, f(q[1] + dy)); w(30, 0); });
+      w(0, 'SEQEND'); w(8, layer);
+    }
+    function circ(h, dx, dy) {
+      if (opts.circlesAsPoly || opts.lines) return poly(circlePts(h.c[0], h.c[1], h.r, 72), dx, dy, 'CUT');
+      w(0, 'CIRCLE'); w(8, 'CUT'); w(10, f(h.c[0] + dx)); w(20, f(h.c[1] + dy)); w(30, 0); w(40, f(h.r));
+    }
+    items.forEach(function (it) {
+      var F = it.f, dx = it.dx, dy = it.dy;
+      // inside cuts first (mounting holes, then the design), outside perimeter last
+      F.holes.forEach(function (h) { circ(h, dx, dy); });
+      F.cuts.forEach(function (h) { if (h.c) circ(h, dx, dy); else poly(h.pts, dx, dy, 'CUT'); });
+      poly(F.outline, dx, dy, 'CUT');
+      if (opts.bends) {
+        var B = F.bend;
+        [['left', 0], ['right', 0], ['bottom', 1], ['top', 1]].forEach(function (k) {
+          var v = B[k[0]]; if (v === null) return;
+          var a = k[1] === 0 ? [[v, 0], [v, F.H]] : [[0, v], [F.W, v]];
+          w(0, 'LINE'); w(8, 'BEND'); w(10, f(a[0][0] + dx)); w(20, f(a[0][1] + dy)); w(30, 0); w(11, f(a[1][0] + dx)); w(21, f(a[1][1] + dy)); w(31, 0);
+        });
+      }
+    });
+    w(0, 'ENDSEC'); w(0, 'EOF');
+    return o.join('\r\n') + '\r\n';
+  }
+
+  // Panels stacked 1" apart (bottom up) for one DXF
+  function stack(panels, gap) { var y = 0; return panels.map(function (p) { var it = { f: p.flat, dx: 0, dy: y }; y += p.flat.H + (gap == null ? 1 : gap); return it; }); }
+
+  return { MATERIALS: MATERIALS, material: material, PATTERNS: PATTERNS, SHEETS: SHEETS, defaults: defaults, panelWidths: panelWidths, layout: layout,
+    patternShapes: patternShapes, panelCuts: panelCuts, flat: flat, build: build, dxf: dxf, stack: stack, sheetFit: sheetFit,
+    clipAxis: clipAxis, clipRect: clipRect, area: area, bbox: bbox, perim: perim, inPoly: inPoly, circlePts: circlePts, fmt: fmt };
+});
+
+// KRJ Floor Drain engine: drain pan (one blank, bottom + 4 walls folded up) + grate/cover -> flat patterns -> DXF.
+// Units: inches. Pure functions, no DOM (runs in node for tests). Needs PP (privacy panel engine) for the
+// pattern library + clipping, and the KRJ bend tests CSV (Bend Tests tab of "Material K factors", same copy
+// the Brake Calc uses) for inside R + bend deduction.
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('../../privacy-panel/src/pp-engine.js'));
+  else root.FD = factory(root.PP);
+})(this, function (PP) {
+  'use strict';
+
+  // ---------- materials from the bend tests CSV
+  var DENS = { Steel: 0.2836, SCP: 0.2836, Aluminum: 0.0975, ACP: 0.0975 };
+  var LONG = { Steel: 'Steel', SCP: 'Steel checker', Aluminum: 'Aluminum', ACP: 'Alum. checker' };
+  var GA = { '0.048': '18 ga', '0.06': '16 ga', '0.075': '14 ga', '0.105': '12 ga', '0.135': '10 ga', '0.125': '1/8', '0.1875': '3/16', '0.188': '3/16', '0.25': '1/4', '0.375': '3/8', '0.5': '1/2' };
+  function tName(type, t) {
+    var k = String(+t), g = GA[k];
+    if (type === 'Steel' && g) return g + (g.indexOf('ga') > 0 ? ' (' + String(t).replace(/^0/, '') + ')' : '');
+    if (g && g.indexOf('ga') < 0) return g;
+    return String((+t).toFixed(3)).replace(/^0/, '');
+  }
+  function parseBendCSV(csv) {
+    var out = [];
+    String(csv || '').split(/\r?\n/).slice(1).forEach(function (line) {
+      var c = line.split(','), type = (c[0] || '').trim(), t = parseFloat(c[1]), die = parseFloat(c[2]), r = parseFloat(c[4]), bd = parseFloat(c[8]);
+      if (!DENS[type] || !(t > 0) || !(r >= 0) || !(bd > 0)) return;
+      out.push({ id: type + '-' + t + '-' + (die || 0), type: type, t: t, die: die, r: r, bd: bd, dens: DENS[type],
+        name: LONG[type] + ' ' + tName(type, t) + (die ? ' · ' + die + '" V' : '') });
+    });
+    // default die per type+thickness = the largest V (matches the other KRJ tools)
+    out.forEach(function (m) { m.main = !out.some(function (o) { return o !== m && o.type === m.type && o.t === m.t && (o.die || 0) > (m.die || 0); }); });
+    return out;
+  }
+  var MATS = [], PLATES = [];
+  function setBendCSV(csv) {
+    MATS = parseBendCSV(csv);
+    // flat-only grate plates (no bends) for heavier grates
+    PLATES = [{ id: 'Steel-0.375-plate', type: 'Steel', t: 0.375, dens: 0.2836, name: 'Steel 3/8 plate (flat only)', flatOnly: true },
+      { id: 'Steel-0.5-plate', type: 'Steel', t: 0.5, dens: 0.2836, name: 'Steel 1/2 plate (flat only)', flatOnly: true }];
+  }
+  function allMats() { return MATS.concat(PLATES); }
+  function material(id, fallbackT, fallbackType) {
+    var L = allMats();
+    for (var i = 0; i < L.length; i++) if (L[i].id === id) return L[i];
+    // id not found (e.g. bend table changed): nearest main row of the same type
+    var best = null; L.forEach(function (m) { if (m.main === false) return; if (fallbackType && m.type !== fallbackType) return; if (!best || Math.abs(m.t - fallbackT) < Math.abs(best.t - fallbackT)) best = m; });
+    return best || L[0];
+  }
+
+  var fmt = PP.fmt, area = PP.area, perim = PP.perim, bbox = PP.bbox, circlePts = PP.circlePts;
+  function rect(x0, y0, x1, y1) { return [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]; }
+  function obround(cx, cy, L, w, alongX) {
+    var r = w / 2, h = Math.max(L / 2 - r, 0), o = [], n = 10, i, a;
+    for (i = 0; i <= n; i++) { a = -Math.PI / 2 + Math.PI * i / n; o.push([h + r * Math.cos(a), r * Math.sin(a)]); }
+    for (i = 0; i <= n; i++) { a = Math.PI / 2 + Math.PI * i / n; o.push([-h + r * Math.cos(a), r * Math.sin(a)]); }
+    return o.map(function (q) { return alongX ? [cx + q[0], cy + q[1]] : [cx - q[1], cy + q[0]]; });
+  }
+
+  function defaults() {
+    return {
+      L: 16, W: 16,                                   // hole size = heel-to-heel of the angle frame (inside of the pan)
+      recess: 0,                                      // cover top below the floor (0 = flush)
+      cover: { mat: '', style: 'flat', flange: 1.5, clear: 0.0625, relief: 0.03 },
+      frame: { on: true, leg: 1.5, t: 0.1875, cut: 'mitre', orient: 'down', fitFlange: true },
+      pattern: 'pp', borderAuto: true, border: 1, edge: 'clip', minHole: 0.25,
+      slot: { w: 0.375, len: 4, web: 0.5, end: 0.75, dir: 'L', round: true, stagger: false },
+      hole: { d: 0.5, pitch: 1, stagger: true },
+      sq: { size: 0.75, pitch: 1.125 },
+      pp: { name: 'hexagons', scale: 40, web: 0.375, rot: 0, seed: 1 },
+      lift: { on: false, w: 1, len: 2.5, inset: 0.5 },
+      pan: { on: false, D: 6, mat: '', flange: 1.5, seat: 'angle', stepW: 1, cornerGap: 0.03, relief: 0.03 }
+    };
+  }
+
+  // ---------- drain pan
+  // Each wall is a profile of segments measured on its INSIDE face (P = the face you see looking into the pan):
+  // 'v' = runs up (P face at distance d out from the pan's inside wall plane), 'h' = runs out/in (d0 -> d1).
+  // Lengths are sharp-to-sharp on P. Bend straight-part reductions: P inside the bend -> R, P outside -> R + t.
+  function wallProfile(s, m, tg) {
+    var segs = [], F = Math.max(+s.flange || 0, 0);
+    if (s.seat === 'step') {
+      var sd = tg + Math.max(+s.recess || 0, 0), S = Math.max(+s.stepW || 0, 0);
+      segs.push({ k: 'v', len: s.D - sd, d: 0 });
+      segs.push({ k: 'h', len: S, d0: 0, d1: S, pIn: false });   // bend wall->ledge: P (inside face) is on the outside
+      segs.push({ k: 'v', len: sd, d: S, pIn: true });           // ledge->riser: P on the inside of the bend
+      if (F > 0) segs.push({ k: 'h', len: F, d0: S, d1: S + F, pIn: false });
+    } else {
+      segs.push({ k: 'v', len: s.D, d: 0 });
+      if (F > 0) segs.push({ k: 'h', len: F, d0: 0, d1: F, pIn: false });
+    }
+    segs[0].pIn = true; // bottom -> wall bend: P inside
+    return segs;
+  }
+
+  // Zones along the strip, from the bottom's straight edge outwards: [{u0,u1,e0,e1,bend}] where e = how far the strip's
+  // side edge sits past the pan's inside half-length (long walls lap over the short walls' ends, flanges meet on 45s).
+  function wallZones(segs, m, lap, g, rel) {
+    var R = m.r, t = m.t, BA = 2 * (R + t) - m.bd, z = [], u = 0;
+    function red(pIn) { return pIn ? R : R + t; }
+    function eV(d) { return lap ? d + t : d - g; }
+    function eH(d) { return d - g; }
+    var prevEnd = null;
+    for (var i = 0; i < segs.length; i++) {
+      var sg = segs[i], nx = segs[i + 1], r0 = red(sg.pIn), r1 = nx ? red(nx.pIn) : 0, st = sg.len - r0 - r1;
+      var e0, e1;
+      if (sg.k === 'v') { e0 = e1 = eV(sg.d); }
+      else { var dir = sg.d1 >= sg.d0 ? 1 : -1; e0 = eH(sg.d0 + dir * r0); e1 = eH(sg.d1 - dir * r1); }
+      // bend zone before this segment
+      var eb = i === 0 ? -R - rel : Math.min(prevEnd, e0);
+      z.push({ u0: u, u1: u + BA, e0: eb, e1: eb, bend: true, pIn: sg.pIn, mid: u + BA / 2 }); u += BA;
+      z.push({ u0: u, u1: u + st, e0: e0, e1: e1, bend: false, seg: sg, st: st }); u += st;
+      prevEnd = e1;
+    }
+    return { zones: z, len: u, BA: BA };
+  }
+
+  function buildPan(s, m, tg) {
+    var g = Math.max(+s.cornerGap || 0, 0), rel = Math.max(+s.relief || 0, 0), R = m.r, t = m.t;
+    var segs = wallProfile(s, m, tg), warn = [];
+    segs.forEach(function (sg, i) {
+      var st = sg.len - (sg.pIn ? R : R + t) - (segs[i + 1] ? (segs[i + 1].pIn ? R : R + t) : 0);
+      if (st < 0.05) warn.push('pan ' + (sg.k === 'v' ? (i === 0 ? 'wall' : 'riser') : (i === segs.length - 1 ? 'flange' : 'step ledge')) + ' is too short to bend (' + fmt(sg.len) + '"; straight part ' + fmt(st) + '")');
+    });
+    var hx = s.L / 2, hy = s.W / 2, bx = hx - R, by = hy - R;
+    // walls in CCW order: +x (short, end), +y (long, side), -x, -y. n = outward, tv = n turned +90.
+    var long = s.L >= s.W; // long walls lap the short ones
+    var walls = [
+      { key: 'right', n: [1, 0], half: hy, base: bx, lap: !long },
+      { key: 'back', n: [0, 1], half: hx, base: by, lap: long },
+      { key: 'left', n: [-1, 0], half: hy, base: bx, lap: !long },
+      { key: 'front', n: [0, -1], half: hx, base: by, lap: long }
+    ];
+    var outline = [], bends = [], labels = [];
+    walls.forEach(function (w) {
+      var Z = wallZones(segs, m, w.lap, g, rel), tv = [-w.n[1], w.n[0]];
+      w.Z = Z;
+      function P(u, sAcross) { return [w.n[0] * (w.base + u) + tv[0] * sAcross, w.n[1] * (w.base + u) + tv[1] * sAcross]; }
+      w.P = P;
+      var right = []; // s < 0 side going out
+      Z.zones.forEach(function (z) { right.push(P(z.u0, -(w.half + z.e0)), P(z.u1, -(w.half + z.e1))); });
+      var left = right.map(function (q) { var u = (q[0] * w.n[0] + q[1] * w.n[1]) - w.base, sa = q[0] * tv[0] + q[1] * tv[1]; return P(u, -sa); }).reverse();
+      outline = outline.concat(right, left);
+      Z.zones.forEach(function (z) {
+        if (!z.bend) return;
+        var e = Math.max(z.e0, -R) , a = P(z.mid, -(w.half + e)), b = P(z.mid, w.half + e);
+        bends.push({ a: a, b: b, up: z.pIn, wall: w.key });
+      });
+    });
+    outline = dedupe(outline);
+    // outlet hole
+    var holes = [], o = s.outlet;
+    if (o && o.on && o.dia > 0) {
+      var r = o.dia / 2;
+      if (o.where === 'bottom') {
+        holes.push({ c: [+o.x || 0, +o.y || 0], r: r, what: 'outlet' });
+        if (Math.abs(o.x) + r > bx - 0.25 || Math.abs(o.y) + r > by - 0.25) warn.push('outlet hole runs into the bottom bends (keep it ' + fmt(R + 0.25) + '" inside the walls)');
+      } else {
+        var w = walls.filter(function (q) { return q.key === o.wall; })[0] || walls[0], Z = w.Z, z1 = Z.zones[1];
+        var u = z1.u0 + (o.h - R), along = +o.along || 0;
+        holes.push({ c: w.P(u, along), r: r, what: 'outlet' });
+        var top = segs[0].len - (segs[1] ? (segs[1].pIn ? R : R + t) : 0);
+        if (o.h - r < R + 0.25 || o.h + r > top - 0.25) warn.push('side outlet does not fit on the wall straight (' + fmt(R + 0.25 + r) + '" to ' + fmt(top - 0.25 - r) + '" up from the bottom)');
+        if (Math.abs(along) + r > w.half - 0.25) warn.push('side outlet runs past the wall ends');
+      }
+    }
+    var bb = bbox(outline);
+    return { outline: outline, holes: holes, cuts: [], bends: bends, segs: segs, walls: walls, bb: bb, W: bb[2] - bb[0], H: bb[3] - bb[1], mat: m, warn: warn,
+      lenFlat: { x: 2 * bx + 2 * walls[0].Z.len, y: 2 * by + 2 * walls[1].Z.len } };
+  }
+  function dedupe(p) { var o = []; p.forEach(function (q) { var l = o[o.length - 1]; if (!l || Math.abs(l[0] - q[0]) > 1e-7 || Math.abs(l[1] - q[1]) > 1e-7) o.push(q); }); var f = o[0], l = o[o.length - 1]; if (o.length > 1 && Math.abs(f[0] - l[0]) < 1e-7 && Math.abs(f[1] - l[1]) < 1e-7) o.pop(); return o; }
+
+  // ---------- cover (grate)
+  // Flat: plate drops into the hole and sits on the angle frame's flat leg. Flanged: 4 flanges bent down, their edges
+  // sit on the angle leg (angle set lower by the flange height so the top is flush). Size = hole - clearance per side.
+  function coverSize(s, cm) {
+    var c = Math.max(+s.cover.clear || 0, 0), fr = s.frame && s.frame.on ? s.frame : null, up = fr && fr.orient === 'up', ta = up ? +fr.t : 0;
+    var X = s.L - 2 * c - 2 * ta, Y = s.W - 2 * c - 2 * ta, fl = s.cover.style === 'flanged' && !cm.flatOnly;
+    var F = 0;
+    if (fl) F = up && fr.fitFlange ? +fr.leg - ta - Math.max(+s.recess || 0, 0) : Math.max(+s.cover.flange || 0, cm.t);
+    var height = fl ? F : cm.t;
+    // angle leg up: top of the angle is flush with the floor, so the seat depth is fixed by the angle
+    var seatDepth = up ? +fr.leg - ta : height + Math.max(+s.recess || 0, 0);
+    return { X: X, Y: Y, F: F, height: height, seat: fr ? +fr.leg - ta - c : 0, seatDepth: seatDepth, proud: height - seatDepth };
+  }
+
+  function patternShapes(s, reg) {
+    var o = [], cx = (reg[0] + reg[2]) / 2, cy = (reg[1] + reg[3]) / 2, RX = reg[2] - reg[0], RY = reg[3] - reg[1];
+    if (RX <= 0 || RY <= 0) return o;
+    if (s.pattern === 'slots') {
+      var sl = s.slot, alongX = sl.dir !== 'W', A = alongX ? RX : RY, C = alongX ? RY : RX, w = +sl.w, pitch = w + Math.max(+sl.web, 0.05);
+      if (!(w > 0)) return o;
+      var rows = Math.max(1, Math.floor((C - w) / pitch + 1e-9) + 1), e = Math.max(+sl.end || 0, 0.05);
+      var n = Math.max(1, Math.round((A + e) / (Math.max(+sl.len, w) + e))), Ls = (A - (n - 1) * e) / n;
+      for (var j = 0; j < rows; j++) {
+        var cc = (j - (rows - 1) / 2) * pitch, stag = sl.stagger && (j & 1) && n > 1, nn = stag ? n - 1 : n;
+        for (var i = 0; i < nn; i++) {
+          var ca = (i - (nn - 1) / 2) * (Ls + e), x = alongX ? cx + ca : cx + cc, y = alongX ? cy + cc : cy + ca;
+          o.push({ pts: sl.round ? obround(x, y, Ls, w, alongX) : (alongX ? rect(x - Ls / 2, y - w / 2, x + Ls / 2, y + w / 2) : rect(x - w / 2, y - Ls / 2, x + w / 2, y + Ls / 2)) });
+        }
+      }
+      return o;
+    }
+    if (s.pattern === 'holes' || s.pattern === 'squares') {
+      var isH = s.pattern === 'holes', d = isH ? +s.hole.d : +s.sq.size, p = isH ? +s.hole.pitch : +s.sq.pitch, stg = isH && s.hole.stagger;
+      if (!(d > 0) || !(p > d)) return o;
+      var dy = stg ? p * Math.sqrt(3) / 2 : p, ny = Math.floor((RY - d) / dy + 1e-9) + 1;
+      for (var jj = 0; jj < ny; jj++) {
+        var yy = cy + (jj - (ny - 1) / 2) * dy, off = stg && (jj & 1), nx = Math.floor((RX - d - (off ? p / 2 : 0)) / p + 1e-9) + 1;
+        if (off) nx = Math.floor((RX - d) / p + 1e-9);
+        for (var ii = 0; ii < nx; ii++) {
+          var xx = cx + (ii - (nx - 1) / 2) * p;
+          o.push(isH ? { c: [xx, yy], r: d / 2 } : { pts: rect(xx - d / 2, yy - d / 2, xx + d / 2, yy + d / 2) });
+        }
+      }
+      return o;
+    }
+    if (s.pattern === 'pp') {
+      var P = PP.PATTERNS[s.pp.name] || PP.PATTERNS.hexagons, S = P.size * (+s.pp.scale || 100) / 100, ang = (+s.pp.rot || 0) * Math.PI / 180;
+      var bb = [reg[0] - cx - S, reg[1] - cy - S, reg[2] - cx + S, reg[3] - cy + S];
+      if (ang) { var c = Math.cos(-ang), sn = Math.sin(-ang); bb = bbox([[bb[0], bb[1]], [bb[2], bb[1]], [bb[2], bb[3]], [bb[0], bb[3]]].map(function (q) { return [q[0] * c - q[1] * sn, q[0] * sn + q[1] * c]; })); }
+      var raw = P.make(bb, S, +s.pp.web, { seed: s.pp.seed | 0, minHole: s.minHole });
+      var ca = Math.cos(ang), sa = Math.sin(ang);
+      function tr(q) { return [cx + q[0] * ca - q[1] * sa, cy + q[0] * sa + q[1] * ca]; }
+      return raw.map(function (h) { return h.c ? { c: tr(h.c), r: h.r } : { pts: h.pts.map(tr) }; });
+    }
+    return o; // solid
+  }
+  function shapeBB(h) { return h.c ? [h.c[0] - h.r, h.c[1] - h.r, h.c[0] + h.r, h.c[1] + h.r] : bbox(h.pts); }
+  function hit(a, b) { return !(a[2] <= b[0] || a[0] >= b[2] || a[3] <= b[1] || a[1] >= b[3]); }
+
+  function buildCover(s, cm) {
+    var G = coverSize(s, cm), warn = [], X = G.X, Y = G.Y, F = G.F, border = Math.max(+s.border || 0, 0);
+    var webMin = s.pattern === 'pp' ? +s.pp.web : s.pattern === 'slots' ? +s.slot.web : s.pattern === 'holes' ? (+s.hole.pitch - +s.hole.d) : s.pattern === 'squares' ? (+s.sq.pitch - +s.sq.size) : 1;
+    if (s.cover.style === 'flanged' && cm.flatOnly) warn.push(cm.name + ' has no KRJ bend test, so it is drawn flat (flanges need 1/4" or thinner)');
+    // keep the design off the bends: border is measured from the outside edge of the top
+    var minB = F > 0 ? cm.r + cm.t + 0.25 : 0;
+    if (s.borderAuto) border = Math.max(G.seat + 0.25, minB, 0.5);
+    else if (border < minB) warn.push('border ' + fmt(border) + '" puts cuts in the bends; using ' + fmt(minB) + '"');
+    var b = Math.max(border, minB);
+    var reg = [-X / 2 + b, -Y / 2 + b, X / 2 - b, Y / 2 - b];
+    if (F === 0 && s.frame && s.frame.on && b < G.seat) warn.push('design runs over the angle seat (border ' + fmt(b) + '" < seat ' + fmt(G.seat) + '"): those openings look into the angle, not the drain');
+    // lift slots on the two short ends (inside the border)
+    var keep = [], lifts = [], Lf = s.lift;
+    if (Lf && Lf.on && Lf.w > 0 && Lf.len > 0) {
+      var alongX = X < Y, ins = b + Math.max(+Lf.inset || 0, 0) + Lf.w / 2;
+      [-1, 1].forEach(function (sg) {
+        var c = alongX ? [0, sg * (Y / 2 - ins)] : [sg * (X / 2 - ins), 0];
+        var pts = obround(c[0], c[1], Lf.len, Lf.w, alongX);
+        lifts.push({ pts: pts, what: 'lift' }); var B = bbox(pts), m = Math.max(webMin, 0.25); keep.push([B[0] - m, B[1] - m, B[2] + m, B[3] + m]);
+      });
+    }
+    var cuts = [], dropped = 0;
+    patternShapes(s, reg).forEach(function (h) {
+      var B = shapeBB(h);
+      if (!hit(B, reg)) return;
+      if (keep.some(function (k) { return hit(B, k); })) { dropped++; return; }
+      var inside = B[0] >= reg[0] - 1e-9 && B[2] <= reg[2] + 1e-9 && B[1] >= reg[1] - 1e-9 && B[3] <= reg[3] + 1e-9;
+      if (inside) { cuts.push(h); return; }
+      if (s.edge === 'whole') { dropped++; return; }
+      PP.clipRect(h.pts || circlePts(h.c[0], h.c[1], h.r), reg).forEach(function (p) {
+        var bb = bbox(p);
+        if (Math.min(bb[2] - bb[0], bb[3] - bb[1]) < s.minHole || Math.abs(area(p)) < s.minHole * s.minHole) { dropped++; return; }
+        cuts.push({ pts: p });
+      });
+    });
+    // whole shapes only: centre what is left in the open area so the design looks even on all sides
+    if (s.edge === 'whole' && cuts.length && s.pattern === 'pp') {
+      var cb = [Infinity, Infinity, -Infinity, -Infinity];
+      cuts.forEach(function (h) { var q = shapeBB(h); cb = [Math.min(cb[0], q[0]), Math.min(cb[1], q[1]), Math.max(cb[2], q[2]), Math.max(cb[3], q[3])]; });
+      var sx = (reg[0] + reg[2]) / 2 - (cb[0] + cb[2]) / 2, sy = (reg[1] + reg[3]) / 2 - (cb[1] + cb[3]) / 2;
+      var moved = cuts.map(function (h) { return h.c ? { c: [h.c[0] + sx, h.c[1] + sy], r: h.r } : { pts: h.pts.map(function (q) { return [q[0] + sx, q[1] + sy]; }) }; });
+      if (!moved.some(function (h) { var q = shapeBB(h); return keep.some(function (k) { return hit(q, k); }); })) cuts = moved;
+    }
+    // flat pattern. Flanged: outside dims, flat = top + 2 x (flange - BD), bend lines F - BD/2 in from the flat edge,
+    // corners notched to the bend lines + relief (same as the privacy panel / toolbox tools).
+    var bends = [], outline;
+    if (F > 0) {
+      var off = F - cm.bd, FX = X / 2 + off, FY = Y / 2 + off, bl = F - cm.bd / 2, ex = FX - bl, ey = FY - bl, rl = Math.max(+s.cover.relief || 0, 0);
+      outline = [[-ex + rl, -FY], [ex - rl, -FY], [ex - rl, -ey + rl], [FX, -ey + rl], [FX, ey - rl], [ex - rl, ey - rl], [ex - rl, FY], [-ex + rl, FY],
+        [-ex + rl, ey - rl], [-FX, ey - rl], [-FX, -ey + rl], [-ex + rl, -ey + rl]];
+      bends.push({ a: [-ex, -ey], b: [ex, -ey], up: false }, { a: [ex, -ey], b: [ex, ey], up: false }, { a: [-ex, ey], b: [ex, ey], up: false }, { a: [-ex, -ey], b: [-ex, ey], up: false });
+      var minF = cm.die ? 0.7 * cm.die + cm.t : 0.5;
+      if (F < minF) warn.push('flange ' + fmt(F) + '" is short for ' + cm.name + ' (about ' + fmt(Math.ceil(minF * 8) / 8) + '" or more to sit in that V die)');
+    } else outline = rect(-X / 2, -Y / 2, X / 2, Y / 2);
+    var bb = bbox(outline), openA = 0;
+    cuts.forEach(function (h) { openA += h.c ? Math.PI * h.r * h.r : Math.abs(area(h.pts)); });
+    if (!cuts.length && s.pattern !== 'solid') warn.push('no openings fit; check the border and the pattern sizes' + (s.edge === 'whole' ? ' (long shapes like waves or slats need "Cut off at border")' : ''));
+    if (s.pattern !== 'solid' && webMin < cm.t) warn.push('web ' + fmt(webMin) + '" is thinner than the plate (' + fmt(cm.t) + '"): weak and hard to cut clean');
+    var minCut = s.pattern === 'slots' ? +s.slot.w : s.pattern === 'holes' ? +s.hole.d : s.pattern === 'squares' ? +s.sq.size : s.minHole;
+    if (s.pattern !== 'solid' && minCut < cm.t) warn.push('openings narrower than the plate (' + fmt(cm.t) + '") come out poor on the plasma');
+    if (s.frame && s.frame.on && G.seat < 0.375) warn.push('cover only sits ' + fmt(G.seat) + '" on the angle; use a bigger angle or less clearance');
+    return { X: X, Y: Y, F: F, height: G.height, outline: outline, cuts: cuts, holes: lifts, bends: bends, bb: bb, W: bb[2] - bb[0], H: bb[3] - bb[1], mat: cm, warn: warn,
+      open: openA, openPct: openA / (X * Y), reg: reg, border: b, dropped: dropped, seat: G.seat };
+  }
+
+  // ---------- everything
+  function build(s) {
+    var cm = material(s.cover.mat, 0.1875, 'Steel'), warn = [];
+    var cover = buildCover(s, cm), G = coverSize(s, cm), depth = G.seatDepth, cut = [];
+    cover.proud = G.proud;
+    if (s.frame && s.frame.on && s.frame.orient === 'up' && Math.abs(G.proud) > 0.01) warn.push('cover top sits ' + fmt(Math.abs(G.proud)) + '" ' + (G.proud > 0 ? 'above' : 'below') + ' the floor (angle leg up puts the seat ' + fmt(G.seatDepth) + '" down; cover is ' + fmt(G.height) + '" tall)');
+    if (s.frame && s.frame.on) {
+      var a = s.frame, mitre = a.cut !== 'square', ff = 0.0625, nm = 'Angle ' + fmt(a.leg) + ' x ' + fmt(a.leg) + ' x ' + fmt(a.t);
+      cut.push({ part: nm, qty: 2, len: s.L - ff, note: mitre ? 'long sides, mitre 45 both ends (heel length)' : 'long sides, square cut' });
+      cut.push({ part: nm, qty: 2, len: mitre ? s.W - ff : s.W - 2 * a.t - ff, note: mitre ? 'short sides, mitre 45 both ends (heel length)' : 'short sides, square cut, fit between the long ones' });
+      if (cover.F > 0 && cover.F - cm.t < 0) warn.push('flange shorter than the plate');
+    }
+    var pan = null;
+    if (s.pan && s.pan.on) {
+      var pm = material(s.pan.mat, 0.075, 'Steel');
+      if (pm.flatOnly) { pm = material('', 0.075, 'Steel'); }
+      var ps = { L: s.L, W: s.W, D: +s.pan.D, flange: +s.pan.flange, seat: 'angle', recess: 0, cornerGap: s.pan.cornerGap, relief: s.pan.relief, outlet: null };
+      pan = buildPan(ps, pm, depth);
+      if (s.frame && s.frame.on && ps.D - depth - (+s.frame.leg) < pm.r + 0.25) warn.push('angle frame hits the pan bottom; make the pan deeper');
+    }
+    function stat(f, m) {
+      var cl = perim(f.outline), pierce = 1, holeA = 0;
+      f.cuts.concat(f.holes).forEach(function (h) { if (h.c) { cl += 2 * Math.PI * h.r; holeA += Math.PI * h.r * h.r; } else { cl += perim(h.pts); holeA += Math.abs(area(h.pts)); } pierce++; });
+      var A = Math.abs(area(f.outline)) - holeA;
+      return { cutLen: cl, pierces: pierce, weight: A * m.t * m.dens, sheet: PP.sheetFit(f.W, f.H) };
+    }
+    cover.stat = stat(cover, cm);
+    if (!cover.stat.sheet) warn.push('cover flat ' + fmt(cover.W) + ' x ' + fmt(cover.H) + ' is bigger than a 60x120 sheet');
+    if (pan) { pan.stat = stat(pan, pan.mat); if (!pan.stat.sheet) warn.push('pan flat ' + fmt(pan.W) + ' x ' + fmt(pan.H) + ' is bigger than a 60x120 sheet'); warn = warn.concat(pan.warn); }
+    if (s.L <= 0 || s.W <= 0) warn.push('hole size must be more than 0');
+    return { s: s, cover: cover, pan: pan, cut: cut, cm: cm, depth: depth, warn: warn.concat(cover.warn) };
+  }
+
+  // ---------- output
+  function dxf(items, opts) {
+    opts = opts || {};
+    var o = [], ext = [Infinity, Infinity, -Infinity, -Infinity];
+    function w(c, v) { o.push(String(c), String(v)); }
+    function f(x) { return (Math.round(x * 1e5) / 1e5).toString(); }
+    items.forEach(function (it) { var b = it.f.bb; ext[0] = Math.min(ext[0], b[0] + it.dx); ext[1] = Math.min(ext[1], b[1] + it.dy); ext[2] = Math.max(ext[2], b[2] + it.dx); ext[3] = Math.max(ext[3], b[3] + it.dy); });
+    w(0, 'SECTION'); w(2, 'HEADER'); w(9, '$ACADVER'); w(1, 'AC1009'); w(9, '$INSUNITS'); w(70, 1);
+    w(9, '$EXTMIN'); w(10, f(ext[0])); w(20, f(ext[1])); w(30, 0); w(9, '$EXTMAX'); w(10, f(ext[2])); w(20, f(ext[3])); w(30, 0); w(0, 'ENDSEC');
+    w(0, 'SECTION'); w(2, 'TABLES');
+    w(0, 'TABLE'); w(2, 'LTYPE'); w(70, 1); w(0, 'LTYPE'); w(2, 'CONTINUOUS'); w(70, 0); w(3, 'Solid line'); w(72, 65); w(73, 0); w(40, 0); w(0, 'ENDTAB');
+    w(0, 'TABLE'); w(2, 'LAYER'); w(70, 2); w(0, 'LAYER'); w(2, 'CUT'); w(70, 0); w(62, 7); w(6, 'CONTINUOUS');
+    w(0, 'LAYER'); w(2, 'BEND'); w(70, 0); w(62, 3); w(6, 'CONTINUOUS'); w(0, 'ENDTAB');
+    w(0, 'ENDSEC');
+    w(0, 'SECTION'); w(2, 'ENTITIES');
+    function line(a, b, dx, dy, layer) { w(0, 'LINE'); w(8, layer); w(10, f(a[0] + dx)); w(20, f(a[1] + dy)); w(30, 0); w(11, f(b[0] + dx)); w(21, f(b[1] + dy)); w(31, 0); }
+    function poly(pts, dx, dy) {
+      if (opts.lines) { for (var i = 0; i < pts.length; i++) line(pts[i], pts[(i + 1) % pts.length], dx, dy, 'CUT'); return; }
+      w(0, 'POLYLINE'); w(8, 'CUT'); w(66, 1); w(70, 1); w(10, 0); w(20, 0); w(30, 0);
+      pts.forEach(function (q) { w(0, 'VERTEX'); w(8, 'CUT'); w(10, f(q[0] + dx)); w(20, f(q[1] + dy)); w(30, 0); });
+      w(0, 'SEQEND'); w(8, 'CUT');
+    }
+    function circ(h, dx, dy) {
+      if (opts.circlesAsPoly || opts.lines) return poly(circlePts(h.c[0], h.c[1], h.r, 72), dx, dy);
+      w(0, 'CIRCLE'); w(8, 'CUT'); w(10, f(h.c[0] + dx)); w(20, f(h.c[1] + dy)); w(30, 0); w(40, f(h.r));
+    }
+    items.forEach(function (it) {
+      var F = it.f, dx = it.dx, dy = it.dy;
+      F.holes.concat(F.cuts).forEach(function (h) { if (h.c) circ(h, dx, dy); else poly(h.pts, dx, dy); });
+      poly(F.outline, dx, dy);
+      if (opts.bends) F.bends.forEach(function (b) { line(b.a, b.b, dx, dy, 'BEND'); });
+    });
+    w(0, 'ENDSEC'); w(0, 'EOF');
+    return o.join('\r\n') + '\r\n';
+  }
+  // parts side by side, bottom-left of the first at 0,0, gap 1"
+  function place(parts, gap) {
+    var x = 0; gap = gap == null ? 1 : gap;
+    return parts.map(function (f) { var it = { f: f, dx: x - f.bb[0], dy: -f.bb[1] }; x += f.W + gap; return it; });
+  }
+
+  return { setBendCSV: setBendCSV, parseBendCSV: parseBendCSV, mats: function () { return MATS; }, allMats: allMats, material: material, defaults: defaults,
+    wallProfile: wallProfile, wallZones: wallZones, buildPan: buildPan, coverSize: coverSize, patternShapes: patternShapes, buildCover: buildCover,
+    build: build, dxf: dxf, place: place, fmt: fmt };
+});
+
+FD.setBendCSV(FD_BEND_CSV);
+(function () {
+'use strict';
+function $(id) { return document.getElementById(id); }
+function num(v, d) { if (typeof v === 'number') return v; v = String(v).trim(); var m = v.match(/^(-?\d+)\s+(\d+)\/(\d+)$/); if (m) return (+m[1]) + (m[1][0] === '-' ? -1 : 1) * m[2] / m[3]; m = v.match(/^(-?\d+)\/(\d+)$/); if (m) return m[1] / m[2]; var x = parseFloat(v); return isFinite(x) ? x : d; }
+var KEY = 'krj-floor-drain-v1', fmt = FD.fmt;
+function clone(o) { return JSON.parse(JSON.stringify(o)); }
+function merge(a, b) { for (var k in b) { if (b[k] && typeof b[k] === 'object' && !Array.isArray(b[k]) && a[k] && typeof a[k] === 'object') merge(a[k], b[k]); else if (k in a) a[k] = b[k]; } return a; }
+function fresh() { var d = FD.defaults(); d.cover.mat = pick(0.1875, 'Steel'); d.pan.mat = pick(0.075, 'Steel'); return d; }
+function pick(t, type) { return FD.material('', t, type).id; }
+var S = fresh();
+try { var saved = JSON.parse(localStorage.getItem(KEY) || 'null'); if (saved) merge(S, saved); } catch (e) {}
+var view = 'top', B = null, vb = null;
+function get(k) { return k.split('.').reduce(function (o, p) { return o[p]; }, S); }
+function set(k, v) { var p = k.split('.'), o = S; for (var i = 0; i < p.length - 1; i++) o = o[p[i]]; o[p[p.length - 1]] = v; }
+
+function opts(list) { return list.map(function (m) { return '<option value="' + m.id + '">' + m.name + (m.bd ? '  (BD ' + m.bd.toFixed(3) + ')' : '') + '</option>'; }).join(''); }
+$('cmat').innerHTML = opts(FD.allMats());
+$('pmat').innerHTML = opts(FD.mats());
+
+// ---- pattern tiles: drain basics + the privacy panel library
+function shapesPath(list, H) {
+  return list.map(function (h) {
+    if (h.c) { var x = h.c[0], y = H - h.c[1], r = h.r; return 'M' + (x - r).toFixed(3) + ' ' + y.toFixed(3) + 'a' + r.toFixed(3) + ' ' + r.toFixed(3) + ' 0 1 0 ' + (2 * r).toFixed(3) + ' 0a' + r.toFixed(3) + ' ' + r.toFixed(3) + ' 0 1 0 ' + (-2 * r).toFixed(3) + ' 0Z'; }
+    return 'M' + h.pts.map(function (q) { return q[0].toFixed(3) + ' ' + (H - q[1]).toFixed(3); }).join('L') + 'Z';
+  }).join('');
+}
+var BASIC = { slots: 'Slots', holes: 'Round holes', squares: 'Square holes', solid: 'Solid' };
+function tile(key, name, shapes, bw, bh) {
+  var d = shapesPath(shapes.map(function (h) { return h.c ? { c: [h.c[0] + bw / 2, h.c[1] + bh / 2], r: h.r } : { pts: h.pts.map(function (q) { return [q[0] + bw / 2, q[1] + bh / 2]; }) }; }), bh);
+  return '<div class="pat" data-p="' + key + '"><svg viewBox="0 0 ' + bw + ' ' + bh + '" preserveAspectRatio="xMidYMid slice"><rect width="' + bw + '" height="' + bh + '" fill="#9aa1a8"/><path d="' + d + '" fill="#0d0f10"/></svg>' + name + '</div>';
+}
+function thumbs() {
+  var html = '<div class="grp">Drain</div><div class="pats">', bw = 8, bh = 4, reg = [-bw / 2, -bh / 2, bw / 2, bh / 2];
+  Object.keys(BASIC).forEach(function (k) {
+    var t = clone(FD.defaults()); t.pattern = k; t.slot.len = 2; t.slot.w = 0.3; t.slot.web = 0.35; t.hole.d = 0.5; t.hole.pitch = 0.8; t.sq.size = 0.5; t.sq.pitch = 0.8;
+    html += tile(k, BASIC[k], FD.patternShapes(t, [-bw / 2 + 0.3, -bh / 2 + 0.3, bw / 2 - 0.3, bh / 2 - 0.3]), bw, bh);
+  });
+  html += '</div>';
+  var groups = {};
+  Object.keys(PP.PATTERNS).forEach(function (k) { var P = PP.PATTERNS[k]; (groups[P.group] = groups[P.group] || []).push(k); });
+  Object.keys(groups).forEach(function (g) {
+    html += '<div class="grp">' + g + '</div><div class="pats">';
+    groups[g].forEach(function (k) {
+      var P = PP.PATTERNS[k], Sz = P.size * (k === 'blocks' ? 0.22 : 1), w = Math.max(0.12 * Sz, 0.25), W2 = Sz * 3.2, H2 = Sz * 1.6, r2 = [-W2 / 2, -H2 / 2, W2 / 2, H2 / 2], out = [];
+      P.make(r2, Sz, w, { seed: 1, minHole: 0 }).forEach(function (h) { PP.clipRect(h.pts || PP.circlePts(h.c[0], h.c[1], h.r, 32), r2).forEach(function (p) { out.push({ pts: p }); }); });
+      html += tile('pp:' + k, P.name, out, W2, H2);
+    });
+    html += '</div>';
+  });
+  $('pats').innerHTML = html;
+  [].forEach.call(document.querySelectorAll('.pat'), function (el) { el.onclick = function () { var p = el.dataset.p; if (p.indexOf('pp:') === 0) { S.pattern = 'pp'; S.pp.name = p.slice(3); } else S.pattern = p; sync(); go(); }; });
+}
+function curKey() { return S.pattern === 'pp' ? 'pp:' + S.pp.name : S.pattern; }
+function show(sel, on) { [].forEach.call(document.querySelectorAll(sel), function (el) { el.style.display = on ? '' : 'none'; }); }
+
+function sync() {
+  [].forEach.call(document.querySelectorAll('[data-k]'), function (el) { var v = get(el.dataset.k); if (el.type === 'checkbox') el.checked = !!v; else if (document.activeElement !== el) el.value = v; });
+  [].forEach.call(document.querySelectorAll('.pat'), function (el) { el.classList.toggle('on', el.dataset.p === curKey()); });
+  [].forEach.call(document.querySelectorAll('#styleSeg button'), function (b) { b.classList.toggle('on', b.dataset.v === S.cover.style); });
+  [].forEach.call(document.querySelectorAll('#viewSeg button'), function (b) { b.classList.toggle('on', b.dataset.v === view); });
+  ['pp', 'slots', 'holes', 'squares'].forEach(function (p) { show('.p-' + p, S.pattern === p); });
+  show('.fl-only', S.cover.style === 'flanged'); show('.fr', S.frame.on); show('.fr-up', S.frame.orient === 'up'); show('.lf', S.lift.on); show('.pn', S.pan.on);
+  show('#bRow', !S.borderAuto);
+  $('seedRow').style.display = (PP.PATTERNS[S.pp.name] || {}).seeded ? '' : 'none';
+  var fit = S.cover.style === 'flanged' && S.frame.on && S.frame.orient === 'up' && S.frame.fitFlange;
+  $('flIn').disabled = fit; $('flIn').title = fit ? 'set by the angle (leg - thickness)' : '';
+  [].forEach.call(document.querySelectorAll('#viewSeg button'), function (b) { if (b.dataset.v === 'pan') b.style.display = S.pan.on ? '' : 'none'; });
+}
+[].forEach.call(document.querySelectorAll('[data-k]'), function (el) {
+  var ev = el.tagName === 'SELECT' || el.type === 'checkbox' ? 'change' : 'input';
+  el.addEventListener(ev, function () {
+    var k = el.dataset.k, old = get(k), v;
+    if (el.type === 'checkbox') v = el.checked; else if (typeof old === 'number') { v = num(el.value, NaN); if (!isFinite(v)) return; } else v = el.value;
+    set(k, v); if (el.type === 'checkbox' || el.tagName === 'SELECT') sync(); go();
+  });
+});
+$('styleSeg').onclick = function (e) { if (e.target.dataset.v) { S.cover.style = e.target.dataset.v; vb = null; sync(); go(); } };
+$('viewSeg').onclick = function (e) { if (e.target.dataset.v) { view = e.target.dataset.v; vb = null; sync(); draw(); } };
+$('fit').onclick = function () { vb = null; draw(); };
+
+var timer = null;
+function go() { clearTimeout(timer); timer = setTimeout(compute, 60); }
+function compute() {
+  var s = clone(S);
+  if (!(s.L > 0) || !(s.W > 0)) return;
+  try { B = FD.build(s); } catch (e) { $('warn').innerHTML = '<div class="warnbox">Error: ' + e.message + '</div>'; return; }
+  if (view === 'pan' && !B.pan) view = 'top';
+  try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  sync(); draw(); stats();
+}
+
+// ---- drawing (y up in inches; SVG y = -y)
+function P(x, y) { return x.toFixed(4) + ' ' + (-y).toFixed(4); }
+function pathPts(pts) { return 'M' + pts.map(function (q) { return P(q[0], q[1]); }).join('L') + 'Z'; }
+function pathShape(h) {
+  if (h.c) { var r = h.r.toFixed(4); return 'M' + P(h.c[0] - h.r, h.c[1]) + 'a' + r + ' ' + r + ' 0 1 0 ' + (2 * h.r).toFixed(4) + ' 0a' + r + ' ' + r + ' 0 1 0 ' + (-2 * h.r).toFixed(4) + ' 0Z'; }
+  return pathPts(h.pts);
+}
+function txt(x, y, s, fs, col, anchor, rot) { return '<text x="' + x.toFixed(3) + '" y="' + (-y).toFixed(3) + '" fill="' + (col || '#f1eee8') + '" font-size="' + fs.toFixed(3) + '" text-anchor="' + (anchor || 'middle') + '"' + (rot ? ' transform="rotate(' + rot + ' ' + x.toFixed(3) + ' ' + (-y).toFixed(3) + ')"' : '') + '>' + s + '</text>'; }
+function rectP(x0, y0, x1, y1, fill, extra) { return '<rect x="' + Math.min(x0, x1).toFixed(4) + '" y="' + (-Math.max(y0, y1)).toFixed(4) + '" width="' + Math.abs(x1 - x0).toFixed(4) + '" height="' + Math.abs(y1 - y0).toFixed(4) + '" fill="' + fill + '" ' + (extra || '') + '/>'; }
+
+function drawFlat(f, title, upWord, dnWord) {
+  var bb = f.bb, W = bb[2] - bb[0], H = bb[3] - bb[1], M = Math.max(W, H), out = '';
+  out += '<path d="' + pathPts(f.outline) + f.cuts.concat(f.holes).map(pathShape).join('') + '" fill="#a3aab1" fill-rule="evenodd" stroke="#ff8a4a" stroke-width="' + (M / 1200) + '"/>';
+  var fs = Math.max(0.5, M / 60);
+  f.bends.forEach(function (b) {
+    out += '<line x1="' + b.a[0] + '" y1="' + (-b.a[1]) + '" x2="' + b.b[0] + '" y2="' + (-b.b[1]) + '" stroke="#4aa3ff" stroke-width="' + (M / 700) + '" stroke-dasharray="' + M / 120 + ' ' + M / 200 + '"/>';
+    var mx = (b.a[0] + b.b[0]) / 2, my = (b.a[1] + b.b[1]) / 2, vert = Math.abs(b.a[0] - b.b[0]) < 1e-6;
+    out += txt(mx + (vert ? -fs * 0.4 : 0), my + (vert ? 0 : fs * 0.35), (b.up ? upWord : dnWord) + ' 90°', fs * 0.75, '#4aa3ff', 'middle', vert ? -90 : 0);
+  });
+  out += txt((bb[0] + bb[2]) / 2, bb[1] - fs * 1.6, 'flat ' + fmt(W) + '"', fs, '#f1eee8');
+  out += txt(bb[0] - fs * 0.9, (bb[1] + bb[3]) / 2, 'flat ' + fmt(H) + '"', fs, '#f1eee8', 'middle', -90);
+  out += txt(bb[0], bb[3] + fs * 0.8, title, fs * 0.9, '#9da2a8', 'start');
+  return { out: out, bb: [bb[0], bb[1], bb[2], bb[3]], pad: M / 14 };
+}
+
+function drawTop() {
+  var c = B.cover, s = B.s, X = c.X, Y = c.Y, M = Math.max(s.L, s.W), fs = Math.max(0.4, M / 55), out = '';
+  // hole + angle seat
+  out += rectP(-s.L / 2 - 2, -s.W / 2 - 2, s.L / 2 + 2, s.W / 2 + 2, '#2b2f33');
+  out += rectP(-s.L / 2, -s.W / 2, s.L / 2, s.W / 2, '#0d0f10');
+  if (s.frame.on) {
+    var lg = +s.frame.leg, fr = 'fill="none" stroke="#6b7177" stroke-width="' + M / 400 + '" stroke-dasharray="' + M / 90 + ' ' + M / 160 + '"';
+    out += rectP(-s.L / 2 + lg, -s.W / 2 + lg, s.L / 2 - lg, s.W / 2 - lg, 'none', fr);
+  }
+  var sh = c.cuts.concat(c.holes);
+  out += '<path d="' + pathPts([[-X / 2, -Y / 2], [X / 2, -Y / 2], [X / 2, Y / 2], [-X / 2, Y / 2]]) + sh.map(pathShape).join('') + '" fill="#c3c9cf" fill-rule="evenodd" stroke="#ff8a4a" stroke-width="' + M / 1000 + '"/>';
+  if (c.F > 0) { var e = c.mat.t; out += rectP(-X / 2 + e, -Y / 2 + e, X / 2 - e, Y / 2 - e, 'none', 'stroke="#7d848b" stroke-width="' + M / 900 + '"'); }
+  out += txt(0, -s.W / 2 - 2 - fs * 1.3, 'cover ' + fmt(X) + '" x ' + fmt(Y) + '"' + (c.F > 0 ? ' · flanges ' + fmt(c.F) + '" down' : '') + ' · hole ' + fmt(s.L) + '" x ' + fmt(s.W) + '"', fs);
+  $('legend').innerHTML = '<span><i style="background:#c3c9cf"></i>cover (from above)</span><span><i style="background:#2b2f33"></i>floor</span><span><i style="background:#0d0f10;border:1px solid #6b7177"></i>hole · dashed = inside edge of the angle seat</span><span>Wheel = zoom, drag = pan</span>';
+  return { out: out, bb: [-s.L / 2 - 2, -s.W / 2 - 2 - fs * 2.5, s.L / 2 + 2, s.W / 2 + 2], pad: M / 16 };
+}
+
+function drawSection() {
+  var s = B.s, c = B.cover, cm = B.cm, L = s.L, d = B.depth, fr = s.frame.on ? s.frame : null, lg = fr ? +fr.leg : 0, ta = fr ? +fr.t : 0;
+  var pan = B.pan, pd = pan ? +s.pan.D : d + lg + 2, pt = pan ? pan.mat.t : 0, pf = pan ? Math.max(+s.pan.flange || 0, 0) : 0, out = '', fs = Math.max(0.3, L / 45);
+  var top = -d + c.height, ext = Math.max(3, pf + 1.5), bot = -pd - pt - 1.5;
+  // concrete
+  [-1, 1].forEach(function (k) { var x0 = k * (L / 2 + pt), x1 = k * (L / 2 + ext + 2); out += rectP(x0, 0, x1, bot, '#3a3f44'); });
+  if (pan) {
+    out += rectP(-L / 2 - pt, -pd, L / 2 + pt, bot, '#3a3f44');
+    var mc = '#8f979e';
+    out += rectP(-L / 2 - pt, -pd - pt, L / 2 + pt, -pd, mc);
+    [-1, 1].forEach(function (k) { out += rectP(k * L / 2, -pd - pt, k * (L / 2 + pt), 0, mc); if (pf > 0) out += rectP(k * L / 2, 0, k * (L / 2 + pf), -pt, mc); });
+  } else out += rectP(-L / 2, -pd, L / 2, bot, '#3a3f44');
+  // angle
+  if (fr) [-1, 1].forEach(function (k) {
+    var h = k * L / 2, ac = '#b07a4a';
+    if (fr.orient === 'up') { out += rectP(h, 0, h - k * ta, -lg, ac); out += rectP(h, -lg, h - k * lg, -lg + ta, ac); }
+    else { out += rectP(h, -d, h - k * lg, -d - ta, ac); out += rectP(h, -d, h - k * ta, -d - lg, ac); }
+  });
+  // cover
+  var X = c.X, cc = '#e8590c';
+  if (c.F > 0) { out += rectP(-X / 2, top, X / 2, top - cm.t, cc); [-1, 1].forEach(function (k) { out += rectP(k * X / 2, top, k * (X / 2 - cm.t), top - c.F, cc); }); }
+  else out += rectP(-X / 2, top, X / 2, top - cm.t, cc);
+  // dims
+  out += '<line x1="' + (-L / 2 - ext - 2) + '" y1="0" x2="' + (L / 2 + ext + 2) + '" y2="0" stroke="#9da2a8" stroke-width="' + L / 900 + '" stroke-dasharray="' + L / 80 + ' ' + L / 120 + '"/>';
+  out += txt(L / 2 + ext + 1.9, fs * 0.4, 'floor', fs * 0.8, '#9da2a8', 'end');
+  out += txt(0, top + fs * 0.6, 'cover ' + fmt(X) + '"' + (Math.abs(c.proud) > 0.01 ? ' (' + fmt(Math.abs(c.proud)) + '" ' + (c.proud > 0 ? 'proud' : 'low') + ')' : ''), fs, '#f1eee8');
+  if (fr) out += txt(0, -d - Math.max(lg, ta) - fs * 1.2, 'seat ' + fmt(d) + '" below floor · angle ' + fmt(lg) + ' x ' + fmt(ta) + ' leg ' + fr.orient, fs * 0.85, '#d7a070');
+  out += txt(0, bot - fs * 1.3, 'hole ' + fmt(L) + '" (section along the length)', fs * 0.85, '#9da2a8');
+  $('legend').innerHTML = '<span><i style="background:#e8590c"></i>cover</span><span><i style="background:#b07a4a"></i>angle frame</span>' + (pan ? '<span><i style="background:#8f979e"></i>pan</span>' : '') + '<span><i style="background:#3a3f44"></i>concrete</span><span>Wheel = zoom, drag = pan</span>';
+  return { out: out, bb: [-L / 2 - ext - 2, bot - fs * 2.5, L / 2 + ext + 2, Math.max(top, 0) + fs * 2], pad: L / 20 };
+}
+
+function draw() {
+  if (!B) return;
+  var r;
+  if (view === 'flat') { r = drawFlat(B.cover, 'Cover flat · ' + B.cm.name + ' · seen from the top', 'UP', 'DOWN'); $('legend').innerHTML = '<span><i style="background:#a3aab1"></i>metal</span><span><i style="background:#ff8a4a"></i>cut line</span><span><i style="background:#4aa3ff"></i>bend line (center of bend), flanges bend DOWN</span><span>Wheel = zoom, drag = pan</span>'; }
+  else if (view === 'pan' && B.pan) { r = drawFlat(B.pan, 'Pan flat · ' + B.pan.mat.name + ' · seen from the inside', 'UP', 'DN'); $('legend').innerHTML = '<span><i style="background:#a3aab1"></i>metal</span><span><i style="background:#4aa3ff"></i>bend lines: walls UP, flanges DN (seen from inside)</span><span>Corners: long walls lap the short ones, weld</span>'; }
+  else if (view === 'sec') r = drawSection();
+  else r = drawTop();
+  var b = r.bb, pad = r.pad;
+  if (!vb) vb = [b[0] - pad, -b[3] - pad, b[2] - b[0] + 2 * pad, b[3] - b[1] + 2 * pad];
+  var svg = $('view'); svg.setAttribute('viewBox', vb.join(' ')); svg.innerHTML = r.out;
+}
+(function () {
+  var svg = $('view'), drag = null;
+  svg.addEventListener('wheel', function (e) { if (!vb) return; e.preventDefault(); var r = svg.getBoundingClientRect(), k = e.deltaY > 0 ? 1.15 : 1 / 1.15, sc = Math.max(vb[2] / r.width, vb[3] / r.height);
+    var ox = vb[0] + (vb[2] - r.width * sc) / 2, oy = vb[1] + (vb[3] - r.height * sc) / 2, mx = ox + (e.clientX - r.left) * sc, my = oy + (e.clientY - r.top) * sc;
+    vb = [mx - (mx - vb[0]) * k, my - (my - vb[1]) * k, vb[2] * k, vb[3] * k]; svg.setAttribute('viewBox', vb.join(' ')); }, { passive: false });
+  svg.addEventListener('pointerdown', function (e) { if (!vb) return; var r = svg.getBoundingClientRect(); drag = { x: e.clientX, y: e.clientY, sc: Math.max(vb[2] / r.width, vb[3] / r.height), vb: vb.slice() }; svg.setPointerCapture(e.pointerId); });
+  svg.addEventListener('pointermove', function (e) { if (!drag) return; vb = [drag.vb[0] - (e.clientX - drag.x) * drag.sc, drag.vb[1] - (e.clientY - drag.y) * drag.sc, vb[2], vb[3]]; svg.setAttribute('viewBox', vb.join(' ')); });
+  svg.addEventListener('pointerup', function () { drag = null; });
+})();
+
+function cutRows() {
+  var c = B.cover, rows = [['Cover', 1, fmt(c.X) + ' x ' + fmt(c.Y) + (c.F > 0 ? ' top, flanges ' + fmt(c.F) + '" down (flat ' + fmt(c.W) + ' x ' + fmt(c.H) + ')' : ''), B.cm.name]];
+  B.cut.forEach(function (r) { rows.push([r.part, r.qty, fmt(r.len) + '"', r.note]); });
+  if (B.pan) rows.push(['Drain pan', 1, 'flat ' + fmt(B.pan.W) + ' x ' + fmt(B.pan.H) + ', ' + fmt(S.pan.D) + '" deep', B.pan.mat.name]);
+  return rows;
+}
+function stats() {
+  var c = B.cover, st = c.stat, wt = st.weight + (B.pan ? B.pan.stat.weight : 0);
+  var cells = [
+    ['Cover', fmt(c.X) + ' x ' + fmt(c.Y)],
+    ['Cover flat', fmt(c.W) + ' x ' + fmt(c.H)],
+    ['Sheet', st.sheet || 'too big', !st.sheet],
+    ['Open area', Math.round(c.openPct * 100) + '%'],
+    ['Cut length', fmt(Math.round(st.cutLen / 12 * 10) / 10) + ' ft'],
+    ['Pierces', st.pierces],
+    ['Cover weight', fmt(Math.round(st.weight * 10) / 10) + ' lb'],
+    ['Seat depth', S.frame.on ? fmt(B.depth) + '"' : 'no frame']
+  ];
+  if (B.pan) cells.push(['Pan flat', fmt(B.pan.W) + ' x ' + fmt(B.pan.H)], ['Pan weight', fmt(Math.round(B.pan.stat.weight * 10) / 10) + ' lb']);
+  $('stats').innerHTML = cells.map(function (q) { return '<div' + (q[2] ? ' class="bad"' : '') + '><b>' + q[1] + '</b><span>' + q[0] + '</span></div>'; }).join('');
+  $('cutlist').innerHTML = '<table class="cut"><tr><th>Part</th><th>Qty</th><th>Size</th><th>Notes</th></tr>' + cutRows().map(function (r) { return '<tr><td>' + r.join('</td><td>') + '</td></tr>'; }).join('') + '</table>';
+  var w = B.warn.filter(function (m, i) { return B.warn.indexOf(m) === i; });
+  $('warn').innerHTML = w.length ? '<div class="warnbox"><ul>' + w.map(function (m) { return '<li>' + m + '</li>'; }).join('') + '</ul></div>'
+    : '<div class="okbox">One-piece cover: every opening is a separate hole inside a solid border' + (S.frame.on ? ' that covers the angle seat' : '') + '.</div>';
+}
+
+function save(name, data, type) { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+function dxfOpts() { var m = $('dxfMode').value; return { lines: m === 'lines', circlesAsPoly: m === 'polyc', bends: $('dxfBends').checked }; }
+function base() { return 'Floor drain ' + fmt(S.L) + 'x' + fmt(S.W); }
+function clean(n) { return n.replace(/[^\w .x-]/g, ''); }
+$('dlCover').onclick = function () { if (B) save(clean(base() + ' cover ' + (S.cover.style === 'flanged' ? 'flanged ' : '') + B.cm.name) + '.dxf', FD.dxf(FD.place([B.cover]), dxfOpts()), 'application/dxf'); };
+$('dlPan').onclick = function () { if (!B) return; if (!B.pan) { alert('Turn on "Make a pan" first'); return; } save(clean(base() + ' pan ' + B.pan.mat.name) + '.dxf', FD.dxf(FD.place([B.pan]), dxfOpts()), 'application/dxf'); };
+$('dlAll').onclick = function () { if (B) save(clean(base() + ' all parts') + '.dxf', FD.dxf(FD.place([B.cover].concat(B.pan ? [B.pan] : [])), dxfOpts()), 'application/dxf'); };
+$('dlCut').onclick = function () { if (!B) return; var t = 'KRJ floor drain ' + fmt(S.L) + ' x ' + fmt(S.W) + ' hole\r\n\r\n' + cutRows().map(function (r) { return r[1] + ' x ' + r[0] + '  ' + r[2] + '  ' + r[3]; }).join('\r\n') + '\r\n'; save(clean(base() + ' cut list') + '.txt', t, 'text/plain'); };
+$('saveJ').onclick = function () { save('floor drain settings.json', JSON.stringify(S, null, 1), 'application/json'); };
+$('openJ').onclick = function () { $('file').click(); };
+$('file').onchange = function () { var f = this.files[0]; if (!f) return; f.text().then(function (t) { try { S = merge(fresh(), JSON.parse(t)); vb = null; sync(); go(); } catch (e) { alert('Not a settings file'); } }); this.value = ''; };
+$('reset').onclick = function () { S = fresh(); vb = null; sync(); go(); };
+
+thumbs(); sync(); compute();
+window.__fd = { get B() { return B; }, S: S, setView: function (v) { view = v; vb = null; sync(); draw(); } };
+})();
+
+</script>
+</body>
+</html>

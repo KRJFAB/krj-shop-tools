@@ -149,6 +149,23 @@ const TOOLS = [
       ['2026-12-14', 'First version (v0.1) on this site. 1/8" steel has no bend test row yet; it uses the nearest gauge.'],
     ],
   },
+  {
+    dir: 'drain', name: 'Floor Drain Cover',
+    blurb: 'Decorative floor drain covers (flat or flanged) with the angle frame cut list, to flat DXF.',
+    what: 'Give it the hole size and the angle iron that is welded inside the hole. It sizes the cover to sit on the angle, puts a design in it, and gives the flat pattern DXF, the angle cut list and a section view. An optional drain pan (one blank, folded) is there too.',
+    use: [
+      'Enter the hole size (heel to heel of the angle frame) and the angle leg and thickness.',
+      '**Angle set**: leg down (flat leg at the cover depth) or leg up (top of the angle flush with the floor; flanged covers can be fitted to it so the top is flush).',
+      'Pick the cover material and **Flat plate** or **Flanges bent down**. 3/8" and 1/2" plate are flat only (no bend test yet).',
+      'Pick a design: slots, round holes, square holes, solid, or any of the privacy panel patterns. The border sets itself so no opening sits over the angle seat. Lift slots are optional.',
+      'Check the Cover, Cover flat and Section views, then download the cover DXF and the cut list. Measure the first bent cover before cutting a batch.',
+    ],
+    uses: ['Inside radius and bend deduction from the Bend Tests tab of the **Material K factors** sheet (same copy as the Brake Calc).', 'The **Privacy Panel** pattern library.'],
+    feeds: ['Flat DXFs for the plasma or the **Shop Nester**.', 'Angle frame cut list for the saw.'],
+    log: [
+      ['2026-12-15', 'First version (v0.1) on this site.'],
+    ],
+  },
 ];
 
 const list = (items, tag = 'ul') => `<${tag}>${items.map(i => `<li>${md(i)}</li>`).join('')}</${tag}>`;
@@ -203,7 +220,7 @@ const map = `<h1>How the tools connect</h1>
 <p class="sub"><a href="./">All tools</a> · Data on the left feeds the tools in the middle, which make the outputs on the right.</p>
 <div class="flow">
 <div class="col"><h3>Shared data</h3>
-${n('data', 'Material K factors (Google Sheets)', 'Bend Tests tab: measured K, radius and bend deduction per material, thickness and die. Feeds Brake Calc, Privacy Panel, Toolbox Builder (through Brake Calc) and the KRJ Sheet Metal material list in Onshape.')}
+${n('data', 'Material K factors (Google Sheets)', 'Bend Tests tab: measured K, radius and bend deduction per material, thickness and die. Feeds Brake Calc, Privacy Panel, Floor Drain Cover, Toolbox Builder (through Brake Calc) and the KRJ Sheet Metal material list in Onshape.')}
 ${n('data', 'Steel + Aluminum price books (Google Sheets)', 'Category tabs plus a Quote tab per job. The Quote tab imports into the Shop Nester. Prices also feed the internal quote tools.')}
 ${n('data', 'KRJ Press Brake Guide', 'Shop guide to bending, with our bend deduction table. Synced weekly from Material K factors.')}
 </div>
@@ -213,8 +230,8 @@ ${n('tool', 'Onshape features (FeatureScript)', 'Toolboxes (basic, chest, crosso
 ${n('priv', 'Internal quote tools', 'Kept private, not on this site.')}
 </div>
 <div class="col"><h3>Outputs</h3>
-${n('out', 'Plasma DXFs (Cut EZG)', 'From Sign Prep, Sign Generator, Privacy Panel, Toolbox Builder and Onshape flat patterns. Nest them in the Shop Nester first if you want.')}
-${n('out', 'Saw cut lists', 'From the Shop Nester structural tab and the Onshape cut list tables.')}
+${n('out', 'Plasma DXFs (Cut EZG)', 'From Sign Prep, Sign Generator, Privacy Panel, Floor Drain Cover, Toolbox Builder and Onshape flat patterns. Nest them in the Shop Nester first if you want.')}
+${n('out', 'Saw cut lists', 'From the Shop Nester structural tab, the Floor Drain Cover angle list and the Onshape cut list tables.')}
 ${n('out', 'Brake setups', 'Blank size, backgauge numbers and bend order from the Brake Calc and the Toolbox Builder drawings.')}
 ${n('out', 'Onshape models + drawings', 'Built from the Onshape features, with the same KRJ bend numbers.')}
 </div>

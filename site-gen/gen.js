@@ -138,7 +138,7 @@ const TOOLS = [
     what: 'Lays a pattern across a whole fence or screen run so it carries from panel to panel, then gives each panel\'s flat pattern (flanges, corner notches, mounting holes) as a DXF.',
     use: [
       'Set the run length, number of panels, post width, height, border, material and flanges.',
-      'Pick a pattern (18 to choose from, geometric and abstract) and its scale and web. Random patterns have a Variation number.',
+      'Pick a pattern (28 to choose from, geometric and abstract), its scale, web and rotation. Random patterns have a Variation number.',
       'Across posts: "Runs behind the posts" (default) or "Picks up at next panel".',
       'Mounting holes go in the flanges (5/16" about 12" apart by default).',
       'Download one panel or all panels (stacked 1" apart). Bend lines can go on a BEND layer (off by default).',
@@ -146,6 +146,7 @@ const TOOLS = [
     uses: ['Bend deductions from the Bend Tests tab of the **Material K factors** sheet (built-in copy).'],
     feeds: ['Flat DXFs for the plasma or the **Shop Nester**.'],
     log: [
+      ['2026-12-15', 'v0.2: Rotate design setting and 10 more patterns (rounded squares, octagons, crosses, herringbone, basket weave, leaves, shards, ripples, sunburst, fade squares). Its patterns are also used by the Floor Drain Cover.'],
       ['2026-12-14', 'First version (v0.1) on this site. 1/8" steel has no bend test row yet; it uses the nearest gauge.'],
     ],
   },

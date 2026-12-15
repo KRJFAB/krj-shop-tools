@@ -70,6 +70,7 @@ h3{font-size:12px;color:var(--mute);margin:8px 0 4px;font-weight:700}
     <h2>1 · Design</h2>
     <div id="pats"></div>
     <div class="row"><label>Design size %<small>bigger = bigger shapes</small></label><input id="scale" data-k="scale" inputmode="decimal"></div>
+    <div class="row"><label>Rotate design (deg)<small>+ = counter-clockwise, e.g. 45 or 90</small></label><input data-k="rot" inputmode="decimal"></div>
     <div class="row"><label>Web (in)<small>metal left between cuts</small></label><input id="web" data-k="web" inputmode="decimal"></div>
     <div class="row" id="seedRow"><label>Variation #<small>random designs: try another number</small></label><input data-k="seed" inputmode="numeric"></div>
     <div class="row"><label>Shift design X / Y (in)</label><input class="sm" data-k="offX" inputmode="decimal"><input class="sm" data-k="offY" inputmode="decimal"></div>
@@ -246,6 +247,27 @@ h3{font-size:12px;color:var(--mute);margin:8px 0 4px;font-weight:700}
   function chaikin(p, it) { for (var k = 0; k < it; k++) { var o = []; for (var i = 0; i < p.length; i++) { var a = p[i], b = p[(i + 1) % p.length]; o.push([0.75 * a[0] + 0.25 * b[0], 0.75 * a[1] + 0.25 * b[1]], [0.25 * a[0] + 0.75 * b[0], 0.25 * a[1] + 0.75 * b[1]]); } p = o; } return p; }
   function scaleAbout(p, cx, cy, f) { return p.map(function (q) { return [cx + (q[0] - cx) * f, cy + (q[1] - cy) * f]; }); }
 
+
+  // inset a convex CCW polygon by d (every edge moves in by d)
+  function insetConvex(p, d) {
+    p = ccw(p); var o = p;
+    for (var i = 0, n = p.length; i < n && o.length >= 3; i++) {
+      var a = p[i], b = p[(i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy); if (L < 1e-12) continue;
+      var nx = -dy / L, ny = dx / L; // inward (left of CCW edge)
+      o = clipConvex(o, -nx, -ny, -(a[0] * nx + a[1] * ny) - d);
+    }
+    return o.length >= 3 ? o : null;
+  }
+  function rotPts(p, a) { var c = Math.cos(a), s = Math.sin(a); return p.map(function (q) { return [q[0] * c - q[1] * s, q[0] * s + q[1] * c]; }); }
+  function rotShape(h, a) { return h.c ? { c: rotPts([h.c], a)[0], r: h.r } : { pts: rotPts(h.pts, a) }; }
+  // bbox that covers bb after turning it back by -a (so a pattern made there and turned by +a covers bb)
+  function rotBB(bb, a) { return bbox(rotPts([[bb[0], bb[1]], [bb[2], bb[1]], [bb[2], bb[3]], [bb[0], bb[3]]], -a)); }
+  function arcPts(cx, cy, r, a0, a1, step) { var n = Math.max(2, Math.ceil(Math.abs(a1 - a0) * r / (step || 0.25))), o = []; for (var i = 0; i <= n; i++) { var t = a0 + (a1 - a0) * i / n; o.push([cx + r * Math.cos(t), cy + r * Math.sin(t)]); } return o; }
+  function sector(r0, r1, a0, a1) { return arcPts(0, 0, r1, a0, a1).concat(arcPts(0, 0, r0, a1, a0)); }
+  function lens(L, h) { var R = (L * L / 4 + h * h) / (2 * h), k = R - h, t = Math.asin(L / 2 / R); return arcPts(0, -k, R, Math.PI / 2 + t, Math.PI / 2 - t, L / 24).slice(0, -1).concat(arcPts(0, k, R, -Math.PI / 2 + t, -Math.PI / 2 - t, L / 24).slice(0, -1)).reverse(); }
+  function roundRect(h, rc) { var o = []; [[h - rc, h - rc, 0], [-h + rc, h - rc, 1], [-h + rc, -h + rc, 2], [h - rc, -h + rc, 3]].forEach(function (c) { o = o.concat(arcPts(c[0], c[1], rc, c[2] * Math.PI / 2, (c[2] + 1) * Math.PI / 2, rc / 6).slice(0, -1)); }); return o; }
+  function moved(p, x, y) { return p.map(function (q) { return [q[0] + x, q[1] + y]; }); }
+
   // ---------- patterns. Each makes cut-out shapes (holes) covering box bb=[x0,y0,x1,y1] in pattern coords.
   // S = cell size (in) at the current scale, w = web (min metal between cuts). Shapes: {pts:[[x,y]..]} or {c:[x,y], r}
   function range(a0, a1, step, off) { var i0 = Math.floor((a0 - (off || 0)) / step) - 1, i1 = Math.ceil((a1 - (off || 0)) / step) + 1, o = []; for (var i = i0; i <= i1; i++) o.push(i); return o; }
@@ -316,9 +338,86 @@ h3{font-size:12px;color:var(--mute);margin:8px 0 4px;font-weight:700}
         var top = xs.map(function (x) { return [x, z(x) + j * P + th / 2]; }), bot = xs.map(function (x) { return [x, z(x) + j * P - th / 2]; });
         o.push({ pts: bot.concat(top.reverse()) }); });
       return o; } },
+
+    rsquares: { name: 'Rounded squares', group: 'Geometric', size: 4, make: function (bb, S, w) {
+      var o = [], h = (S - w) / 2; if (h <= 0) return o; var shape = roundRect(h, h * 0.35);
+      range(bb[0], bb[2], S).forEach(function (i) { range(bb[1], bb[3], S).forEach(function (j) { o.push({ pts: moved(shape, i * S, j * S) }); }); });
+      return o; } },
+    octagons: { name: 'Octagons', group: 'Geometric', size: 5, make: function (bb, S, w) {
+      var o = [], a = S / (1 + Math.SQRT2), oct = [], dia = [[a / Math.SQRT2, 0], [0, a / Math.SQRT2], [-a / Math.SQRT2, 0], [0, -a / Math.SQRT2]];
+      for (var k = 0; k < 8; k++) { var t = Math.PI / 8 + k * Math.PI / 4, R = S / 2 / Math.cos(Math.PI / 8); oct.push([R * Math.cos(t), R * Math.sin(t)]); }
+      var O = insetConvex(oct, w / 2), D = insetConvex(dia, w / 2);
+      range(bb[0], bb[2], S).forEach(function (i) { range(bb[1], bb[3], S).forEach(function (j) {
+        if (O) o.push({ pts: moved(O, i * S, j * S) }); if (D) o.push({ pts: moved(D, i * S + S / 2, j * S + S / 2) }); }); });
+      return o; } },
+    crosses: { name: 'Crosses', group: 'Geometric', size: 4.5, make: function (bb, S, w) {
+      var o = [], u = S / 3, c = (u - w) / 2, e = 1.5 * u - w / 2; if (c <= 0) return o;
+      var plus = [[c, -c], [e, -c], [e, c], [c, c], [c, e], [-c, e], [-c, c], [-e, c], [-e, -c], [-c, -c], [-c, -e], [c, -e]];
+      // plus-sign tiling: centers on the lattice (2u, u), (-u, 2u)
+      var r = Math.max(Math.abs(bb[0]), Math.abs(bb[2]), Math.abs(bb[1]), Math.abs(bb[3])) / u + 4, R = Math.ceil(r / 2) + 2;
+      for (var i = -R; i <= R; i++) for (var j = -R; j <= R; j++) { var x = (2 * i - j) * u, y = (i + 2 * j) * u; if (x < bb[0] - S || x > bb[2] + S || y < bb[1] - S || y > bb[3] + S) continue; o.push({ pts: moved(plus, x, y) }); }
+      return o; } },
+    herringbone: { name: 'Herringbone', group: 'Geometric', size: 4, make: function (bb, S, w) {
+      var o = [], a = S / 2, ang = Math.PI / 4, B = rotBB(bb, ang); if (a - w <= 0) return o;
+      var H = insetConvex(rect(0, 0, 2 * a, a), w / 2), V = insetConvex(rect(0, a, a, 3 * a), w / 2);
+      // staircase of one flat + one upright brick, repeated along (a,a) and (2a,-2a)
+      var ks = [], ms = [];
+      [[B[0], B[1]], [B[2], B[1]], [B[2], B[3]], [B[0], B[3]]].forEach(function (q) { ks.push((q[0] + q[1]) / (2 * a)); ms.push((q[0] - q[1]) / (4 * a)); });
+      for (var k = Math.floor(Math.min.apply(0, ks)) - 3; k <= Math.ceil(Math.max.apply(0, ks)) + 3; k++)
+        for (var m = Math.floor(Math.min.apply(0, ms)) - 2; m <= Math.ceil(Math.max.apply(0, ms)) + 2; m++) {
+          var x = (k + 2 * m) * a, y = (k - 2 * m) * a;
+          o.push({ pts: rotPts(moved(H, x, y), ang) }, { pts: rotPts(moved(V, x, y), ang) });
+        }
+      return o; } },
+    basket: { name: 'Basket weave', group: 'Geometric', size: 4, make: function (bb, S, w) {
+      var o = [], hf = S / 2; if (hf - w <= 0) return o;
+      range(bb[0], bb[2], S).forEach(function (i) { range(bb[1], bb[3], S).forEach(function (j) {
+        var x = i * S, y = j * S, rs = ((i + j) & 1) ? [rect(x, y, x + hf, y + S), rect(x + hf, y, x + S, y + S)] : [rect(x, y, x + S, y + hf), rect(x, y + hf, x + S, y + S)];
+        rs.forEach(function (r) { var q = insetConvex(r, w / 2); if (q) o.push({ pts: q }); }); }); });
+      return o; } },
+    leaves: { name: 'Leaves', group: 'Geometric', size: 4, make: function (bb, S, w) {
+      var o = [], L = S * 1.2 - w, h = L * 0.3; if (L <= 0) return o; var lf = lens(L, h);
+      var up = rotPts(lf, Math.PI / 4), dn = rotPts(lf, -Math.PI / 4);
+      range(bb[0], bb[2], S).forEach(function (i) { range(bb[1], bb[3], S).forEach(function (j) { o.push({ pts: moved(((i + j) & 1) ? dn : up, i * S, j * S) }); }); });
+      return o; } },
     // ---- abstract
     cells: { name: 'Organic cells', group: 'Abstract', size: 4, seeded: true, make: function (bb, S, w, o) { return voronoi(bb, S, w, o.seed, 0); } },
     pebbles: { name: 'Pebbles', group: 'Abstract', size: 4, seeded: true, make: function (bb, S, w, o) { return voronoi(bb, S, w, o.seed, 3); } },
+    shards: { name: 'Shards', group: 'Abstract', size: 5, seeded: true, make: function (bb, S, w, opt) {
+      var o = [], J = 0.28, hy = S * Math.sqrt(3) / 2;
+      function pt(i, j) { return [(i + ((j & 1) ? 0.5 : 0) + (hash(i, j, opt.seed + 5) - 0.5) * 2 * J) * S, (j + (hash(j, i, opt.seed + 11) - 0.5) * 2 * J) * hy]; }
+      range(bb[0], bb[2], S).forEach(function (i) { range(bb[1], bb[3], hy).forEach(function (j) {
+        var a = pt(i, j), b = pt(i + 1, j), c, d;
+        if (j & 1) { c = pt(i + 1, j + 1); d = pt(i, j + 1); } else { c = pt(i, j + 1); d = pt(i - 1, j + 1); }
+        [[a, b, c], (j & 1) ? [a, c, d] : [a, c, d]].forEach(function (t) { var q = insetConvex(t, w / 2); if (q && Math.abs(area(q)) > 0.02 * S * S) o.push({ pts: q }); });
+      }); });
+      return o; } },
+    ripples: { name: 'Ripples', group: 'Abstract', size: 4, make: function (bb, S, w) {
+      var o = [], P = S / 2, rmax = Math.max(Math.hypot(bb[0], bb[1]), Math.hypot(bb[2], bb[1]), Math.hypot(bb[0], bb[3]), Math.hypot(bb[2], bb[3])) + P;
+      if (P - w <= 0) return o;
+      o.push({ c: [0, 0], r: P - w / 2 });
+      for (var k = 1; k * P < rmax; k++) {
+        var r0 = k * P + w / 2, r1 = (k + 1) * P - w / 2, rm = (r0 + r1) / 2;
+        if (rm + P < Math.min(Math.abs(bb[0]), Math.abs(bb[2]), Math.abs(bb[1]), Math.abs(bb[3])) * 0 - 1) continue;
+        var n = Math.max(3, Math.round(2 * Math.PI * rm / (3 * S))), g = w / r0, st = (k & 1) ? Math.PI / n : 0;
+        for (var i = 0; i < n; i++) { var a0 = st + 2 * Math.PI * i / n + g / 2, a1 = st + 2 * Math.PI * (i + 1) / n - g / 2; o.push({ pts: sector(r0, r1, a0, a1) }); }
+      }
+      return o; } },
+    sunburst: { name: 'Sunburst', group: 'Abstract', size: 4, make: function (bb, S, w) {
+      var o = [], N = 40, da = 2 * Math.PI / N, rmax = Math.max(Math.hypot(bb[0], bb[1]), Math.hypot(bb[2], bb[1]), Math.hypot(bb[0], bb[3]), Math.hypot(bb[2], bb[3])) + S;
+      var r = S * 0.75; o.push({ c: [0, 0], r: r - w / 2 });
+      for (var k = 0; r < rmax; k++) {
+        while (r * da > 2.2 * S) { N *= 2; da /= 2; } // keep cells about the same size far out
+        var r1 = r * (1 + da * 1.6) + S * 0.15, g0 = (w / 2) / (r + w / 2), st = (k & 1) ? da / 2 : 0;
+        if ((r1 - r) - w > 0 && da - 2 * g0 > 0) for (var i = 0; i < N; i++) o.push({ pts: sector(r + w / 2, r1 - w / 2, st + i * da + g0, st + (i + 1) * da - g0) });
+        r = r1;
+      }
+      return o; } },
+    fade: { name: 'Fade squares', group: 'Abstract', size: 3, make: function (bb, S, w, opt) {
+      var o = [], hmax = (S - w) / 2, half = Math.max(Math.abs(bb[0]), Math.abs(bb[2])) - S, hmin = (opt.minHole || 0.25) / 2; if (hmax <= 0) return o;
+      range(bb[0], bb[2], S).forEach(function (i) { var t = Math.max(0, 1 - Math.abs(i * S) / Math.max(half, S)), h = hmax * (0.12 + 0.88 * t);
+        if (h < hmin) return; range(bb[1], bb[3], S).forEach(function (j) { o.push({ pts: rect(i * S - h, j * S - h, i * S + h, j * S + h) }); }); });
+      return o; } },
     waves: { name: 'Waves', group: 'Abstract', size: 4, make: function (bb, S, w) {
       var o = [], P = S / 2, A = S * 0.3, lam = 2 * S, slope = 2 * Math.PI * A / lam, th = P - w * Math.sqrt(1 + slope * slope); if (th <= 0) return o;
       var xs = [], st = lam / 32; for (var x = Math.floor((bb[0] - lam) / st) * st; x <= bb[2] + lam; x += st) xs.push(x);
@@ -371,7 +470,7 @@ h3{font-size:12px;color:var(--mute);margin:8px 0 4px;font-weight:700}
   // ---------- run + panels
   function defaults() {
     return {
-      pattern: 'hexagons', scale: 100, web: 0.75, seed: 1, offX: 0, offY: 0, align: 'center',
+      pattern: 'hexagons', scale: 100, rot: 0, web: 0.75, seed: 1, offX: 0, offY: 0, align: 'center',
       panels: 3, sizeMode: 'run', run: 300, panelW: 96, widths: '', H: 56, gap: 4, flow: 'through',
       border: 2, edge: 'clip', minHole: 0.25,
       mat: 's14', fl: { top: 1, bottom: 1, left: 1, right: 1 }, relief: 0.03,
@@ -404,11 +503,16 @@ h3{font-size:12px;color:var(--mute);margin:8px 0 4px;font-weight:700}
   function patternShapes(s, L) {
     var P = PATTERNS[s.pattern] || PATTERNS.squares, S = P.size * s.scale / 100;
     var ox = L.cx + s.offX, oy = s.H / 2 + s.offY;
-    var bb = [-S - ox, -S - oy, L.patLen + S - ox, s.H + S - oy];
-    var raw = P.make(bb, S, s.web, { seed: s.seed | 0, minHole: s.minHole });
+    var bb = [-S - ox, -S - oy, L.patLen + S - ox, s.H + S - oy], ang = (+s.rot || 0) * Math.PI / 180;
+    var raw = P.make(ang ? rotBB(bb, ang) : bb, S, s.web, { seed: s.seed | 0, minHole: s.minHole });
+    if (ang) raw = raw.map(function (h) { return rotShape(h, ang); });
     return raw.map(function (h) { return h.c ? { c: [h.c[0] + ox, h.c[1] + oy], r: h.r } : { pts: h.pts.map(function (q) { return [q[0] + ox, q[1] + oy]; }) }; });
   }
 
+  function segDist(p, a, b) { var dx = b[0] - a[0], dy = b[1] - a[1], L = dx * dx + dy * dy, t = L ? ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / L : 0; t = Math.max(0, Math.min(1, t)); return Math.hypot(p[0] - a[0] - t * dx, p[1] - a[1] - t * dy); }
+  function polyGap(A, B) { var m = Infinity, i, k; if (!A.length || !B.length) return Infinity;
+    for (i = 0; i < A.length; i++) for (k = 0; k < B.length; k++) m = Math.min(m, segDist(A[i], B[k], B[(k + 1) % B.length]), segDist(B[k], A[i], A[(i + 1) % A.length]));
+    return m; }
   function shapeBB(h) { return h.c ? [h.c[0] - h.r, h.c[1] - h.r, h.c[0] + h.r, h.c[1] + h.r] : bbox(h.pts); }
 
   // Cut-outs of one panel, in finished-face coords (0..W, 0..H)
@@ -421,7 +525,13 @@ h3{font-size:12px;color:var(--mute);margin:8px 0 4px;font-weight:700}
       var inside = B[0] >= reg[0] && B[2] <= reg[2] && B[1] >= reg[1] && B[3] <= reg[3];
       if (inside) { out.push(h.c ? { c: [h.c[0] - x0, h.c[1]], r: h.r } : { pts: h.pts.map(function (q) { return [q[0] - x0, q[1]]; }) }); return; }
       if (s.edge === 'whole') return;
-      clipRect(h.pts || circlePts(h.c[0], h.c[1], h.r), reg).forEach(function (p) {
+      var pieces = clipRect(h.pts || circlePts(h.c[0], h.c[1], h.r), reg);
+      // a concave shape cut by the border can leave a thin sliver of metal between its pieces: drop the smaller piece
+      if (pieces.length > 1) {
+        pieces.sort(function (a, b) { return Math.abs(area(b)) - Math.abs(area(a)); });
+        pieces = pieces.filter(function (p, i) { for (var j = 0; j < i; j++) if (polyGap(p, pieces[j]) < s.web * 0.95) { dropped++; pieces[i] = []; return false; } return true; });
+      }
+      pieces.forEach(function (p) {
         var bb = bbox(p);
         if (Math.min(bb[2] - bb[0], bb[3] - bb[1]) < s.minHole || Math.abs(area(p)) < s.minHole * s.minHole) { dropped++; return; }
         out.push({ pts: p.map(function (q) { return [q[0] - x0, q[1]]; }) });

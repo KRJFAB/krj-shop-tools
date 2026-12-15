@@ -58,6 +58,7 @@ const TOOLS = [
     uses: ['Bend Tests tab of the **Material K factors** sheet (built-in copy; K and radius averaged per material, thickness and die).'],
     feeds: ['**Toolbox Builder** uses its bend math and bend sequence.', 'The **KRJ Press Brake Guide** uses the same bend test numbers.'],
     log: [
+      ['2026-12-15', 'Built-in bend tests: added 3/8" steel on the 2" die (K .39, inside R .36, known shop values).'],
       ['2026-12-09', 'Part shape drawn beside the charts, smaller bend markers, D=H link on the return-lip toolbox. Built-in bend tests refreshed.'],
       ['2026-12-09', 'First version on this site: blank size, deductions, backgauge, bend sequence with hit check, sketch shape, shop shapes.'],
     ],
@@ -92,6 +93,7 @@ const TOOLS = [
     uses: ['Brake Calc bend math, bend tests and bend sequence (built in).'],
     feeds: ['DXFs for the plasma or the **Shop Nester**. The same box is modelled in Onshape by the KRJ Toolbox feature.'],
     log: [
+      ['2026-12-15', 'Bend tests now include 3/8" steel on the 2" die.'],
       ['2026-12-14', 'Added to this site.'],
       ['2026-12-11', 'First version: wrap, end caps and door DXFs, 4 drawing sheets, bend sequence. Checked against Onshape: "pretty close".'],
     ],
@@ -164,6 +166,7 @@ const TOOLS = [
     uses: ['Inside radius and bend deduction from the Bend Tests tab of the **Material K factors** sheet (same copy as the Brake Calc).', 'The **Privacy Panel** pattern library.'],
     feeds: ['Flat DXFs for the plasma or the **Shop Nester**.', 'Angle frame cut list for the saw.'],
     log: [
+      ['2026-12-15', '3/8" steel can now be flanged (new bend row: K .39, R .36, 2" die). 1/2" plate stays flat only.'],
       ['2026-12-15', 'v0.2: two ways to size it, frame inside + clearance or cover outside size. The size line shows the cover, frame inside and angle heel-to-heel sizes.'],
       ['2026-12-15', 'First version (v0.1) on this site.'],
     ],

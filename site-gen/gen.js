@@ -155,7 +155,7 @@ const TOOLS = [
     blurb: 'Decorative floor drain covers (flat or flanged) with the angle frame cut list, to flat DXF.',
     what: 'Give it the hole size and the angle iron that is welded inside the hole. It sizes the cover to sit on the angle, puts a design in it, and gives the flat pattern DXF, the angle cut list and a section view. An optional drain pan (one blank, folded) is there too.',
     use: [
-      'Enter the hole size (heel to heel of the angle frame) and the angle leg and thickness.',
+      'Size it one of two ways: **Frame inside + clearance** (the opening the cover drops into; the clearance comes off each side) or **Cover outside size** (the finished cover; the frame is sized around it). Then enter the angle leg and thickness.',
       '**Angle set**: leg down (flat leg at the cover depth) or leg up (top of the angle flush with the floor; flanged covers can be fitted to it so the top is flush).',
       'Pick the cover material and **Flat plate** or **Flanges bent down**. 3/8" and 1/2" plate are flat only (no bend test yet).',
       'Pick a design: slots, round holes, square holes, solid, or any of the privacy panel patterns. The border sets itself so no opening sits over the angle seat. Lift slots are optional.',
@@ -164,6 +164,7 @@ const TOOLS = [
     uses: ['Inside radius and bend deduction from the Bend Tests tab of the **Material K factors** sheet (same copy as the Brake Calc).', 'The **Privacy Panel** pattern library.'],
     feeds: ['Flat DXFs for the plasma or the **Shop Nester**.', 'Angle frame cut list for the saw.'],
     log: [
+      ['2026-12-15', 'v0.2: two ways to size it, frame inside + clearance or cover outside size. The size line shows the cover, frame inside and angle heel-to-heel sizes.'],
       ['2026-12-15', 'First version (v0.1) on this site.'],
     ],
   },

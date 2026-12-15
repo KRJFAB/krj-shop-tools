@@ -69,9 +69,11 @@ h3{font-size:12px;color:var(--mute);margin:8px 0 4px;font-weight:700}
 <div class="cols">
 <div>
   <section>
-    <h2>1 · Hole + angle frame</h2>
-    <div class="row"><label>Hole length (in)<small>inside of the hole = heel to heel of the angle frame</small></label><input data-k="L" inputmode="decimal"></div>
-    <div class="row"><label>Hole width (in)</label><input data-k="W" inputmode="decimal"></div>
+    <h2>1 · Size + angle frame</h2>
+    <div class="seg" id="sizeSeg"><button data-v="frame">Frame inside + clearance</button><button data-v="cover">Cover outside size</button></div>
+    <div class="row"><label id="lLab">Length (in)</label><input data-k="L" inputmode="decimal"></div>
+    <div class="row"><label id="wLab">Width (in)</label><input data-k="W" inputmode="decimal"></div>
+    <p class="note" id="sizeNote"></p>
     <div class="row"><label>Angle frame<small>welded inside the hole; the cover sits on it</small></label><input type="checkbox" data-k="frame.on"></div>
     <div class="sub fr">
       <div class="row"><label>Angle leg (in)</label><input data-k="frame.leg" inputmode="decimal"></div>
@@ -88,7 +90,7 @@ h3{font-size:12px;color:var(--mute);margin:8px 0 4px;font-weight:700}
     <div class="row"><label>Material<small>bend deduction from the KRJ bend tests</small></label><select data-k="cover.mat" id="cmat"></select></div>
     <div class="seg" id="styleSeg"><button data-v="flat">Flat plate</button><button data-v="flanged">Flanges bent down</button></div>
     <div class="row fl-only"><label>Flange height (in)<small>outside, top of the cover to the flange edge</small></label><input data-k="cover.flange" inputmode="decimal" id="flIn"></div>
-    <div class="row"><label>Clearance per side (in)<small>gap between the cover and the hole / angle</small></label><input data-k="cover.clear" inputmode="decimal"></div>
+    <div class="row"><label>Clearance per side (in)<small>gap between the cover and the frame</small></label><input data-k="cover.clear" inputmode="decimal"></div>
     <div class="row fl-only"><label>Corner relief (in)</label><input data-k="cover.relief" inputmode="decimal"></div>
   </section>
 
@@ -763,7 +765,8 @@ var FD_BEND_CSV = "Material,Thickness T (in),V-Die (in),V-Die #,Inside R (in),St
 
   function defaults() {
     return {
-      L: 16, W: 16,                                   // hole size = heel-to-heel of the angle frame (inside of the pan)
+      sizeBy: 'frame',                                // 'frame': L x W = inside of the frame the cover drops into (cover = that - 2 x clearance)
+      L: 16, W: 16,                                   // 'cover': L x W = outside of the cover itself
       recess: 0,                                      // cover top below the floor (0 = flush)
       cover: { mat: '', style: 'flat', flange: 1.5, clear: 0.0625, relief: 0.03 },
       frame: { on: true, leg: 1.5, t: 0.1875, cut: 'mitre', orient: 'down', fitFlange: true },
@@ -999,7 +1002,15 @@ var FD_BEND_CSV = "Material,Thickness T (in),V-Die (in),V-Die #,Inside R (in),St
   }
 
   // ---------- everything
-  function build(s) {
+  // Entered size -> hole (heel to heel of the angle). Frame inside = the opening the cover drops into:
+  // leg down = heel to heel, leg up = between the upright legs (heel to heel - 2 x angle t).
+  function holeFrom(s) {
+    var c = Math.max(+s.cover.clear || 0, 0), fr = s.frame && s.frame.on ? s.frame : null, ta = fr && fr.orient === 'up' ? +fr.t : 0;
+    var add = (s.sizeBy === 'cover' ? 2 * c : 0) + 2 * ta;
+    return { L: +s.L + add, W: +s.W + add, inL: +s.L, inW: +s.W };
+  }
+  function build(s0) {
+    var h = holeFrom(s0), s = JSON.parse(JSON.stringify(s0)); s.L = h.L; s.W = h.W; s.entered = h;
     var cm = material(s.cover.mat, 0.1875, 'Steel'), warn = [];
     var cover = buildCover(s, cm), G = coverSize(s, cm), depth = G.seatDepth, cut = [];
     cover.proud = G.proud;
@@ -1073,7 +1084,7 @@ var FD_BEND_CSV = "Material,Thickness T (in),V-Die (in),V-Die #,Inside R (in),St
   }
 
   return { setBendCSV: setBendCSV, parseBendCSV: parseBendCSV, mats: function () { return MATS; }, allMats: allMats, material: material, defaults: defaults,
-    wallProfile: wallProfile, wallZones: wallZones, buildPan: buildPan, coverSize: coverSize, patternShapes: patternShapes, buildCover: buildCover,
+    holeFrom: holeFrom, wallProfile: wallProfile, wallZones: wallZones, buildPan: buildPan, coverSize: coverSize, patternShapes: patternShapes, buildCover: buildCover,
     build: build, dxf: dxf, place: place, fmt: fmt };
 });
 
@@ -1137,6 +1148,10 @@ function sync() {
   [].forEach.call(document.querySelectorAll('[data-k]'), function (el) { var v = get(el.dataset.k); if (el.type === 'checkbox') el.checked = !!v; else if (document.activeElement !== el) el.value = v; });
   [].forEach.call(document.querySelectorAll('.pat'), function (el) { el.classList.toggle('on', el.dataset.p === curKey()); });
   [].forEach.call(document.querySelectorAll('#styleSeg button'), function (b) { b.classList.toggle('on', b.dataset.v === S.cover.style); });
+  [].forEach.call(document.querySelectorAll('#sizeSeg button'), function (b) { b.classList.toggle('on', b.dataset.v === S.sizeBy); });
+  var up = S.frame.on && S.frame.orient === 'up', fin = S.sizeBy === 'frame';
+  $('lLab').innerHTML = (fin ? 'Frame inside length (in)' : 'Cover outside length (in)') + '<small>' + (fin ? (S.frame.on ? (up ? 'between the upright angle legs' : 'heel to heel of the angle (the hole)') : 'the hole the cover drops into') + '; clearance comes off each side' : 'finished size of the cover; the frame is sized to fit it') + '</small>';
+  $('wLab').textContent = fin ? 'Frame inside width (in)' : 'Cover outside width (in)';
   [].forEach.call(document.querySelectorAll('#viewSeg button'), function (b) { b.classList.toggle('on', b.dataset.v === view); });
   ['pp', 'slots', 'holes', 'squares'].forEach(function (p) { show('.p-' + p, S.pattern === p); });
   show('.fl-only', S.cover.style === 'flanged'); show('.fr', S.frame.on); show('.fr-up', S.frame.orient === 'up'); show('.lf', S.lift.on); show('.pn', S.pan.on);
@@ -1154,6 +1169,7 @@ function sync() {
     set(k, v); if (el.type === 'checkbox' || el.tagName === 'SELECT') sync(); go();
   });
 });
+$('sizeSeg').onclick = function (e) { if (e.target.dataset.v) { S.sizeBy = e.target.dataset.v; vb = null; sync(); go(); } };
 $('styleSeg').onclick = function (e) { if (e.target.dataset.v) { S.cover.style = e.target.dataset.v; vb = null; sync(); go(); } };
 $('viewSeg').onclick = function (e) { if (e.target.dataset.v) { view = e.target.dataset.v; vb = null; sync(); draw(); } };
 $('fit').onclick = function () { vb = null; draw(); };
@@ -1166,6 +1182,8 @@ function compute() {
   try { B = FD.build(s); } catch (e) { $('warn').innerHTML = '<div class="warnbox">Error: ' + e.message + '</div>'; return; }
   if (view === 'pan' && !B.pan) view = 'top';
   try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {}
+  var c = B.cover, hl = B.s;
+  $('sizeNote').textContent = 'Cover ' + fmt(c.X) + ' x ' + fmt(c.Y) + ' outside' + (c.F > 0 ? ' (flanges ' + fmt(c.F) + '" down)' : '') + ' · frame inside ' + fmt(c.X + 2 * (+S.cover.clear || 0)) + ' x ' + fmt(c.Y + 2 * (+S.cover.clear || 0)) + (S.frame.on ? ' · angle heel to heel ' + fmt(hl.L) + ' x ' + fmt(hl.W) : '');
   sync(); draw(); stats();
 }
 
@@ -1292,12 +1310,12 @@ function stats() {
 
 function save(name, data, type) { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([data], { type: type })); a.download = name; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
 function dxfOpts() { var m = $('dxfMode').value; return { lines: m === 'lines', circlesAsPoly: m === 'polyc', bends: $('dxfBends').checked }; }
-function base() { return 'Floor drain ' + fmt(S.L) + 'x' + fmt(S.W); }
+function base() { return 'Floor drain cover ' + (B ? fmt(B.cover.X) + 'x' + fmt(B.cover.Y) : ''); }
 function clean(n) { return n.replace(/[^\w .x-]/g, ''); }
-$('dlCover').onclick = function () { if (B) save(clean(base() + ' cover ' + (S.cover.style === 'flanged' ? 'flanged ' : '') + B.cm.name) + '.dxf', FD.dxf(FD.place([B.cover]), dxfOpts()), 'application/dxf'); };
+$('dlCover').onclick = function () { if (B) save(clean(base() + ' ' + (S.cover.style === 'flanged' ? 'flanged ' : '') + B.cm.name) + '.dxf', FD.dxf(FD.place([B.cover]), dxfOpts()), 'application/dxf'); };
 $('dlPan').onclick = function () { if (!B) return; if (!B.pan) { alert('Turn on "Make a pan" first'); return; } save(clean(base() + ' pan ' + B.pan.mat.name) + '.dxf', FD.dxf(FD.place([B.pan]), dxfOpts()), 'application/dxf'); };
 $('dlAll').onclick = function () { if (B) save(clean(base() + ' all parts') + '.dxf', FD.dxf(FD.place([B.cover].concat(B.pan ? [B.pan] : [])), dxfOpts()), 'application/dxf'); };
-$('dlCut').onclick = function () { if (!B) return; var t = 'KRJ floor drain ' + fmt(S.L) + ' x ' + fmt(S.W) + ' hole\r\n\r\n' + cutRows().map(function (r) { return r[1] + ' x ' + r[0] + '  ' + r[2] + '  ' + r[3]; }).join('\r\n') + '\r\n'; save(clean(base() + ' cut list') + '.txt', t, 'text/plain'); };
+$('dlCut').onclick = function () { if (!B) return; var t = 'KRJ floor drain cover ' + fmt(B.cover.X) + ' x ' + fmt(B.cover.Y) + ' outside' + (S.frame.on ? ', angle heel to heel ' + fmt(B.s.L) + ' x ' + fmt(B.s.W) : '') + '\r\n\r\n' + cutRows().map(function (r) { return r[1] + ' x ' + r[0] + '  ' + r[2] + '  ' + r[3]; }).join('\r\n') + '\r\n'; save(clean(base() + ' cut list') + '.txt', t, 'text/plain'); };
 $('saveJ').onclick = function () { save('floor drain settings.json', JSON.stringify(S, null, 1), 'application/json'); };
 $('openJ').onclick = function () { $('file').click(); };
 $('file').onchange = function () { var f = this.files[0]; if (!f) return; f.text().then(function (t) { try { S = merge(fresh(), JSON.parse(t)); vb = null; sync(); go(); } catch (e) { alert('Not a settings file'); } }); this.value = ''; };

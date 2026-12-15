@@ -7,7 +7,7 @@
 <title>KRJ Shop Tools</title>
 <style>
   body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#1d2126;color:#eef1f4;line-height:1.45}
-  main{max-width:560px;margin:0 auto;padding:28px 20px 40px}
+  main{max-width:600px;margin:0 auto;padding:28px 20px 40px}
   h1{font-size:26px;margin:0 0 4px}
   h2{font-size:18px;margin:26px 0 8px;color:#f0a43a}
   p.sub{margin:0 0 20px;color:#a7b0ba}
@@ -23,26 +23,37 @@
   .card{background:#2a3038;border:1px solid #3a424c;border-radius:12px;padding:14px 16px;margin:10px 0}
   footer{margin-top:30px;color:#77818c;font-size:13px}
 
-  .tool{background:#2a3038;border:1px solid #3a424c;border-radius:12px;margin-bottom:14px;display:flex}
+  .tool{background:#2a3038;border:1px solid #3a424c;border-radius:12px;margin-bottom:12px;display:flex}
   .tool:hover{border-color:#f0a43a}
-  .tool a.go{flex:1;display:block;padding:18px 20px;color:inherit;text-decoration:none}
-  .tool a.go b{display:block;font-size:20px;margin-bottom:4px}
+  .tool a.go{flex:1;display:block;padding:16px 18px;color:inherit;text-decoration:none}
+  .tool a.go b{display:block;font-size:19px;margin-bottom:3px}
   .tool a.go span{color:#a7b0ba;font-size:15px}
+  .tool a.go em{display:block;color:#77818c;font-size:13px;font-style:normal;margin-top:4px}
   .tool a.about{display:flex;align-items:center;padding:0 16px;border-left:1px solid #3a424c;color:#a7b0ba;text-decoration:none;font-size:14px}
+  .webcard{display:flex;gap:16px;align-items:center;background:#16324f;border:1px solid #2f5f92;border-radius:12px;padding:14px 16px;margin:0 0 8px;color:inherit;text-decoration:none}
+  .webcard:hover{border-color:#5fe0ff}
+  .webcard svg{flex:none}
+  .webcard b{display:block;font-size:18px}
+  .webcard span{color:#a7c3e6;font-size:14px}
+  h2.g{font-size:14px;text-transform:uppercase;letter-spacing:.06em;color:#a7b0ba;margin:26px 0 10px}
 </style>
 </head>
 <body>
 <main>
 <h1>KRJ Shop Tools</h1>
-<p class="sub">KRJ Custom Fabricating · <a href="map.html">How the tools connect</a></p>
-<div class="tool"><a class="go" href="brake/"><b>Brake Calc</b><span>Blank size, bend deductions, backgauge settings and bend order.</span></a><a class="about" href="brake/about.html">About</a></div>
-<div class="tool"><a class="go" href="nester/"><b>Shop Nester</b><span>Sheet nesting from DXF and structural cut lists for the saw.</span></a><a class="about" href="nester/about.html">About</a></div>
-<div class="tool"><a class="go" href="toolbox/"><b>Toolbox Builder</b><span>Toolbox size in, flat patterns (DXF) and a drawing set out: wrap, end caps, door.</span></a><a class="about" href="toolbox/about.html">About</a></div>
-<div class="tool"><a class="go" href="sign/"><b>Sign Prep</b><span>Silhouette image or DXF to a one-piece plasma sign: outlines, auto bridges, DXF for Cut EZG.</span></a><a class="about" href="sign/about.html">About</a></div>
-<div class="tool"><a class="go" href="sign-generator/"><b>Sign Generator</b><span>Typed-in signs to a plasma DXF: ranch and lease signs, fire pit rings, name signs.</span></a><a class="about" href="sign-generator/about.html">About</a></div>
-<div class="tool"><a class="go" href="privacy/"><b>Privacy Panel</b><span>Pattern privacy panels for a run between posts, with flanges and holes, to flat DXF.</span></a><a class="about" href="privacy/about.html">About</a></div>
-<div class="tool"><a class="go" href="drain/"><b>Floor Drain Cover</b><span>Decorative floor drain covers (flat or flanged) with the angle frame cut list, to flat DXF.</span></a><a class="about" href="drain/about.html">About</a></div>
-<footer>Bookmark this page or add it to the home screen. It always opens the latest version.</footer>
+<p class="sub">KRJ Custom Fabricating · 7 tools · last updated 2026-12-15</p>
+<a class="webcard" href="map.html"><svg width="54" height="54" viewBox="-30 -30 60 60" aria-hidden="true"><g fill="none" stroke="#2f5f92"><circle r="10"/><circle r="22"/></g><g stroke="#5fe0ff" stroke-width="1.5"><line x1="0" y1="-10" x2="19" y2="-11"/><line x1="0" y1="-10" x2="-19" y2="-11"/><line x1="0" y1="10" x2="0" y2="22"/><line x1="-19" y1="-11" x2="-19" y2="11"/></g><g fill="#f0a43a"><circle cx="0" cy="-10" r="3.5"/><circle cx="0" cy="10" r="3.5"/></g><g fill="#7fe0ff"><circle cx="19" cy="-11" r="3"/><circle cx="-19" cy="-11" r="3"/><circle cx="0" cy="22" r="3"/><circle cx="-19" cy="11" r="3"/><circle cx="19" cy="11" r="3"/></g></svg><div><b>Tool web</b><span>How the tools on this site connect: what feeds each one and what it makes. Tap any dot.</span></div></a>
+<h2 class="g">Brake + sheet metal</h2>
+<div class="tool"><a class="go" href="brake/"><b>Brake Calc</b><span>Blank size, bend deductions, backgauge settings and bend order.</span><em>Updated 2026-12-09</em></a><a class="about" href="brake/about.html">About</a></div>
+<div class="tool"><a class="go" href="toolbox/"><b>Toolbox Builder</b><span>Toolbox size in, flat patterns (DXF) and a drawing set out: wrap, end caps, door.</span><em>Updated 2026-12-14</em></a><a class="about" href="toolbox/about.html">About</a></div>
+<div class="tool"><a class="go" href="privacy/"><b>Privacy Panel</b><span>Pattern privacy panels for a run between posts, with flanges and holes, to flat DXF.</span><em>Updated 2026-12-15</em></a><a class="about" href="privacy/about.html">About</a></div>
+<div class="tool"><a class="go" href="drain/"><b>Floor Drain Cover</b><span>Decorative floor drain covers (flat or flanged) with the angle frame cut list, to flat DXF.</span><em>Updated 2026-12-15</em></a><a class="about" href="drain/about.html">About</a></div>
+<h2 class="g">Signs</h2>
+<div class="tool"><a class="go" href="sign/"><b>Sign Prep</b><span>Silhouette image or DXF to a one-piece plasma sign: outlines, auto bridges, DXF for Cut EZG.</span><em>Updated 2026-12-14</em></a><a class="about" href="sign/about.html">About</a></div>
+<div class="tool"><a class="go" href="sign-generator/"><b>Sign Generator</b><span>Typed-in signs to a plasma DXF: ranch and lease signs, fire pit rings, name signs.</span><em>Updated 2026-12-14</em></a><a class="about" href="sign-generator/about.html">About</a></div>
+<h2 class="g">Nesting + cut lists</h2>
+<div class="tool"><a class="go" href="nester/"><b>Shop Nester</b><span>Sheet nesting from DXF and structural cut lists for the saw.</span><em>Updated 2026-12-09</em></a><a class="about" href="nester/about.html">About</a></div>
+<footer>Bookmark this page or add it to the home screen. Every tool works offline once opened and always opens the latest version.<br>Everything on this page is stored in the KRJFAB/krj-shop-tools repo on GitHub. Internal quote tools are kept private and are not listed here.</footer>
 </main>
 </body>
 </html>

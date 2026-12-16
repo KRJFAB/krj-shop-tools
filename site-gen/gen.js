@@ -148,6 +148,7 @@ const TOOLS = [
     uses: ['Bend deductions from the Bend Tests tab of the **Material K factors** sheet (built-in copy).'],
     feeds: ['Flat DXFs for the plasma or the **Shop Nester**.'],
     log: [
+      ['2026-12-16', 'Every die in the bend tests is now a choice: 16 ga and 14 ga steel and .080 aluminum on the #1 (1/2" V) die, for short flanges under 1/2".'],
       ['2026-12-15', 'Added 3/8" steel (new bend row: R .36, bend deduction .675). Every bend test size is now in the material list.'],
       ['2026-12-15', 'v0.2: Rotate design setting and 10 more patterns (rounded squares, octagons, crosses, herringbone, basket weave, leaves, shards, ripples, sunburst, fade squares). Its patterns are also used by the Floor Drain Cover.'],
       ['2026-12-14', 'First version (v0.1) on this site. 1/8" steel has no bend test row yet; it uses the nearest gauge.'],
@@ -167,6 +168,7 @@ const TOOLS = [
     uses: ['Inside radius and bend deduction from the Bend Tests tab of the **Material K factors** sheet (same copy as the Brake Calc).', 'The **Privacy Panel** pattern library.'],
     feeds: ['Flat DXFs for the plasma or the **Shop Nester**.', 'Angle frame cut list for the saw.'],
     log: [
+      ['2026-12-16', 'Same bend numbers as before (largest die per thickness); test updated for the new #1 die rows in the shared material list.'],
       ['2026-12-15', '3/8" steel can now be flanged (new bend row: K .39, R .36, 2" die). 1/2" plate stays flat only.'],
       ['2026-12-15', 'v0.2: two ways to size it, frame inside + clearance or cover outside size. The size line shows the cover, frame inside and angle heel-to-heel sizes.'],
       ['2026-12-15', 'First version (v0.1) on this site.'],

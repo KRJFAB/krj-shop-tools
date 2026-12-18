@@ -160,6 +160,7 @@ details summary{cursor:pointer;color:var(--mute);font-size:13px;margin:4px 0}
     <div class="row"><label>Warn if metal thinner than (in)</label><input id="minFeat" inputmode="decimal" value="0.15"></div>
     <div class="row"><label>Drop specks under (sq in)</label><input id="speck" inputmode="decimal" value="0.01"></div>
     <div class="row"><label>Fill pin holes under (sq in)</label><input id="pin" inputmode="decimal" value="0.01"></div>
+    <div class="row"><label>Smooth lines<small>removes pixel stair-steps, keeps sharp corners</small></label><select id="smooth"><option value="2.5">Normal</option><option value="4">Strong</option><option value="1.5">Light</option><option value="0">Off (raw pixels)</option></select></div>
     <div class="row"><label>Curve accuracy (in)<small>bigger = fewer nodes</small></label><input id="tol" inputmode="decimal" value="0.005"></div>
     <div class="row"><label>Detail</label><select id="detail"><option value="4000000">Normal</option><option value="9000000">High (slower)</option><option value="1500000">Fast</option></select></div>
     <div class="row"><label>DXF entities<small>try LINE if Cut EZG won't read polylines</small></label><select id="dxfMode"><option value="poly">Closed polylines</option><option value="lines">LINE segments</option></select></div>
@@ -446,15 +447,49 @@ var SP = (function () {
     var out = []; for (var k = 0; k < n; k++) if (keep[k]) out.push(pts[k]); return out;
   }
 
+  // ---- smooth a traced loop (px) so pixel stair-steps don't end up in the DXF.
+  // Finds sharp corners (turn > cornerDeg over +-k points) and keeps them; Gaussian-smooths the runs between them.
+  function smoothLoop(pts, sigma, cornerDeg) {
+    var n = pts.length; if (n < 8 || !(sigma > 0)) return pts.slice();
+    var k = Math.max(2, Math.round(sigma * 1.5)), lim = (cornerDeg || 50) * Math.PI / 180, ang = new Float64Array(n), i, j;
+    if (n < 4 * k) return pts.slice();
+    for (i = 0; i < n; i++) {
+      var a = pts[(i - k + n) % n], b = pts[i], c = pts[(i + k) % n];
+      var t = Math.atan2(c[1] - b[1], c[0] - b[0]) - Math.atan2(b[1] - a[1], b[0] - a[0]);
+      while (t > Math.PI) t -= 2 * Math.PI; while (t < -Math.PI) t += 2 * Math.PI; ang[i] = Math.abs(t);
+    }
+    var corner = new Uint8Array(n), nc = 0;
+    for (i = 0; i < n; i++) {
+      if (ang[i] < lim) continue;
+      var best = true; for (j = -k; j <= k && best; j++) { var q = (i + j + n) % n; if (j && (ang[q] > ang[i] || (ang[q] === ang[i] && j < 0))) best = false; }
+      if (best) { corner[i] = 1; nc++; }
+    }
+    var R = Math.ceil(sigma * 3), wts = [], ws = 0; for (j = -R; j <= R; j++) { var g = Math.exp(-j * j / (2 * sigma * sigma)); wts.push(g); }
+    var out = new Array(n);
+    for (i = 0; i < n; i++) {
+      if (corner[i]) { out[i] = pts[i].slice(); continue; }
+      // stop the window at the nearest corner each side (mirror so straight runs stay straight right up to the corner)
+      var lo = R, hi = R; for (j = 1; j <= R; j++) if (corner[(i - j + n) % n]) { lo = j; break; }
+      for (j = 1; j <= R; j++) if (corner[(i + j) % n]) { hi = j; break; }
+      var m = Math.min(lo, hi), sx = 0, sy = 0; ws = 0;
+      for (j = -m; j <= m; j++) { var p = pts[(i + j + n) % n], ww = wts[j + R]; sx += p[0] * ww; sy += p[1] * ww; ws += ww; }
+      out[i] = [sx / ws, sy / ws];
+    }
+    return out;
+  }
+
   // mask -> cut loops in inches (y up, origin bottom-left of the sign). Holes first, outside perimeter last.
   function cutPaths(mask, w, h, ppi, opts) {
     opts = opts || {};
     var field = smoothField(mask, w, h, opts.smooth == null ? 1 : opts.smooth);
+    // smoothLines: Gaussian sigma in px (0 = off). Tolerance never drops under ~0.6 px or pixel steps survive on big signs.
+    var sm = opts.smoothLines == null ? 2.5 : +opts.smoothLines;
     var loops = trace(field, w, h, 0.5), minA = (opts.minArea || 0) * ppi * ppi, tol = (opts.tol == null ? 0.005 : opts.tol) * ppi;
+    if (sm > 0) tol = Math.max(tol, 0.6);
     var out = [];
     loops.forEach(function (l) {
       if (Math.abs(l.area) < Math.max(minA, 1)) return;
-      var pts = simplifyClosed(l.pts, tol).map(function (p) { return [p[0] / ppi, (h - p[1]) / ppi]; });
+      var pts = simplifyClosed(sm > 0 ? smoothLoop(l.pts, sm) : l.pts, tol).map(function (p) { return [p[0] / ppi, (h - p[1]) / ppi]; });
       var bb = bbox(pts);
       out.push({ pts: pts, hole: l.hole, area: Math.abs(l.area) / (ppi * ppi), len: perim(pts), bb: bb });
     });
@@ -661,7 +696,7 @@ var SP = (function () {
 
   return { stencilBridges: stencilBridges, parseDxf: parseDxf, innerRing: innerRing, edt: edt, label: label, despeckle: despeckle, fillHoles: fillHoles, outlineRing: outlineRing, thinAreas: thinAreas,
     capsule: capsule, autoBridges: autoBridges, smoothField: smoothField, trace: trace, signedArea: signedArea,
-    simplifyClosed: simplifyClosed, cutPaths: cutPaths, dxf: dxf, svg: svg };
+    simplifyClosed: simplifyClosed, smoothLoop: smoothLoop, cutPaths: cutPaths, dxf: dxf, svg: svg };
 })();
 if (typeof module !== 'undefined') module.exports = SP;
 
@@ -924,7 +959,7 @@ var S = {
   mode: 'auto', thr: 128, blur: 0, trim: true, style: 'silhouette', W: 24, H: 18, lock: true, scale: 100, offX: 0, offY: 0, margin: 0.5,
   olAll: false, olGap: 0.2, olThick: 0.2, picks: [], bw: 0.2, two: 1, autoOn: true, bridges: [],
   border: 'none', bThick: 0.5, bRad: 2, bArch: 6, bGap: 0.25, bridgeStyle: 'short', shapes: [], ring: null, imgOn: true, gen: null, segBr: {}, hCount: 0, hDia: 0.25, hIn: 0.5, holes: [],
-  texts: [], minFeat: 0.15, speck: 0.01, pin: 0.01, tol: 0.005, detail: 4000000, dxfMode: 'poly'
+  texts: [], minFeat: 0.15, speck: 0.01, pin: 0.01, tol: 0.005, smooth: '2.5', detail: 4000000, dxfMode: 'poly'
 };
 var IMG = null, IMGNAME = 'sign', IMGURL = null, CROP = null, AUTOMODE = 'dark';
 var R = null;            // last compute result
@@ -936,7 +971,7 @@ function undo() { if (!undoStack.length) return; S = JSON.parse(undoStack.pop())
 
 // ---------- inputs ----------
 var NUMS = ['W', 'H', 'scale', 'offX', 'offY', 'margin', 'olGap', 'olThick', 'bw', 'bThick', 'bRad', 'bArch', 'bGap', 'hDia', 'hIn', 'minFeat', 'speck', 'pin', 'tol'];
-var SELS = ['mode', 'border', 'detail', 'dxfMode', 'bridgeStyle'];
+var SELS = ['mode', 'border', 'detail', 'dxfMode', 'bridgeStyle', 'smooth'];
 // settings that change the design -> auto bridges are redone (if enabled)
 var DESIGN = { mode: 1, thr: 1, blur: 1, trim: 1, style: 1, W: 1, H: 1, lock: 1, scale: 1, offX: 1, offY: 1, margin: 1, olAll: 1, olGap: 1, olThick: 1, picks: 1, bw: 1, two: 1, border: 1, bThick: 1, bRad: 1, bArch: 1, bridgeStyle: 1, shapes: 1, bGap: 1, hCount: 1, hDia: 1, hIn: 1, texts: 1, speck: 1, pin: 1, detail: 1 };
 function set(k, v) { pushUndo(); S[k] = v; if (/^(hCount|hIn|W|H|lock|border|bThick|bRad|bArch|style)$/.test(k)) S.holes = []; if (DESIGN[k] && S.autoOn) needAuto = true; schedule(); }
@@ -1403,7 +1438,7 @@ function compute() {
 
   var L = SP.label(M, w, h, 1, false), big = 0; for (j = 1; j <= L.n; j++) if (L.area[j] > L.area[big] || !big) big = j;
   var thin = S.minFeat > 0 ? SP.thinAreas(M, w, h, S.minFeat / 2 * ppi) : { thin: new Uint8Array(N), count: 0 };
-  var paths = SP.cutPaths(M, w, h, ppi, { tol: S.tol, minArea: 0.0005 });
+  var paths = SP.cutPaths(M, w, h, ppi, { tol: S.tol, minArea: 0.0005, smoothLines: S.smooth == null ? 2.5 : +S.smooth });
   R = { w: w, h: h, ppi: ppi, M: M, base: base, L: L, big: big, thin: thin, paths: paths, M0: M0, labD: labD, labM: labM, labB: labB, ring: preRing, textBoxes: textBoxes, shapeBoxes: shapeBoxes, D: D };
   hover = null; renderBitmap(); stats();
 }

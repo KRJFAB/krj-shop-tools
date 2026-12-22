@@ -160,9 +160,9 @@ details summary{cursor:pointer;color:var(--mute);font-size:13px;margin:4px 0}
     <div class="row"><label>Warn if metal thinner than (in)</label><input id="minFeat" inputmode="decimal" value="0.15"></div>
     <div class="row"><label>Drop specks under (sq in)</label><input id="speck" inputmode="decimal" value="0.01"></div>
     <div class="row"><label>Fill pin holes under (sq in)</label><input id="pin" inputmode="decimal" value="0.01"></div>
-    <div class="row"><label>Smooth lines<small>removes pixel stair-steps, keeps sharp corners</small></label><select id="smooth"><option value="2.5">Normal</option><option value="4">Strong</option><option value="1.5">Light</option><option value="0">Off (raw pixels)</option></select></div>
+    <div class="row"><label>Smooth lines<small>removes pixel stair-steps, keeps sharp corners</small></label><select id="smooth"><option value="4">Strong</option><option value="2.5">Normal</option><option value="1.5">Light</option><option value="0">Off (raw pixels)</option></select></div>
     <div class="row"><label>Curve accuracy (in)<small>bigger = fewer nodes</small></label><input id="tol" inputmode="decimal" value="0.005"></div>
-    <div class="row"><label>Detail</label><select id="detail"><option value="4000000">Normal</option><option value="9000000">High (slower)</option><option value="1500000">Fast</option></select></div>
+    <div class="row"><label>Detail</label><select id="detail"><option value="9000000">High</option><option value="4000000">Normal (faster)</option><option value="1500000">Fast</option></select></div>
     <div class="row"><label>DXF entities<small>try LINE if Cut EZG won't read polylines</small></label><select id="dxfMode"><option value="poly">Closed polylines</option><option value="lines">LINE segments</option></select></div>
     <div class="btns"><button class="btn pri" id="dlDxf">Download DXF</button><button class="btn" id="dlSvg">SVG</button><button class="btn" id="dlPng">Preview PNG</button></div>
     <div class="btns" style="margin-top:8px"><button class="btn sm" id="saveProj">Save project</button><button class="btn sm" id="openProj">Open project</button></div>
@@ -959,7 +959,7 @@ var S = {
   mode: 'auto', thr: 128, blur: 0, trim: true, style: 'silhouette', W: 24, H: 18, lock: true, scale: 100, offX: 0, offY: 0, margin: 0.5,
   olAll: false, olGap: 0.2, olThick: 0.2, picks: [], bw: 0.2, two: 1, autoOn: true, bridges: [],
   border: 'none', bThick: 0.5, bRad: 2, bArch: 6, bGap: 0.25, bridgeStyle: 'short', shapes: [], ring: null, imgOn: true, gen: null, segBr: {}, hCount: 0, hDia: 0.25, hIn: 0.5, holes: [],
-  texts: [], minFeat: 0.15, speck: 0.01, pin: 0.01, tol: 0.005, smooth: '2.5', detail: 4000000, dxfMode: 'poly'
+  texts: [], minFeat: 0.15, speck: 0.01, pin: 0.01, tol: 0.005, smooth: '4', detail: 9000000, dxfMode: 'poly'
 };
 var IMG = null, IMGNAME = 'sign', IMGURL = null, CROP = null, AUTOMODE = 'dark';
 var R = null;            // last compute result
@@ -1438,7 +1438,7 @@ function compute() {
 
   var L = SP.label(M, w, h, 1, false), big = 0; for (j = 1; j <= L.n; j++) if (L.area[j] > L.area[big] || !big) big = j;
   var thin = S.minFeat > 0 ? SP.thinAreas(M, w, h, S.minFeat / 2 * ppi) : { thin: new Uint8Array(N), count: 0 };
-  var paths = SP.cutPaths(M, w, h, ppi, { tol: S.tol, minArea: 0.0005, smoothLines: S.smooth == null ? 2.5 : +S.smooth });
+  var paths = SP.cutPaths(M, w, h, ppi, { tol: S.tol, minArea: 0.0005, smoothLines: S.smooth == null ? 4 : +S.smooth });
   R = { w: w, h: h, ppi: ppi, M: M, base: base, L: L, big: big, thin: thin, paths: paths, M0: M0, labD: labD, labM: labM, labB: labB, ring: preRing, textBoxes: textBoxes, shapeBoxes: shapeBoxes, D: D };
   hover = null; renderBitmap(); stats();
 }

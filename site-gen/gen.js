@@ -114,6 +114,7 @@ const TOOLS = [
     uses: ['Your image or DXF only. No shared data.'],
     feeds: ['Sign DXF for Cut EZG and the plasma. The sign DXF also goes into the internal sign quote.'],
     log: [
+      ['2026-12-22', 'Now starts on the smoothest, highest quality settings: Smooth lines Strong and Detail High.'],
       ['2026-12-18', 'Smooth lines (Export): pixel stair-steps are taken out of the cut lines, sharp corners kept. Normal / Strong / Light / Off.'],
       ['2026-12-14', 'Updated to the current build. Same source as the new Sign Generator, with the generator box hidden here.'],
       ['2026-12-13', 'v2: Outline is a click tool, better second bridges, DXF import.'],
@@ -134,6 +135,7 @@ const TOOLS = [
     uses: ['10 built-in fonts (SIL Open Font License). No shared data.'],
     feeds: ['Sign DXF for Cut EZG and the plasma.'],
     log: [
+      ['2026-12-22', 'Now starts on the smoothest, highest quality settings: Smooth lines Strong and Detail High.'],
       ['2026-12-18', 'Smooth lines (Export): pixel stair-steps are taken out of the cut lines, sharp corners kept. Normal / Strong / Light / Off.'],
       ['2026-12-14', 'First version on this site. The lease sign layout is a generic placeholder, not checked against any regulation.'],
     ],

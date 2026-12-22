@@ -58,6 +58,7 @@ const TOOLS = [
     uses: ['Bend Tests tab of the **Material K factors** sheet (built-in copy; K and radius averaged per material, thickness and die).'],
     feeds: ['**Toolbox Builder** uses its bend math and bend sequence.', 'The **KRJ Press Brake Guide** uses the same bend test numbers.'],
     log: [
+      ['2026-12-22', 'New bend test: 12 ga (.080) aluminum checker plate on the #1 (1/2" V) die (R .065, K .35, bend deduction .144).'],
       ['2026-12-17', 'New bend test: 3/8" aluminum on the 2" die (R .300, K .45, bend deduction .614).'],
       ['2026-12-15', 'Built-in bend tests: added 3/8" steel on the 2" die (K .39, inside R .36, known shop values).'],
       ['2026-12-09', 'Part shape drawn beside the charts, smaller bend markers, D=H link on the return-lip toolbox. Built-in bend tests refreshed.'],
@@ -94,6 +95,7 @@ const TOOLS = [
     uses: ['Brake Calc bend math, bend tests and bend sequence (built in).'],
     feeds: ['DXFs for the plasma or the **Shop Nester**. The same box is modelled in Onshape by the KRJ Toolbox feature.'],
     log: [
+      ['2026-12-22', 'New bend test: 12 ga (.080) aluminum checker plate on the #1 (1/2" V) die (R .065, K .35, bend deduction .144).'],
       ['2026-12-17', 'New bend test: 3/8" aluminum on the 2" die (R .300, K .45, bend deduction .614).'],
       ['2026-12-15', 'Bend tests now include 3/8" steel on the 2" die.'],
       ['2026-12-14', 'Added to this site.'],
@@ -175,6 +177,7 @@ const TOOLS = [
     uses: ['Inside radius and bend deduction from the Bend Tests tab of the **Material K factors** sheet (same copy as the Brake Calc).', 'The **Privacy Panel** pattern library.'],
     feeds: ['Flat DXFs for the plasma or the **Shop Nester**.', 'Angle frame cut list for the saw.'],
     log: [
+      ['2026-12-22', 'New bend test: 12 ga (.080) aluminum checker plate on the #1 (1/2" V) die (R .065, K .35, bend deduction .144).'],
       ['2026-12-17', 'New bend test: 3/8" aluminum on the 2" die (R .300, K .45, bend deduction .614).'],
       ['2026-12-16', 'Same bend numbers as before (largest die per thickness); test updated for the new #1 die rows in the shared material list.'],
       ['2026-12-15', '3/8" steel can now be flanged (new bend row: K .39, R .36, 2" die). 1/2" plate stays flat only.'],
